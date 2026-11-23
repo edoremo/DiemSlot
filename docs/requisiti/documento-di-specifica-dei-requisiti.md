@@ -137,3 +137,14 @@ In questa sezione sono elencati i requisiti funzionali del sistema, suddivisi pe
 | **RF-PER-02** | Persistenza | Al termine di ogni operazione di inserimento, modifica o cancellazione di aule, docenti o prenotazioni, il sistema deve salvare automaticamente lo stato aggiornato sul file di archivio locale. | **Alta** | `UC-01`..`UC-03`, `UC-05`..`UC-07`, `UC-10`, `UC-11`, `UC-13` |
 
 ---
+
+### 2.3 Requisiti relativi ai Dati
+
+| Codice | Categoria | Descrizione del Requisito | Priorità |
+| :--- | :--- | :--- | :---: |
+| **RD-01** | Integrità e Unicità | Il codice identificativo dell'aula non può essere nullo e deve essere univoco nell'archivio (confronto case-insensitive). | **Alta** |
+| **RD-02** | Validazione Dati | La capienza di un'aula deve essere un numero intero strettamente maggiore di zero il piano deve essere un numero intero valido (anche negativo per piani seminterrati) e incluso nell'insieme valido dei piani esistenti. | **Alta** |
+| **RD-03** | Integrità e Unicità | L'indirizzo e-mail istituzionale del docente deve rispettare un formato e-mail valido e deve essere univoco nell'archivio (confronto case-insensitive). | **Alta** |
+| **RD-04** | Validazione Dati | I campi testuali obbligatori (`nome` aula, `edificio`, `nome` e `cognome` docente, `tipoAttivita`, `denominazione`) non possono essere nulli o composti da soli spazi bianchi. | **Alta** |
+| **RD-05** | Validazione Temporale | In ogni prenotazione, `oraInizio` deve essere strettamente precedente a `oraFine` e la `data` non può essere antecedente alla data corrente di sistema. | **Alta** |
+| **RD-06** | Validazione Ricorrenza | Nelle prenotazioni ricorrenti, la `dataFineRicorrenza` deve essere maggiore o uguale alla `data` della prima occorrenza. | **Alta** |
