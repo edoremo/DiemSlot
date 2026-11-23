@@ -175,3 +175,16 @@ In questa sezione sono elencati i requisiti funzionali del sistema, suddivisi pe
 | **IU-06** | Annullamento Operazione | L'interfaccia grafica deve mettere a disposizione un controllo dedicato (pulsante con icona freccia indietro) per annullare l'ultima operazione eseguita sull'archivio, abilitato solo quando è disponibile uno stato precedente. | **Media** |
 
 ---
+
+## 3. Requisiti non funzionali e vincoli
+
+### 3.1 Requisiti Non Funzionali
+
+| Codice | Categoria | Descrizione del Requisito | Priorità |
+| :--- | :--- | :--- | :---: |
+| **RNF-01** | Affidabilità / Persistenza | Il meccanismo di lettura e scrittura su file deve gestire l'assenza del file al primo avvio (inizializzare un archivio vuoto) e notificare eventuali errori di I/O senza compromettere i dati giá presenti. | **Alta** |
+| **RNF-02** | Manutenibilità / Architettura | Il sistema deve rispettare una separazione delle responsabilità tra modello, logica, file e interfaccia grafica, evitando che modello e logica applicativa dipendano dal motore grafico e viceversa. | **Alta** |
+| **RNF-03** | Testabilità | Tutte le classi (tranne UI) devono essere verificabili tramite Unit Test automatizzati eseguiti senza avviare l'interfaccia grafica. | **Alta** |
+| **RNF-04** | Prestazioni | Le operazioni su un archivio di dimensioni dipartimentali tipiche (ordine di 100 aule, 500 docenti e 5.000 prenotazioni) devono completarsi in meno di 1s. | **Media** |
+| **RNF-05** | Portabilità | L'applicazione deve essere eseguibile senza ulteriori modifiche al codice , sui principali sistemi operativi desktop (Windows, Linux, macOS) dotati di Java Runtime Environment compatibile. | **Media** |
+| **RNF-06** | Documentazione | Tutte le classi e i metodi pubblici devono essere documentati mediante commenti strutturati Doxygen. | **Alta** |
