@@ -17,6 +17,11 @@
    - [1.2 Attori coinvolti](#12-attori)
    - [1.3 Entità del dominio](#13-entità-del-dominio)
    - [1.4 Funzionalità principali](#14-funzionalità-principali)
+   - [1.5 Assunzioni sulla specifica](#15-assunzioni-sulla-specifica)
+   - [1.6 Fuori ambito](#16-fuori-ambito)
+2. [Requisiti funzionali](#2-requisiti-funzionali)
+   - [2.1 Business Flow principali](#21-business-flow-principali)
+
 
 ---
 
