@@ -148,3 +148,17 @@ In questa sezione sono elencati i requisiti funzionali del sistema, suddivisi pe
 | **RD-04** | Validazione Dati | I campi testuali obbligatori (`nome` aula, `edificio`, `nome` e `cognome` docente, `tipoAttivita`, `denominazione`) non possono essere nulli o composti da soli spazi bianchi. | **Alta** |
 | **RD-05** | Validazione Temporale | In ogni prenotazione, `oraInizio` deve essere strettamente precedente a `oraFine` e la `data` non può essere antecedente alla data corrente di sistema. | **Alta** |
 | **RD-06** | Validazione Ricorrenza | Nelle prenotazioni ricorrenti, la `dataFineRicorrenza` deve essere maggiore o uguale alla `data` della prima occorrenza. | **Alta** |
+
+---
+
+### 2.4 Requisiti dell'Interfaccia Utente
+
+| Codice | Categoria | Descrizione del Requisito | Priorità |
+| :--- | :--- | :--- | :---: |
+| **IU-01** | Struttura Navigazione | L'interfaccia grafica deve organizzare le funzionalità in sezioni distinte e raggiungibili facilmente dall'operatore: gestione delle prenotazioni, delle aule, dei docenti e ricerca delle disponibilità. | **Alta** |
+| **IU-02** | Visualizzazione | Gli elenchi di aule, docenti e prenotazioni devono essere presentati in forma tabellare, con intestazioni esplicite per ogni attributo. | **Alta** |
+| **IU-03** | Feedback  | Ogni operazione non valida (campi mancanti, duplicati, violazione integrità, conflitti, ...) deve mostrare un messaggio di alert chiaro che spieghi il motivo del blocco, senza causare la chiusura anomala dell'applicazione. | **Alta** |
+| **IU-04** | Conferma Azioni Critiche | Prima di eseguire qualsiasi operazione di cancellazione, l'interfaccia deve richiedere conferma esplicita all'operatore. | **Media** |
+| **IU-05** | Selezione Guidata | Nei moduli di inserimento prenotazione e di filtraggio, la selezione di aula, docente, tipologia di attività, date e orari deve avvenire tramite elenchi di scelta e selettori dedicati, per minimizzare gli errori di digitazione (es. menu a tendina rispetto a inserimento manuale data).| **Bassa** |
+
+---
