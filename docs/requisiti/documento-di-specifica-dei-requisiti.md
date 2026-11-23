@@ -76,3 +76,24 @@ La versione corrente del sistema, non include al momento:
 * notifiche ai docenti.
 
 Alcuni di questi punti potrebbero costituire sviluppi futuri.
+
+---
+
+## 2. Requisiti funzionali
+In questa sezione sono elencati i requisiti funzionali del sistema, suddivisi per categoria:
+
+### 2.1 Business Flow
+
+
+#### BF-01: Configurazione e manutenzione delle anagrafiche
+1. L'addetto di segreteria avvia l'applicazione; il sistema carica automaticamente l'archivio esistente da file (oppure inizializza un archivio vuoto al primo avvio).
+2. L'operatore registra le aule del dipartimento inserendone codice, nome, edificio, piano e capienza.
+3. L'operatore reegistra i dati dei docenti inserendone indirizzo e-mail istituzionale, nome e cognome.
+4. All'occorrenza, l'operatore aggiorna i dati anagrafici (es. cambio capienza aula o correzione nominativo) oppure rimuove entità non più attive (necessaria verifica dell'assenza di prenotazioni ancora attive, altrimenti l'eliminazione verrá segnalata come errore).
+
+#### BF-02: Gestione richiesta di prenotazione (singola o ricorrente)
+1. Un docente richiede all'addetto di segreteria di prenotare un'aula per un'attività (lezione, esame, seminario) in una certa data e fascia oraria (eventualmente con ricorrenza settimanale).
+2. L'addetto di segreteria consulta le aule disponibili nella data e fascia oraria richieste (filtrando eventualmente per capienza).
+3. L'operatore compila i dati della prenotazione selezionando aula, docente, tipologia, denominazione e intervallo temporale.
+4. Il sistema verifica l'assenza di sovrapposizioni sull'aula e sul docente (su tutte le settimane previste in caso di ricorrenza).
+5. In assenza di conflitti, il sistema registra la prenotazione (o l'intera serie), aggiorna immediatamente il file di archivio e conferma l'operazione. ! In caso di conflitto, segnala l'errore nel dettaglio e l'archivio non viene alterato.
