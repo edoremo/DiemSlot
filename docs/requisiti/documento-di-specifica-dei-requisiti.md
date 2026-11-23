@@ -1,44 +1,45 @@
-
 # DIEMSlot — Documento di Specifica dei Requisiti (SRS)
 
 | | Dettagli |
 | :--- | :--- |
-| *Progetto* | DIEMSlot — Sistema di Gestione e Prenotazione Aule Universitarie |
-| *Corso* | Ingegneria del Software — DIEM, Università degli Studi di Salerno |
-| *Versione* | 0.2 (Da rifinire nelle prossime fasi) |
+| **Progetto** | DIEMSlot — Sistema di Gestione e Prenotazione di Aule Universitarie |
+| **Corso** | Ingegneria del Software — DIEM, Università degli Studi di Salerno |
+| **Versione** | 0.4 (Da rifinire nelle prossime fasi) |
 
 
 ---
 
 ## Indice
 
-1.⁠ ⁠[Descrizione dell'applicazione](#1-descrizione-dellapplicazione)
-   - [1.1 Scopo](#11-scopo)
-   - [1.2 Attori coinvolti](#12-attori)
-   - [1.3 Entità del dominio](#13-entità-del-dominio)
-   - [1.4 Funzionalità principali](#14-funzionalità-principali)
-   - [1.5 Assunzioni sulla specifica](#15-assunzioni-sulla-specifica)
-   - [1.6 Fuori ambito](#16-fuori-ambito)
+1. [Descrizione dell'applicazione](#1-descrizione-dellapplicazione)
+  - [1.1 Scopo](#11-scopo)
+  - [1.2 Attori coinvolti](#12-attori)
+  - [1.3 Entità del dominio](#13-entità-del-dominio)
+  - [1.4 Funzionalità principali](#14-funzionalità-principali)
+  - [1.5 Assunzioni sulla specifica](#15-assunzioni-sulla-specifica)
+  - [1.6 Fuori ambito](#16-fuori-ambito)
 2. [Requisiti funzionali](#2-requisiti-funzionali)
-   - [2.1 Business Flow principali](#21-business-flow-principali)
-
+  - [2.1 Business Flow principali](#21-business-flow-principali)
+  - [2.2 Funzionalità individuali (Requisiti Funzionali)](#22-funzionalità-individuali-requisiti-funzionali)
+  - [2.3 Requisiti relativi ai Dati](#23-requisiti-relativi-ai-dati)
+  - [2.4 Requisiti dell'Interfaccia Utente](#24-requisiti-dellinterfaccia-utente)
 
 ---
 
 ## 1. Descrizione dell'applicazione
 
 ### 1.1 Scopo
-*DIEMSlot* è un'applicazione desktop dotata di interfaccia grafica progettata per gestire le *aule, i **docenti* e le *prenotazioni delle aule* di un dipartimento universitario (nella versione attuale il sistema é pensato per un solo dipartimento. L'estensione è lasciata a future implementazioni).
+**DIEMSlot** è un'applicazione desktop dotata di interfaccia grafica, progettata per gestire i **docenti**, le **aule** e le **prenotazioni delle aule** di un dipartimento universitario. Il sistema è pensato per un singolo dipartimento; l'estensione a più dipartimenti è lasciata a sviluppi futuri.
 
-Il sistema, utilizzato dal solo addetto di segreteria, sostituisce la gestione manuale delle richieste di prenotazione, automatizzando la verifica delle disponibilità impedendo sovrapposizioni (sia per aula che per docente) e permettendo una consultazione rapida e ordinata dell'occupazione degli spazi.
+Il sistema, utilizzato dall'addetto di segreteria, automatizza la gestione delle richieste di prenotazione: verifica la disponibilità delle aule, impedisce le sovrapposizioni temporali (sia per aula sia per docente) e permette di consultare in modo rapido e ordinato l'occupazione delle aule.
 
 ### 1.2 Attori
 
 | Attore | Descrizione |
 | :--- | :--- |
-| *Addetto di segreteria* | Unico attore (umano) che interagisce direttamente con il sistema. Gestisce l'anagrafica delle aule e dei docenti, consulta le disponibilità e registra/cancella le prenotazioni per conto dei docenti, i quali inoltrano le richieste tramite canali esterni al sistema (di persona, via mail o telefonicamente). |
+| **Addetto di segreteria** | Unico attore (umano) che interagisce direttamente con il sistema. Gestisce l'anagrafica delle aule e dei docenti, consulta le disponibilità e registra/cancella le prenotazioni per conto dei docenti, che inoltrano le richieste tramite canali esterni al sistema (di persona, via e-mail o telefono). |
 
-I *docenti* non accedono direttamente all'applicazione: rappresentano entità del dominio nel sistema e associate alle prenotazioni. Di conseguenza, non sono previsti al momento sistemi di autenticazione o di ruoli.
+I **docenti** non accedono direttamente all'applicazione: sono entità del dominio presenti nel sistema e associate alle prenotazioni. Di conseguenza non sono previsti sistemi di autenticazione o di ruoli.
 
 ### 1.3 Entità del dominio
 
@@ -46,15 +47,17 @@ I *docenti* non accedono direttamente all'applicazione: rappresentano entità de
 | :--- | :--- | :--- |
 | **Aula** | `codice`, `nome`, `edificio`, `piano`, `capienza` | `codice` è l'identificativo univoco dell'aula; `capienza` è un intero positivo. |
 | **Docente** | `email`, `nome`, `cognome` | `email` (indirizzo e-mail istituzionale) è univoca e funge da identificativo del docente. |
-| **Prenotazione** | `aula`, `docente`, `tipoAttivita`, `denominazione`, `data`, `oraInizio`, `oraFine`, `idSerie` e `dataFineRicorrenza` (opzionali) | `docente` è il docente responsabile. `tipoAttivita` assume valori predefiniti (vedi AS-07). Le prenotazioni ricorrenti condividono uno stesso identificativo di serie (`idSerie`); `dataFineRicorrenza` è presente solo nelle prenotazioni ricorrenti. |
+| **Prenotazione** | `aula`, `docente`, `tipoAttivita`, `denominazione`, `data`, `oraInizio`, `oraFine`, `idSerie` e `dataFineRicorrenza` (opzionali) | `docente` è il docente responsabile. `tipoAttivita` assume valori predefiniti (vedi AS-07). Le prenotazioni ricorrenti condividono uno stesso identificativo di serie (`idSerie`); `dataFineRicorrenza` è presente solo nelle prenotazioni ricorrenti. `denominazione` é il nome attribuito all'attivitá (es. lezione Ing. del Software, Incontro orientamento al lavoro A-H, ecc...).|
 
 ### 1.4 Funzionalità principali
-* **Gestione delle aule:** inserimento, modifica, cancellazione, visualizzazione dell'elenco e ricerca per nome, codice o capienza minima.
-* **Gestione dei docenti:** inserimento, modifica, cancellazione, visualizzazione dell'elenco ordinato per cognome e nome, e ricerca per cognome o indirizzo e-mail istituzionale.
-* **Ricerca delle disponibilità:** individuazione e visualizzazione delle aule libere in una specifica data e fascia oraria.
-* **Gestione delle prenotazioni:** inserimento di prenotazioni singole o ricorrenti (con cadenza settimanale e data di termine), visualizzazione ordinata per data e ora con possibilità di filtro per aula o per docente, cancellazione di una singola prenotazione oppure di tutte le prenotazioni future di una serie ricorrente.
-* **Controllo automatico delle sovrapposizioni:** un'aula non può essere occupata contemporaneamente da più docenti e un docente non può trovarsi contemporaneamente in più aule; il sistema blocca ogni inserimento che violi questa regola.
-* **Persistenza su file:** salvataggio dell'archivio (aule, docenti e prenotazioni) su file locale e ripristino all'avvio dell'applicazione.
+- **Gestione delle aule:** inserimento, modifica, cancellazione, visualizzazione dell'elenco e ricerca per nome, codice o capienza minima.
+- **Gestione dei docenti:** inserimento, modifica, cancellazione, visualizzazione dell'elenco ordinato per cognome e nome, e ricerca per cognome o indirizzo e-mail istituzionale.
+- **Ricerca delle disponibilità:** individuazione e visualizzazione delle aule libere in una specifica data e fascia oraria.
+- **Gestione delle prenotazioni:** inserimento di prenotazioni singole o ricorrenti (con cadenza settimanale e data di termine), visualizzazione ordinata per data e ora con possibilità di filtro per aula o per docente, cancellazione di una singola prenotazione oppure di tutte le prenotazioni future di una serie ricorrente.
+- **Controllo automatico delle sovrapposizioni:** un'aula non può essere occupata contemporaneamente da più docenti e un docente non può trovarsi contemporaneamente in più aule; il sistema blocca ogni inserimento che violi questa regola.
+- **Persistenza su file:** salvataggio dell'archivio (aule, docenti e prenotazioni) su file locale e ripristino all'avvio dell'applicazione.
+- **Annullamento operazione (Undo):** possibilità di tornare indietro annullando l'ultima operazione di modifica effettuata sull'archivio, ripristinando lo stato precedente.
+
 ### 1.5 Assunzioni sulla specifica
 Le informazioni da registrare per docenti, aule e prenotazioni, le funzionalità richieste, il divieto di sovrapposizioni e il salvataggio dell'archivio su file sono fissati dalla specifica del progetto. Le assunzioni seguenti riguardano invece i punti che la specifica lascia aperti, e su cui il gruppo ha scelto un'interpretazione.
 
@@ -69,18 +72,21 @@ Le informazioni da registrare per docenti, aule e prenotazioni, le funzionalità
 | **A07** | Tipo di attività | Il tipo di attività è scelto da un elenco predefinito: *Lezione*, *Esame*, *Seminario*, *Altro*. |
 | **A08** | Ricerche testuali | Le ricerche testuali (nome e codice delle aule, cognome ed e-mail dei docenti) operano senza distinzione tra maiuscole e minuscole. |
 | **A09** | Salvataggio | L'archivio viene salvato su file locale automaticamente al termine di ogni operazione di inserimento, modifica o cancellazione. E'inoltre presente una funzione di snapshot.|
+| **A10** | Annullamento (Undo) | L'interfaccia consente di annullare l'ultima operazione di modifica dell'archivio (inserimento, modifica o cancellazione) ripristinando lo snapshot immediatamente precedente nella sessione corrente e aggiornando il file locale. |
 
 ### 1.6 Fuori ambito
 La versione corrente del sistema, non include al momento:
 
-* accesso al sistema da parte di docenti o altri utenti esterni (consultazione, richiesta autonoma di prenotazioni, ...);
-* autenticazione e gestione dei ruoli;
-* architettura client-server e accesso da più postazioni contemporaneamente;
-* ricorrenze diverse da quella settimanale;
-* modifica diretta di una prenotazione esistente;
-* notifiche ai docenti.
+- accesso al sistema da parte di docenti o altri utenti esterni (consultazione, richiesta autonoma di prenotazioni, ...);
+- autenticazione e gestione dei ruoli;
+- architettura client-server e accesso da più postazioni contemporaneamente;
+- ricorrenze diverse da quella settimanale;
+- modifica diretta di una prenotazione esistente;
+- notifiche ai docenti.
 
 Alcuni di questi punti potrebbero costituire sviluppi futuri.
+
+
 
 ---
 
@@ -109,6 +115,11 @@ In questa sezione sono elencati i requisiti funzionali del sistema, suddivisi pe
 3. Se la prenotazione fa parte di una serie ricorrente, l'operatore sceglie se annullare la singola occorrenza oppure l'occorrenza selezionata e tutte le future.
 4. Il sistema rimuove le prenotazioni interessate e aggiorna in automatico il file di archivio.
 
+#### BF-04: Annullamento dell'ultima operazione (Undo)
+1. Dopo aver eseguito una qualsiasi operazione di inserimento, modifica o cancellazione sull'archivio, l'addetto di segreteria capisce di aver commesso un errore o ha un ripensamento.
+2. L'operatore seleziona l'apposito comando di ritorno allo stato precedente (freccia indietro) nella UI.
+3. Il sistema ripristina lo snapshot dell'archivio precedente all'ultima operazione, aggiorna automaticamente il file locale e tutto ritorna allo stato precendente.
+
 ---
 
 ### 2.2 Funzionalità individuali (Requisiti Funzionali)
@@ -135,6 +146,7 @@ In questa sezione sono elencati i requisiti funzionali del sistema, suddivisi pe
 | **RF-PRE-08** | Gestione Prenotazioni | Per una prenotazione appartenente a una serie ricorrente, il sistema deve consentire la cancellazione dell'occorrenza selezionata insieme a tutte le occorrenze future della medesima serie (vedi AS-04). | **Alta** | `UC-13` |
 | **RF-PER-01** | Persistenza | All'avvio dell'applicazione, il sistema deve caricare automaticamente lo stato di aule, docenti e prenotazioni dal file di archivio locale. | **Alta** | `UC-14` |
 | **RF-PER-02** | Persistenza | Al termine di ogni operazione di inserimento, modifica o cancellazione di aule, docenti o prenotazioni, il sistema deve salvare automaticamente lo stato aggiornato sul file di archivio locale. | **Alta** | `UC-01`..`UC-03`, `UC-05`..`UC-07`, `UC-10`, `UC-11`, `UC-13` |
+| **RF-ARC-01** | Gestione Archivio | Il sistema deve consentire di annullare l'ultima operazione di modifica dell'archivio (inserimento, modifica o cancellazione di aule, docenti o prenotazioni), ripristinando lo stato precedente e aggiornando automaticamente il file di archivio locale. | **Media** | `UC-15` |
 
 ---
 
@@ -160,5 +172,6 @@ In questa sezione sono elencati i requisiti funzionali del sistema, suddivisi pe
 | **IU-03** | Feedback  | Ogni operazione non valida (campi mancanti, duplicati, violazione integrità, conflitti, ...) deve mostrare un messaggio di alert chiaro che spieghi il motivo del blocco, senza causare la chiusura anomala dell'applicazione. | **Alta** |
 | **IU-04** | Conferma Azioni Critiche | Prima di eseguire qualsiasi operazione di cancellazione, l'interfaccia deve richiedere conferma esplicita all'operatore. | **Media** |
 | **IU-05** | Selezione Guidata | Nei moduli di inserimento prenotazione e di filtraggio, la selezione di aula, docente, tipologia di attività, date e orari deve avvenire tramite elenchi di scelta e selettori dedicati, per minimizzare gli errori di digitazione (es. menu a tendina rispetto a inserimento manuale data).| **Bassa** |
+| **IU-06** | Annullamento Operazione | L'interfaccia grafica deve mettere a disposizione un controllo dedicato (pulsante con icona freccia indietro) per annullare l'ultima operazione eseguita sull'archivio, abilitato solo quando è disponibile uno stato precedente. | **Media** |
 
 ---
