@@ -23,6 +23,11 @@
   - [2.2 Funzionalità individuali (Requisiti Funzionali)](#22-funzionalità-individuali-requisiti-funzionali)
   - [2.3 Requisiti relativi ai Dati](#23-requisiti-relativi-ai-dati)
   - [2.4 Requisiti dell'Interfaccia Utente](#24-requisiti-dellinterfaccia-utente)
+ 3. [Requisiti non funzionali e vincoli](#3-requisiti-non-funzionali-e-vincoli)
+  - [3.1 Requisiti Non Funzionali](#31-requisiti-non-funzionali)
+  - [3.2 Vincoli di Progetto](#32-vincoli-di-progetto-e-tecnologici)
+4. [Casi d'uso](#4-casi-duso)
+  - [4.1 Diagramma dei Casi d'Uso](#41-diagramma-dei-casi-duso)
 
 ---
 
