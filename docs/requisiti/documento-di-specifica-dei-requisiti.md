@@ -102,3 +102,11 @@ In questa sezione sono elencati i requisiti funzionali del sistema, suddivisi pe
 3. L'operatore compila i dati della prenotazione selezionando aula, docente, tipologia, denominazione e intervallo temporale.
 4. Il sistema verifica l'assenza di sovrapposizioni sull'aula e sul docente (su tutte le settimane previste in caso di ricorrenza).
 5. In assenza di conflitti, il sistema registra la prenotazione (o l'intera serie), aggiorna immediatamente il file di archivio e conferma l'operazione. ! In caso di conflitto, segnala l'errore nel dettaglio e l'archivio non viene alterato.
+
+#### BF-03: Consultazione e cancellazione delle prenotazioni
+1. L'addetto di segreteria accede all'elenco delle prenotazioni attive, applicando eventuali filtri per aula, docente o ordinato per data.
+2. Su richiesta di annullamento, l'operatore seleziona la prenotazione interessata.
+3. Se la prenotazione fa parte di una serie ricorrente, l'operatore sceglie se annullare la singola occorrenza oppure l'occorrenza selezionata e tutte le future.
+4. Il sistema rimuove le prenotazioni interessate e aggiorna in automatico il file di archivio.
+
+---
