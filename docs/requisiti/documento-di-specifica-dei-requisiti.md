@@ -188,3 +188,80 @@ In questa sezione sono elencati i requisiti funzionali del sistema, suddivisi pe
 | **RNF-04** | Prestazioni | Le operazioni su un archivio di dimensioni dipartimentali tipiche (ordine di 100 aule, 500 docenti e 5.000 prenotazioni) devono completarsi in meno di 1s. | **Media** |
 | **RNF-05** | Portabilità | L'applicazione deve essere eseguibile senza ulteriori modifiche al codice , sui principali sistemi operativi desktop (Windows, Linux, macOS) dotati di Java Runtime Environment compatibile. | **Media** |
 | **RNF-06** | Documentazione | Tutte le classi e i metodi pubblici devono essere documentati mediante commenti strutturati Doxygen. | **Alta** |
+
+### 3.2 Vincoli di Progetto e Tecnologici
+*(Per specifica progettuale, tutti i vincoli hanno priorità **Massima**).*
+
+| Codice | Categoria | Descrizione del Vincolo | Priorità |
+| :--- | :--- | :--- | :---: |
+| **VIN-01** | Linguaggio | L'applicazione deve essere sviluppata in linguaggio **Java**. | **Massima** |
+| **VIN-02** | Framework GUI | L'interfaccia grafica desktop deve essere realizzata utilizzando **JavaFX**. | **Massima** |
+| **VIN-03** | Build Automation | La struttura del progetto, le dipendenze e la compilazione devono essere gestite tramite **Maven** (`pom.xml`). | **Massima** |
+| **VIN-04** | Framework di Testing | I test unitari automatizzati devono essere implementati con **JUnit** ed essere eseguibili da terminale tramite comando `mvn test`. | **Massima** |
+| **VIN-05** | Persistenza Dati | La memorizzazione permanente dei dati deve avvenire esclusivamente su **file locale**. | **Massima** |
+| **VIN-06** | Documentazione Codice | La generazione della documentazione tecnica delle interfacce deve essere supportata tramite **Doxygen**. | **Massima** |
+| **VIN-07** | Controllo Versione | Il codice sorgente e la documentazione di progetto devono essere ospitati su un repository pubblico **GitHub** gestito tramite **Git**. | **Massima** |
+
+---
+
+## 4. Casi d'uso
+
+### 4.1 Diagramma dei Casi d'Uso
+
+```mermaid
+flowchart LR
+    Attore(["Addetto di segreteria"])
+
+    subgraph DIEMSlot ["Sistema DIEMSlot"]
+        direction TB
+        subgraph AreaAvvio ["Avvio"]
+            UC14(["UC-14: Avvio e caricamento archivio"])
+        end
+
+        subgraph AreaArchivio ["Gestione Archivio"]
+            UC15(["UC-15: Annullamento ultima operazione (Undo)"])
+        end
+
+        subgraph AreaAule ["Gestione Aule"]
+            UC01(["UC-01: Inserimento nuova aula"])
+            UC02(["UC-02: Modifica dati aula"])
+            UC03(["UC-03: Cancellazione aula"])
+            UC04(["UC-04: Visualizzazione e ricerca aule"])
+        end
+
+        subgraph AreaDocenti ["Gestione Docenti"]
+            UC05(["UC-05: Inserimento nuovo docente"])
+            UC06(["UC-06: Modifica dati docente"])
+            UC07(["UC-07: Cancellazione docente"])
+            UC08(["UC-08: Visualizzazione e ricerca docenti"])
+        end
+
+        subgraph AreaPrenotazioni ["Gestione Prenotazioni e Disponibilità"]
+            UC09(["UC-09: Ricerca aule disponibili"])
+            UC10(["UC-10: Inserimento prenotazione singola"])
+            UC11(["UC-11: Inserimento prenotazione ricorrente"])
+            UC12(["UC-12: Visualizzazione e filtraggio prenotazioni"])
+            UC13(["UC-13: Cancellazione prenotazione / serie"])
+            UC_CONF(["Verifica assenza sovrapposizioni"])
+        end
+    end
+
+    Attore --> UC14
+    Attore --> UC15
+    Attore --> UC01
+    Attore --> UC02
+    Attore --> UC03
+    Attore --> UC04
+    Attore --> UC05
+    Attore --> UC06
+    Attore --> UC07
+    Attore --> UC08
+    Attore --> UC09
+    Attore --> UC10
+    Attore --> UC11
+    Attore --> UC12
+    Attore --> UC13
+
+    UC10 -.->|"include"| UC_CONF
+    UC11 -.->|"include"| UC_CONF
+```
