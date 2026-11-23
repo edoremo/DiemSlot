@@ -110,3 +110,30 @@ In questa sezione sono elencati i requisiti funzionali del sistema, suddivisi pe
 4. Il sistema rimuove le prenotazioni interessate e aggiorna in automatico il file di archivio.
 
 ---
+
+### 2.2 Funzionalità individuali (Requisiti Funzionali)
+
+| Codice | Categoria | Descrizione del Requisito | Priorità | Casi d'Uso Correlati |
+| :--- | :--- | :--- | :---: | :---: |
+| **RF-AUL-01** | Gestione Aule | Il sistema deve consentire l'inserimento di una nuova aula specificando codice univoco, nome, edificio, piano e capienza, rifiutando eventuali codici già presenti in archivio. | **Alta** | `UC-01` |
+| **RF-AUL-02** | Gestione Aule | Il sistema deve consentire la modifica degli attributi (`nome`, `edificio`, `piano`, `capienza`) di un'aula esistente. | **Media** | `UC-02` |
+| **RF-AUL-03** | Gestione Aule | Il sistema deve consentire la cancellazione di un'aula esistente, bloccando l'operazione se all'aula risultano associate una o più prenotazioni. | **Alta** | `UC-03` |
+| **RF-AUL-04** | Gestione Aule | Il sistema deve visualizzare l'elenco completo delle aule registrate in archivio. | **Alta** | `UC-04` |
+| **RF-AUL-05** | Gestione Aule | Il sistema deve consentire la ricerca di aule filtrando per codice (corrispondenza case-insensitive), per nome (corrispondenza  case-insensitive) e/o per capienza minima. | **Media** | `UC-04` |
+| **RF-DOC-01** | Gestione Docenti | Il sistema deve consentire l'inserimento di un nuovo docente specificando e-mail istituzionale univoca, nome e cognome, rifiutando indirizzi e-mail già presenti in archivio. | **Alta** | `UC-05` |
+| **RF-DOC-02** | Gestione Docenti | Il sistema deve consentire la modifica dei dati (`nome`, `cognome`) di un docente esistente. | **Media** | `UC-06` |
+| **RF-DOC-03** | Gestione Docenti | Il sistema deve consentire la cancellazione di un docente esistente, bloccando l'operazione se al docente risultano associate 1+ prenotazioni attive. | **Alta** | `UC-07` |
+| **RF-DOC-04** | Gestione Docenti | Il sistema deve visualizzare l'elenco dei docenti ordinato alfabeticamente per cognome e, a parità di cognome, per nome. | **Alta** | `UC-08` |
+| **RF-DOC-05** | Gestione Docenti | Il sistema deve consentire la ricerca di docenti filtrando per cognome o per indirizzo e-mail istituzionale (corrispondenza  case-insensitive). | **Media** | `UC-08` |
+| **RF-PRE-01** | Gestione Prenotazioni | Il sistema deve consentire di ricercare e visualizzare l'elenco delle aule libere in una determinata data e fascia oraria. | **Alta** | `UC-09` |
+| **RF-PRE-02** | Gestione Prenotazioni | Il sistema deve consentire l'inserimento di una prenotazione singola associando aula, docente, tipo di attività, denominazione, data, ora di inizio e ora di fine. | **Alta** | `UC-10` |
+| **RF-PRE-03** | Gestione Prenotazioni | Il sistema deve consentire l'inserimento di una prenotazione ricorrente a cadenza settimanale fino a una data di termine inclusa, generando le relative occorrenze settimanali. | **Alta** | `UC-11` |
+| **RF-PRE-04** | Gestione Prenotazioni | Prima di confermare una prenotazione singola o ricorrente, il sistema deve verificare che per ogni occorrenza non esistano prenotazioni sovrapposte né sulla stessa aula né sullo stesso docente; in caso di conflitto deve rifiutare l'inserimento e indicarne la causa. | **Alta** | `UC-10`, `UC-11` |
+| **RF-PRE-05** | Gestione Prenotazioni | Il sistema deve visualizzare l'elenco delle prenotazioni ordinato cronologicamente per data e ora di inizio. | **Alta** | `UC-12` |
+| **RF-PRE-06** | Gestione Prenotazioni | Il sistema deve consentire di filtrare l'elenco delle prenotazioni per aula specifica oppure per docente specifico. | **Media** | `UC-12` |
+| **RF-PRE-07** | Gestione Prenotazioni | Il sistema deve consentire la cancellazione di una singola prenotazione selezionata. | **Alta** | `UC-13` |
+| **RF-PRE-08** | Gestione Prenotazioni | Per una prenotazione appartenente a una serie ricorrente, il sistema deve consentire la cancellazione dell'occorrenza selezionata insieme a tutte le occorrenze future della medesima serie (vedi AS-04). | **Alta** | `UC-13` |
+| **RF-PER-01** | Persistenza | All'avvio dell'applicazione, il sistema deve caricare automaticamente lo stato di aule, docenti e prenotazioni dal file di archivio locale. | **Alta** | `UC-14` |
+| **RF-PER-02** | Persistenza | Al termine di ogni operazione di inserimento, modifica o cancellazione di aule, docenti o prenotazioni, il sistema deve salvare automaticamente lo stato aggiornato sul file di archivio locale. | **Alta** | `UC-01`..`UC-03`, `UC-05`..`UC-07`, `UC-10`, `UC-11`, `UC-13` |
+
+---
