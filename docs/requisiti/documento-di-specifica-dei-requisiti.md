@@ -283,3 +283,29 @@ flowchart LR
 | *Postcondizioni* | La nuova aula è stata registrata e salvata nel file locale. |
 | *Flusso principale* | 1. L'operatore avvia l'inserimento di una nuova aula.<br>2. L'operatore inserisce codice, nome, edificio, piano e capienza.<br>3. L'operatore conferma l'operazione.<br>4. Il sistema valida i dati inseriti e verifica che il codice non sia già presente.<br>5. L'aula viene aggiunta in archivio, si salva su file e la tabella a schermo é aggiornata di conseguenza. |
 | *Flussi alternativi* | *4a. Campi vuoti o non validi* il sistema mostra un alert di errore e annulla l'inserimento.<br>*4b. Codice aula duplicato*: il sistema segnala che esiste già un'aula con lo stesso codice e richiede di correggere. |
+
+---
+
+#### UC-02: Modifica dati aula
+| Campo | Descrizione |
+| :--- | :--- |
+| **Attore** | Addetto di segreteria |
+| **Requisiti correlati** | `RF-AUL-02`, `RF-PER-02`, `RD-02`, `RD-04`, `RUI-03` |
+| **Precondizioni** | Esiste almeno un'aula in archivio e l'operatore l'ha selezionata nella sezione apposita della UI *Gestione Aule*. |
+| **Postcondizioni** | I dati dell'aula selezionata sono stati aggiornati in archivio e salvati su file. |
+| **Flusso principale** | 1. L'operatore seleziona un'aula dall'elenco e attiva la modalitá di modifica.<br>2. Il sistema mostra i dati attuali dell'aula.<br>3. L'operatore modifica uno o più campi a seconda di cosa deve essere aggiornato e conferma l'operazione.<br>4. Il sistema valida i nuovi valori, aggiorna l'aula, salva su file e aggiorna la vista. |
+| **Flussi alternativi** | **4a. Campi non validi** il sistema mostra un messaggio di errore e mantiene i dati precedenti all'operazione. (modificando un campo, lo invalida per sbaglio. Es. cambia capacitá da 50 a 0..., mostra errore e il campo rimane a 50)|
+
+---
+
+#### UC-03: Cancellazione di un'aula
+| Campo | Descrizione |
+| :--- | :--- |
+| **Attore** | Addetto di segreteria |
+| **Requisiti correlati** | `RF-AUL-03`, `RF-PER-02`, `RUI-03`, `RUI-04` |
+| **Precondizioni** | Esiste almeno un'aula in archivio e l'operatore ha selezionato quella da eliminare. |
+| **Postcondizioni** | L'aula selezionata è rimossa dall'archivio e il file locale è aggiornato. |
+| **Flusso principale** | 1. L'operatore seleziona un'aula e richiede la cancellazione premendo sul tasto corrispondente.<br>2. Il sistema verifica che l'aula non sia associata ad alcuna prenotazione in archivio.<br>3. Il sistema chiede conferma dell'operazione.<br>4. L'operatore conferma; il sistema rimuove l'aula, salva su file e aggiorna l'elenco. |
+| **Flussi alternativi** | **2a. Aula associata a prenotazioni**: il sistema blocca la cancellazione e avvisa l'operatore che l'aula ha prenotazioni registrate.<br>**4a. L'operatore annulla la conferma**: l'operazione viene interrotta senza modifiche. |
+
+---
