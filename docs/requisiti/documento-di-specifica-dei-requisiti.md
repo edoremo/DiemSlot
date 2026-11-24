@@ -271,6 +271,9 @@ flowchart LR
     UC10 -.->|"include"| UC_CONF
     UC11 -.->|"include"| UC_CONF
 ```
+
+
+### 4.2 Dettaglio dei Casi d'Uso
 #### UC-01: Inserimento di una nuova aula
 | Campo | Descrizione |
 | :--- | :--- |
@@ -280,5 +283,3 @@ flowchart LR
 | *Postcondizioni* | La nuova aula è stata registrata e salvata nel file locale. |
 | *Flusso principale* | 1. L'operatore avvia l'inserimento di una nuova aula.<br>2. L'operatore inserisce codice, nome, edificio, piano e capienza.<br>3. L'operatore conferma l'operazione.<br>4. Il sistema valida i dati inseriti e verifica che il codice non sia già presente.<br>5. L'aula viene aggiunta in archivio, si salva su file e la tabella a schermo é aggiornata di conseguenza. |
 | *Flussi alternativi* | *4a. Campi vuoti o non validi* il sistema mostra un alert di errore e annulla l'inserimento.<br>*4b. Codice aula duplicato*: il sistema segnala che esiste già un'aula con lo stesso codice e richiede di correggere. |
-
-### 4.2 Dettaglio dei Casi d'Uso
