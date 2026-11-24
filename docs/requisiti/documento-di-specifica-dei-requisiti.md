@@ -319,3 +319,17 @@ flowchart LR
 | **Postcondizioni** | L'elenco completo o filtrato delle aule è visualizzato nella tabella secondo il criterio scelto. |
 | **Flusso principale** | 1. L'operatore accede alla sezione *Gestione Aule*.<br>2. Il sistema mostra la tabella con tutte le aule presenti in archivio.<br>3. L'operatore sceglie criteri di ricerca (testo per codice/nome e/o capienza minima) nella sottosezione apposita.<br>4. Il sistema filtra le aule che soddisfano tutti i criteri e/o applica l'ordinamento e le mostra. |
 | **Flussi alternativi** | **4a. Nessun aula corrisponde ai criteri**: il sistema mostra la tabella vuota con un avviso a schermo. |
+
+---
+
+#### UC-05: Inserimento di un nuovo docente
+| Campo | Descrizione |
+| :--- | :--- |
+| **Attore** | Addetto di segreteria |
+| **Requisiti correlati** | `RF-DOC-01`, `RF-PER-02`, `RD-03`, `RD-04`, `RUI-03` |
+| **Precondizioni** | L'operatore si trova nella sezione *Gestione Docenti*. |
+| **Postcondizioni** | Il nuovo docente da registrare è salvato in archivio e l'archivio locale é aggiornato. |
+| **Flusso principale** | 1. L'operatore avvia l'inserimento di un nuovo docente dall'interfaccia.<br>2. L'operatore inserisce `email` istituzionale, `nome` e `cognome` e conferma.<br>3. Il sistema verifica la validità e unicitá della mail e l'obbligatorietà dei campi.<br>4. Il sistema salva il docente in archivio, aggiorna il file e ridisegna a schermo la tabella aggiornata. |
+| **Flussi alternativi** | **3a. Indirizzo mail non valido o campi vuoti**: il sistema mostra un errore di validazione a schermo.<br>**3b. E-mail già presente in archivio**: il sistema segnala la duplicazione a schermo e blocca l'inserimento. |
+
+---
