@@ -309,3 +309,13 @@ flowchart LR
 | **Flussi alternativi** | **2a. Aula associata a prenotazioni**: il sistema blocca la cancellazione e avvisa l'operatore che l'aula ha prenotazioni registrate.<br>**4a. L'operatore annulla la conferma**: l'operazione viene interrotta senza modifiche. |
 
 ---
+
+#### UC-04: Visualizzazione e ricerca aule
+| Campo | Descrizione |
+| :--- | :--- |
+| **Attore** | Addetto di segreteria |
+| **Requisiti correlati** | `RF-AUL-04`, `RF-AUL-05`, `RUI-02` |
+| **Precondizioni** | L'applicazione è avviata. |
+| **Postcondizioni** | L'elenco completo o filtrato delle aule è visualizzato nella tabella secondo il criterio scelto. |
+| **Flusso principale** | 1. L'operatore accede alla sezione *Gestione Aule*.<br>2. Il sistema mostra la tabella con tutte le aule presenti in archivio.<br>3. L'operatore sceglie criteri di ricerca (testo per codice/nome e/o capienza minima) nella sottosezione apposita.<br>4. Il sistema filtra le aule che soddisfano tutti i criteri e/o applica l'ordinamento e le mostra. |
+| **Flussi alternativi** | **4a. Nessun aula corrisponde ai criteri**: il sistema mostra la tabella vuota con un avviso a schermo. |
