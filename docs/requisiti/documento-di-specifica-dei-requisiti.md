@@ -28,6 +28,7 @@
   - [3.2 Vincoli di Progetto](#32-vincoli-di-progetto-e-tecnologici)
 4. [Casi d'uso](#4-casi-duso)
   - [4.1 Diagramma dei Casi d'Uso](#41-diagramma-dei-casi-duso)
+  - [4.2 Dettaglio dei Casi d'Uso](#42-descrizione-dei-singoli-casi-duso)
 
 ---
 
@@ -270,3 +271,5 @@ flowchart LR
     UC10 -.->|"include"| UC_CONF
     UC11 -.->|"include"| UC_CONF
 ```
+
+### 4.2 Dettaglio dei Casi d'Uso
