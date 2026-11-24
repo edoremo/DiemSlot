@@ -333,3 +333,15 @@ flowchart LR
 | **Flussi alternativi** | **3a. Indirizzo mail non valido o campi vuoti**: il sistema mostra un errore di validazione a schermo.<br>**3b. E-mail già presente in archivio**: il sistema segnala la duplicazione a schermo e blocca l'inserimento. |
 
 ---
+
+#### UC-06: Modifica dati docente
+| Campo | Descrizione |
+| :--- | :--- |
+| **Attore** | Addetto di segreteria |
+| **Requisiti correlati** | `RF-DOC-02`, `RF-PER-02`, `RD-04`, `RUI-03` |
+| **Precondizioni** | Esiste almeno un docente in archivio e l'operatore ha selezionato l'interessato. |
+| **Postcondizioni** | I dati del docente sono aggiornati in archivio e salvati su file. |
+| **Flusso principale** | 1. L'operatore seleziona un docente e avvia la modifica via interfaccia.<br>2. L'operatore aggiorna `nome` e/o `cognome` e/o `mail` e conferma.<br>3. Il sistema valida i campi, aggiorna il docente, salva su file e riordina l'elenco. |
+| **Flussi alternativi** | **3a. Campi lasciati vuoti**: il sistema mostra un avviso di errore e annulla la modifica. |
+
+---
