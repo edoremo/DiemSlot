@@ -345,3 +345,16 @@ flowchart LR
 | **Flussi alternativi** | **3a. Campi lasciati vuoti**: il sistema mostra un avviso di errore e annulla la modifica. |
 
 ---
+
+#### UC-07: Cancellazione docente
+| Campo | Descrizione |
+| :--- | :--- |
+| **Attore** | Addetto di segreteria |
+| **Requisiti correlati** | `RF-DOC-03`, `RF-PER-02`, `RUI-03`, `RUI-04` |
+| **Precondizioni** | Esiste almeno un docente in archivio e l'operatore lo ha selezionato. |
+| **Postcondizioni** | Il docente selezionato è rimosso dall'archivio e di conseguenza dal file locale. |
+| **Flusso principale** | 1. L'operatore seleziona un docente e richiede la cancellazione via interfaccia.<br>2. Il sistema verifica che il docente non sia associato ad alcuna prenotazione ancora attiva.<br>3. Il sistema richiede conferma di sicurezza all'operatore.<br>4. L'operatore conferma e il sistema rimuove il docente, salva su file e aggiorna la tabella. |
+| **Flussi alternativi** | **2a. Docente associato a prenotazioni**: il sistema impedisce l'eliminazione e avvisa l'operatore.<br>**4a. Annullamento conferma**: nessuna modifica é applicata. |
+
+---
+
