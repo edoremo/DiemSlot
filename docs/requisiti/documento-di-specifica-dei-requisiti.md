@@ -358,6 +358,18 @@ flowchart LR
 
 ---
 
+#### UC-08: Visualizzazione e ricerca docenti
+| Campo | Descrizione |
+| :--- | :--- |
+| **Attore** | Addetto di segreteria |
+| **Requisiti correlati** | `RF-DOC-04`, `RF-DOC-05`, `RUI-02` |
+| **Precondizioni** | L'applicazione è avviata. |
+| **Postcondizioni** | L'elenco dei docenti è visualizzato ordinato per cognome e nome, eventualmente filtrato. |
+| **Flusso principale** | 1. L'operatore accede alla sezione *Gestione Docenti*.<br>2. Il sistema mostra tutti i docenti ordinati alfabeticamente per `cognome` e poi per `nome`.<br>3. L'operatore inserisce una stringa di ricerca (cognome o email).<br>4. Il sistema visualizza i docenti che corrispondono al criterio (mantenendo l'ordine alfabetico). |
+| **Flussi alternativi** | **4a. Nessun risultato**: il docente ricercato non é in archivio, viene mostrata una tabella vuota e un avviso. |
+
+---
+
 #### UC-09: Ricerca aule disponibili
 | Campo | Descrizione |
 | :--- | :--- |
