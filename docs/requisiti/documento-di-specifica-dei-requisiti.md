@@ -394,14 +394,17 @@ flowchart LR
 
 ---
 
+#### UC-11: Inserimento prenotazione ricorrente settimanale
+| Campo | Descrizione |
+| :--- | :--- |
+| **Attore** | Addetto di segreteria |
+| **Requisiti correlati** | `RF-PRE-03`, `RF-PRE-04`, `RF-PER-02`, `RD-04`, `RD-05`, `RD-06`, `RUI-03`, `RUI-05` |
+| **Precondizioni** | In archivio esistono almeno un'aula e un docente. |
+| **Postcondizioni** | Tutte le occorrenze settimanali da generare sono state registrate in archivio con uno stesso identificativo di serie e salvate su file. |
+| **Flusso principale** | 1. L'operatore avvia l'inserimento di una prenotazione selezionando l'opzione *Ricorrente settimanale*.<br>2. L'operatore inserisce `aula`, `docente`, `tipoAttivita`, `denominazione`, `data` di inizio, `dataFineRicorrenza`, `oraInizio` e `oraFine`.<br>3. Il sistema genera l'elenco delle date a cadenza settimanale da `data` a `dataFineRicorrenza` inclusa.<br>4. Il sistema verifica l'assenza di sovrapposizioni (aula e docente) per **ciascuna** occorrenza.<br>5. Se tutte le occorrenze sono valide, il sistema genera e assegna un `idSerie` univoco, le salva in blocco nell'archivio e su file, e aggiorna la vista utente. |
+| **Flussi alternativi** | **3a. dataFineRicorrenza < data**: il sistema segnala l'errore sull'intervallo di ricorrenza.<br>**4a. Conflitto su una o più occorrenze**: il sistema annulla in blocco l'intera serie e mostra l'elenco delle date in cui si verifica una sovrapposizione. |
 
-
-
-
-
-
-
-
+---
 
 #### UC-12: Visualizzazione e filtro prenotazioni
 | Campo | Descrizione |
@@ -414,14 +417,6 @@ flowchart LR
 | **Flussi alternativi** | **3a. Rimozione filtro**: l'operatore azzera il filtro e torna a visualizzare l'intero archivio prenotazioni. |
 
 ---
-
-
-
-
-
-
-
-
 
 #### UC-14: Avvio e caricamento archivio
 | Campo | Descrizione |
