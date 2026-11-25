@@ -1,3 +1,5 @@
+![alt text](docs/requisiti/diemslot_logo.png)
+
 # DIEMSlot
 
 DIEMSlot é un'applicazione Desktop realizzata in Java per la gestione delle **aule, dei docenti e delle prenotazioni** di un dipartimento universitario.
