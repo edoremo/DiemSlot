@@ -1,0 +1,882 @@
+\documentclass[11pt, a4paper]{article}
+
+\usepackage[a4paper, top=2.4cm, bottom=2.4cm, left=2.0cm, right=2.0cm]{geometry}
+\usepackage{fontspec}
+\usepackage[italian, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Serif}
+\babelfont{sf}{Noto Sans}
+\babelfont{tt}{Noto Sans Mono}
+
+\usepackage{enumitem}
+\setlist[itemize]{topsep=3pt, itemsep=2pt}
+\setlist[enumerate]{topsep=3pt, itemsep=2pt}
+
+\usepackage{longtable}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, positioning, fit}
+
+\definecolor{headerGray}{HTML}{EDEDED}
+\definecolor{actorGray}{HTML}{F2F2F2}
+\definecolor{ucTint}{HTML}{F4F5FA}
+
+\pagestyle{plain}
+
+\usepackage[colorlinks=true, linkcolor=black, urlcolor=black, citecolor=black]{hyperref}
+
+\begin{document}
+
+% ==============================================================================
+% FRONTESPIZIO (PRIMA PAGINA)
+% ==============================================================================
+\begin{titlepage}
+    \thispagestyle{empty}
+    \centering
+
+    \vspace*{0.8cm}
+
+   % Blocco per il logo dell'applicazione DIEMSlot
+    % Su Overleaf: carica l'immagine (es. logo.png), commenta il \framebox e decommenta la riga seguente:
+    \includegraphics[width=13.8cm, keepaspectratio]{diemslot_logo.png}
+ 
+
+    \vspace{1.2cm}
+
+    {\Large Corso di Ingegneria del Software\par}
+    \vspace{0.25cm}
+    {\large Dipartimento DIEM — Università degli Studi di Salerno\par}
+
+    \vspace{1.0cm}
+    \rule{\textwidth}{0.6pt}
+    \vspace{1.0cm}
+
+    {\LARGE\bfseries Documento di Specifica dei Requisiti (SRS)\par}
+    \vspace{0.5cm}
+    {\Large Progetto: Sistema di Gestione e Prenotazione di Aule Universitarie\par}
+    \vspace{0.35cm}
+    {\LARGE\bfseries ``DIEMSlot''\par}
+
+    \vspace{1.0cm}
+    \rule{\textwidth}{0.6pt}
+    \vspace{1.2cm}
+
+    {\large\bfseries Gruppo [Numero Gruppo]\par}
+    \vspace{0.4cm}
+    {\normalsize
+        [Nome Cognome] (Matricola: [Matricola])\\[4pt]
+        [Nome Cognome] (Matricola: [Matricola])\\[4pt]
+        [Nome Cognome] (Matricola: [Matricola])\\[4pt]
+        [Nome Cognome] (Matricola: [Matricola])
+    \par}
+
+    \vfill
+
+    {\normalsize Versione 0.4 (Da rifinire nelle prossime fasi)\par}
+    \vspace{0.2cm}
+    {\normalsize Data di consegna: [GG Mese AAAA]\par}
+    \vspace*{0.6cm}
+\end{titlepage}
+
+% ==============================================================================
+% INDICE
+% ==============================================================================
+\tableofcontents
+\newpage
+
+% ==============================================================================
+% 1. DESCRIZIONE DELL'APPLICAZIONE
+% ==============================================================================
+\section{Descrizione dell'applicazione}
+
+\subsection{Scopo}
+\textbf{DIEMSlot} è un'applicazione desktop dotata di interfaccia grafica, progettata per gestire i \textbf{docenti}, le \textbf{aule} e le \textbf{prenotazioni delle aule} di un dipartimento universitario. Il sistema è pensato per un singolo dipartimento; l'estensione a più dipartimenti è lasciata a sviluppi futuri.
+
+Il sistema, utilizzato dall'addetto di segreteria, automatizza la gestione delle richieste di prenotazione: verifica la disponibilità delle aule, impedisce le sovrapposizioni temporali (sia per aula sia per docente) e permette di consultare in modo rapido e ordinato l'occupazione delle aule.
+
+\subsection{Attori}
+
+\renewcommand{\arraystretch}{1.35}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.0cm}|>{\raggedright\arraybackslash}p{11.9cm}|}
+    \hline
+    \rowcolor{headerGray} \textbf{Attore} & \textbf{Descrizione} \\
+    \hline
+    \endfirsthead
+    \hline
+    \rowcolor{headerGray} \textbf{Attore} & \textbf{Descrizione} \\
+    \hline
+    \endhead
+    \textbf{Addetto di segreteria} & Unico attore (umano) che interagisce direttamente con il sistema. Gestisce l'anagrafica delle aule e dei docenti, consulta le disponibilità e registra/cancella le prenotazioni per conto dei docenti, che inoltrano le richieste tramite canali esterni al sistema (di persona, via e-mail o telefono). \\
+    \hline
+\end{longtable}
+
+I \textbf{docenti} non accedono direttamente all'applicazione: sono entità del dominio presenti nel sistema e associate alle prenotazioni. Di conseguenza non sono previsti sistemi di autenticazione o di ruoli.
+
+\subsection{Entità del dominio}
+
+\renewcommand{\arraystretch}{1.35}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}p{4.5cm}|>{\raggedright\arraybackslash}p{8.4cm}|}
+    \hline
+    \rowcolor{headerGray} \textbf{Entità} & \textbf{Attributi} & \textbf{Note e Vincoli} \\
+    \hline
+    \endfirsthead
+    \hline
+    \rowcolor{headerGray} \textbf{Entità} & \textbf{Attributi} & \textbf{Note e Vincoli} \\
+    \hline
+    \endhead
+    \textbf{Aula} & \texttt{codice}, \texttt{nome}, \texttt{edificio}, \texttt{piano}, \texttt{capienza} & \texttt{codice} è l'identificativo univoco dell'aula; \texttt{capienza} è un intero positivo. \\
+    \hline
+    \textbf{Docente} & \texttt{email}, \texttt{nome}, \texttt{cognome} & \texttt{email} (indirizzo e-mail istituzionale) è univoca e funge da identificativo del docente. \\
+    \hline
+    \textbf{Prenotazione} & \texttt{aula}, \texttt{docente}, \texttt{tipoAttivita}, \texttt{denominazione}, \texttt{data}, \texttt{oraInizio}, \texttt{oraFine}, \texttt{idSerie} e \texttt{dataFineRicorrenza} (opzionali) & \texttt{docente} è il docente responsabile. \texttt{tipoAttivita} assume valori predefiniti (vedi AS-07). Le prenotazioni ricorrenti condividono uno stesso identificativo di serie (\texttt{idSerie}); \texttt{dataFineRicorrenza} è presente solo nelle prenotazioni ricorrenti. \texttt{denominazione} é il nome attribuito all'attivitá (es. lezione Ing. del Software, Incontro orientamento al lavoro A-H, ecc...). \\
+    \hline
+\end{longtable}
+
+\subsection{Funzionalità principali}
+\begin{itemize}
+    \item \textbf{Gestione delle aule:} inserimento, modifica, cancellazione, visualizzazione dell'elenco e ricerca per nome, codice o capienza minima.
+    \item \textbf{Gestione dei docenti:} inserimento, modifica, cancellazione, visualizzazione dell'elenco ordinato per cognome e nome, e ricerca per cognome o indirizzo e-mail istituzionale.
+    \item \textbf{Ricerca delle disponibilità:} individuazione e visualizzazione delle aule libere in una specifica data e fascia oraria.
+    \item \textbf{Gestione delle prenotazioni:} inserimento di prenotazioni singole o ricorrenti (con cadenza settimanale e data di termine), visualizzazione ordinata per data e ora con possibilità di filtro per aula o per docente, cancellazione di una singola prenotazione oppure di tutte le prenotazioni future di una serie ricorrente.
+    \item \textbf{Controllo automatico delle sovrapposizioni:} un'aula non può essere occupata contemporaneamente da più docenti e un docente non può trovarsi contemporaneamente in più aule; il sistema blocca ogni inserimento che violi questa regola.
+    \item \textbf{Persistenza su file:} salvataggio dell'archivio (aule, docenti e prenotazioni) su file locale e ripristino all'avvio dell'applicazione.
+    \item \textbf{Annullamento operazione (Undo):} possibilità di tornare indietro annullando l'ultima operazione di modifica effettuata sull'archivio, ripristinando lo stato precedente.
+\end{itemize}
+
+\subsection{Assunzioni sulla specifica}
+Le informazioni da registrare per docenti, aule e prenotazioni, le funzionalità richieste, il divieto di sovrapposizioni e il salvataggio dell'archivio su file sono fissati dalla specifica del progetto. Le assunzioni seguenti riguardano invece i punti che la specifica lascia aperti, e su cui il gruppo ha scelto un'interpretazione.
+
+\renewcommand{\arraystretch}{1.35}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.3cm}|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{10.8cm}|}
+    \hline
+    \rowcolor{headerGray} \textbf{ID} & \textbf{Ambito} & \textbf{Assunzione} \\
+    \hline
+    \endfirsthead
+    \hline
+    \rowcolor{headerGray} \textbf{ID} & \textbf{Ambito} & \textbf{Assunzione} \\
+    \hline
+    \endhead
+    \textbf{A01} & Intervalli temporali & Ogni prenotazione si svolge all'interno di una singola giornata con \texttt{oraInizio} $<$ \texttt{oraFine}. Due prenotazioni adiacenti (la \texttt{oraFine} della prima coincide con la \texttt{oraInizio} della seconda) \textbf{non} risultano in conflitto. \\
+    \hline
+    \textbf{A02} & Ricorrenza & Una prenotazione ricorrente genera una occorrenza ogni settimana, nello stesso giorno della settimana e nella stessa fascia oraria, dalla data iniziale fino alla data di termine inclusa. \\
+    \hline
+    \textbf{A03} & Conflitti nelle serie & Se anche una sola occorrenza presenta una sovrapposizione (aula o docente), l'intera serie viene rifiutata e il sistema segnala all'addetto le date in conflitto. \\
+    \hline
+    \textbf{A04} & Cancellazione di una serie & Per ``prenotazioni future di una serie'' si intende la cancellazione delle future ricorrenze a partire da una data scelta. Ad esempio il segretario ha la possibilitá di cancellare una serie partendo da una determinata data. \\
+    \hline
+    \textbf{A05} & Integrità & Un'aula o un docente associati ad almeno una prenotazione salvata in archivio non possono essere cancellati. \\
+    \hline
+    \textbf{A06} & Prenotazioni nel passato & Non è consentito inserire prenotazioni con data precedente alla data attuale di sistema (o con orario di inizio già passato nella giornata corrente). \\
+    \hline
+    \textbf{A07} & Tipo di attività & Il tipo di attività è scelto da un elenco predefinito: \textit{Lezione}, \textit{Esame}, \textit{Seminario}, \textit{Altro}. \\
+    \hline
+    \textbf{A08} & Ricerche testuali & Le ricerche testuali (nome e codice delle aule, cognome ed e-mail dei docenti) operano senza distinzione tra maiuscole e minuscole. \\
+    \hline
+    \textbf{A09} & Salvataggio & L'archivio viene salvato su file locale automaticamente al termine di ogni operazione di inserimento, modifica o cancellazione. E'inoltre presente una funzione di snapshot. \\
+    \hline
+    \textbf{A10} & Annullamento (Undo) & L'interfaccia consente di annullare l'ultima operazione di modifica dell'archivio (inserimento, modifica o cancellazione) ripristinando lo snapshot immediatamente precedente nella sessione corrente e aggiornando il file locale. \\
+    \hline
+\end{longtable}
+
+\subsection{Fuori ambito}
+La versione corrente del sistema, non include al momento:
+\begin{itemize}
+    \item accesso al sistema da parte di docenti o altri utenti esterni (consultazione, richiesta autonoma di prenotazioni, ...);
+    \item autenticazione e gestione dei ruoli;
+    \item architettura client-server e accesso da più postazioni contemporaneamente;
+    \item ricorrenze diverse da quella settimanale;
+    \item modifica diretta di una prenotazione esistente;
+    \item notifiche ai docenti.
+\end{itemize}
+
+Alcuni di questi punti potrebbero costituire sviluppi futuri.
+
+% ==============================================================================
+% 2. REQUISITI FUNZIONALI
+% ==============================================================================
+\section{Requisiti funzionali}
+In questa sezione sono elencati i requisiti funzionali del sistema, suddivisi per categoria:
+
+\subsection{Business Flow}
+
+\subsubsection*{BF-01: Configurazione e manutenzione delle anagrafiche}
+\begin{enumerate}
+    \item L'addetto di segreteria avvia l'applicazione; il sistema carica automaticamente l'archivio esistente da file (oppure inizializza un archivio vuoto al primo avvio).
+    \item L'operatore registra le aule del dipartimento inserendone codice, nome, edificio, piano e capienza.
+    \item L'operatore reegistra i dati dei docenti inserendone indirizzo e-mail istituzionale, nome e cognome.
+    \item All'occorrenza, l'operatore aggiorna i dati anagrafici (es. cambio capienza aula o correzione nominativo) oppure rimuove entità non più attive (necessaria verifica dell'assenza di prenotazioni ancora attive, altrimenti l'eliminazione verrá segnalata come errore).
+\end{enumerate}
+
+\subsubsection*{BF-02: Gestione richiesta di prenotazione (singola o ricorrente)}
+\begin{enumerate}
+    \item Un docente richiede all'addetto di segreteria di prenotare un'aula per un'attività (lezione, esame, seminario) in una certa data e fascia oraria (eventualmente con ricorrenza settimanale).
+    \item L'addetto di segreteria consulta le aule disponibili nella data e fascia oraria richieste (filtrando eventualmente per capienza).
+    \item L'operatore compila i dati della prenotazione selezionando aula, docente, tipologia, denominazione e intervallo temporale.
+    \item Il sistema verifica l'assenza di sovrapposizioni sull'aula e sul docente (su tutte le settimane previste in caso di ricorrenza).
+    \item In assenza di conflitti, il sistema registra la prenotazione (o l'intera serie), aggiorna immediatamente il file di archivio e conferma l'operazione. ! In caso di conflitto, segnala l'errore nel dettaglio e l'archivio non viene alterato.
+\end{enumerate}
+
+\subsubsection*{BF-03: Consultazione e cancellazione delle prenotazioni}
+\begin{enumerate}
+    \item L'addetto di segreteria accede all'elenco delle prenotazioni attive, applicando eventuali filtri per aula, docente o ordinato per data.
+    \item Su richiesta di annullamento, l'operatore seleziona la prenotazione interessata.
+    \item Se la prenotazione fa parte di una serie ricorrente, l'operatore sceglie se annullare la singola occorrenza oppure l'occorrenza selezionata e tutte le future.
+    \item Il sistema rimuove le prenotazioni interessate e aggiorna in automatico il file di archivio.
+\end{enumerate}
+
+\subsubsection*{BF-04: Annullamento dell'ultima operazione (Undo)}
+\begin{enumerate}
+    \item Dopo aver eseguito una qualsiasi operazione di inserimento, modifica o cancellazione sull'archivio, l'addetto di segreteria capisce di aver commesso un errore o ha un ripensamento.
+    \item L'operatore seleziona l'apposito comando di ritorno allo stato precedente (freccia indietro) nella UI.
+    \item Il sistema ripristina lo snapshot dell'archivio precedente all'ultima operazione, aggiorna automaticamente il file locale e tutto ritorna allo stato precendente.
+\end{enumerate}
+
+\subsection{Funzionalità individuali (Requisiti Funzionali)}
+
+\renewcommand{\arraystretch}{1.35}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{2.1cm}|>{\raggedright\arraybackslash}p{2.4cm}|>{\raggedright\arraybackslash}p{6.6cm}|>{\centering\arraybackslash}p{1.4cm}|>{\centering\arraybackslash}p{2.1cm}|}
+    \hline
+    \rowcolor{headerGray} \textbf{Codice} & \textbf{Categoria} & \textbf{Descrizione del Requisito} & \textbf{Priorità} & \textbf{Casi d'Uso Correlati} \\
+    \hline
+    \endfirsthead
+    \hline
+    \rowcolor{headerGray} \textbf{Codice} & \textbf{Categoria} & \textbf{Descrizione del Requisito} & \textbf{Priorità} & \textbf{Casi d'Uso Correlati} \\
+    \hline
+    \endhead
+    \textbf{RF-AUL-01} & Gestione Aule & Il sistema deve consentire l'inserimento di una nuova aula specificando codice univoco, nome, edificio, piano e capienza, rifiutando eventuali codici già presenti in archivio. & Alta & \texttt{UC-01} \\
+    \hline
+    \textbf{RF-AUL-02} & Gestione Aule & Il sistema deve consentire la modifica degli attributi (\texttt{nome}, \texttt{edificio}, \texttt{piano}, \texttt{capienza}) di un'aula esistente. & Media & \texttt{UC-02} \\
+    \hline
+    \textbf{RF-AUL-03} & Gestione Aule & Il sistema deve consentire la cancellazione di un'aula esistente, bloccando l'operazione se all'aula risultano associate una o più prenotazioni. & Alta & \texttt{UC-03} \\
+    \hline
+    \textbf{RF-AUL-04} & Gestione Aule & Il sistema deve visualizzare l'elenco completo delle aule registrate in archivio. & Alta & \texttt{UC-04} \\
+    \hline
+    \textbf{RF-AUL-05} & Gestione Aule & Il sistema deve consentire la ricerca di aule filtrando per codice (corrispondenza case-insensitive), per nome (corrispondenza case-insensitive) e/o per capienza minima. & Media & \texttt{UC-04} \\
+    \hline
+    \textbf{RF-DOC-01} & Gestione Docenti & Il sistema deve consentire l'inserimento di un nuovo docente specificando e-mail istituzionale univoca, nome e cognome, rifiutando indirizzi e-mail già presenti in archivio. & Alta & \texttt{UC-05} \\
+    \hline
+    \textbf{RF-DOC-02} & Gestione Docenti & Il sistema deve consentire la modifica dei dati (\texttt{nome}, \texttt{cognome}) di un docente esistente. & Media & \texttt{UC-06} \\
+    \hline
+    \textbf{RF-DOC-03} & Gestione Docenti & Il sistema deve consentire la cancellazione di un docente esistente, bloccando l'operazione se al docente risultano associate 1+ prenotazioni attive. & Alta & \texttt{UC-07} \\
+    \hline
+    \textbf{RF-DOC-04} & Gestione Docenti & Il sistema deve visualizzare l'elenco dei docenti ordinato alfabeticamente per cognome e, a parità di cognome, per nome. & Alta & \texttt{UC-08} \\
+    \hline
+    \textbf{RF-DOC-05} & Gestione Docenti & Il sistema deve consentire la ricerca di docenti filtrando per cognome o per indirizzo e-mail istituzionale (corrispondenza case-insensitive). & Media & \texttt{UC-08} \\
+    \hline
+    \textbf{RF-PRE-01} & Gestione Prenotazioni & Il sistema deve consentire di ricercare e visualizzare l'elenco delle aule libere in una determinata data e fascia oraria. & Alta & \texttt{UC-09} \\
+    \hline
+    \textbf{RF-PRE-02} & Gestione Prenotazioni & Il sistema deve consentire l'inserimento di una prenotazione singola associando aula, docente, tipo di attività, denominazione, data, ora di inizio e ora di fine. & Alta & \texttt{UC-10} \\
+    \hline
+    \textbf{RF-PRE-03} & Gestione Prenotazioni & Il sistema deve consentire l'inserimento di una prenotazione ricorrente a cadenza settimanale fino a una data di termine inclusa, generando le relative occorrenze settimanali. & Alta & \texttt{UC-11} \\
+    \hline
+    \textbf{RF-PRE-04} & Gestione Prenotazioni & Prima di confermare una prenotazione singola o ricorrente, il sistema deve verificare che per ogni occorrenza non esistano prenotazioni sovrapposte né sulla stessa aula né sullo stesso docente; in caso di conflitto deve rifiutare l'inserimento e indicarne la causa. & Alta & \texttt{UC-10}, \texttt{UC-11} \\
+    \hline
+    \textbf{RF-PRE-05} & Gestione Prenotazioni & Il sistema deve visualizzare l'elenco delle prenotazioni ordinato cronologicamente per data e ora di inizio. & Alta & \texttt{UC-12} \\
+    \hline
+    \textbf{RF-PRE-06} & Gestione Prenotazioni & Il sistema deve consentire di filtrare l'elenco delle prenotazioni per aula specifica oppure per docente specifico. & Media & \texttt{UC-12} \\
+    \hline
+    \textbf{RF-PRE-07} & Gestione Prenotazioni & Il sistema deve consentire la cancellazione di una singola prenotazione selezionata. & Alta & \texttt{UC-13} \\
+    \hline
+    \textbf{RF-PRE-08} & Gestione Prenotazioni & Per una prenotazione appartenente a una serie ricorrente, il sistema deve consentire la cancellazione dell'occorrenza selezionata insieme a tutte le occorrenze future della medesima serie (vedi AS-04). & Alta & \texttt{UC-13} \\
+    \hline
+    \textbf{RF-PER-01} & Persistenza & All'avvio dell'applicazione, il sistema deve caricare automaticamente lo stato di aule, docenti e prenotazioni dal file di archivio locale. & Alta & \texttt{UC-14} \\
+    \hline
+    \textbf{RF-PER-02} & Persistenza & Al termine di ogni operazione di inserimento, modifica o cancellazione di aule, docenti o prenotazioni, il sistema deve salvare automaticamente lo stato aggiornato sul file di archivio locale. & Alta & \texttt{UC-01}..\texttt{UC-03}, \texttt{UC-05}..\texttt{UC-07}, \texttt{UC-10}, \texttt{UC-11}, \texttt{UC-13} \\
+    \hline
+    \textbf{RF-ARC-01} & Gestione Archivio & Il sistema deve consentire di annullare l'ultima operazione di modifica dell'archivio (inserimento, modifica o cancellazione di aule, docenti o prenotazioni), ripristinando lo stato precedente e aggiornando automaticamente il file di archivio locale. & Media & \texttt{UC-15} \\
+    \hline
+\end{longtable}
+
+\subsection{Requisiti relativi ai Dati}
+
+\renewcommand{\arraystretch}{1.35}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.7cm}|>{\raggedright\arraybackslash}p{3.3cm}|>{\raggedright\arraybackslash}p{8.5cm}|>{\centering\arraybackslash}p{1.6cm}|}
+    \hline
+    \rowcolor{headerGray} \textbf{Codice} & \textbf{Categoria} & \textbf{Descrizione del Requisito} & \textbf{Priorità} \\
+    \hline
+    \endfirsthead
+    \hline
+    \rowcolor{headerGray} \textbf{Codice} & \textbf{Categoria} & \textbf{Descrizione del Requisito} & \textbf{Priorità} \\
+    \hline
+    \endhead
+    \textbf{RD-01} & Integrità e Unicità & Il codice identificativo dell'aula non può essere nullo e deve essere univoco nell'archivio (confronto case-insensitive). & Alta \\
+    \hline
+    \textbf{RD-02} & Validazione Dati & La capienza di un'aula deve essere un numero intero strettamente maggiore di zero il piano deve essere un numero intero valido (anche negativo per piani seminterrati) e incluso nell'insieme valido dei piani esistenti. & Alta \\
+    \hline
+    \textbf{RD-03} & Integrità e Unicità & L'indirizzo e-mail istituzionale del docente deve rispettare un formato e-mail valido e deve essere univoco nell'archivio (confronto case-insensitive). & Alta \\
+    \hline
+    \textbf{RD-04} & Validazione Dati & I campi testuali obbligatori (\texttt{nome} aula, \texttt{edificio}, \texttt{nome} e \texttt{cognome} docente, \texttt{tipoAttivita}, \texttt{denominazione}) non possono essere nulli o composti da soli spazi bianchi. & Alta \\
+    \hline
+    \textbf{RD-05} & Validazione Temporale & In ogni prenotazione, \texttt{oraInizio} deve essere strettamente precedente a \texttt{oraFine} e la \texttt{data} non può essere antecedente alla data corrente di sistema. & Alta \\
+    \hline
+    \textbf{RD-06} & Validazione Ricorrenza & Nelle prenotazioni ricorrenti, la \texttt{dataFineRicorrenza} deve essere maggiore o uguale alla \texttt{data} della prima occorrenza. & Alta \\
+    \hline
+\end{longtable}
+
+\subsection{Requisiti dell'Interfaccia Utente}
+
+\renewcommand{\arraystretch}{1.35}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.7cm}|>{\raggedright\arraybackslash}p{3.3cm}|>{\raggedright\arraybackslash}p{8.5cm}|>{\centering\arraybackslash}p{1.6cm}|}
+    \hline
+    \rowcolor{headerGray} \textbf{Codice} & \textbf{Categoria} & \textbf{Descrizione del Requisito} & \textbf{Priorità} \\
+    \hline
+    \endfirsthead
+    \hline
+    \rowcolor{headerGray} \textbf{Codice} & \textbf{Categoria} & \textbf{Descrizione del Requisito} & \textbf{Priorità} \\
+    \hline
+    \endhead
+    \textbf{IU-01} & Struttura Navigazione & L'interfaccia grafica deve organizzare le funzionalità in sezioni distinte e raggiungibili facilmente dall'operatore: gestione delle prenotazioni, delle aule, dei docenti e ricerca delle disponibilità. & Alta \\
+    \hline
+    \textbf{IU-02} & Visualizzazione & Gli elenchi di aule, docenti e prenotazioni devono essere presentati in forma tabellare, con intestazioni esplicite per ogni attributo. & Alta \\
+    \hline
+    \textbf{IU-03} & Feedback & Ogni operazione non valida (campi mancanti, duplicati, violazione integrità, conflitti, ...) deve mostrare un messaggio di alert chiaro che spieghi il motivo del blocco, senza causare la chiusura anomala dell'applicazione. & Alta \\
+    \hline
+    \textbf{IU-04} & Conferma Azioni Critiche & Prima di eseguire qualsiasi operazione di cancellazione, l'interfaccia deve richiedere conferma esplicita all'operatore. & Media \\
+    \hline
+    \textbf{IU-05} & Selezione Guidata & Nei moduli di inserimento prenotazione e di filtraggio, la selezione di aula, docente, tipologia di attività, date e orari deve avvenire tramite elenchi di scelta e selettori dedicati, per minimizzare gli errori di digitazione (es. menu a tendina rispetto a inserimento manuale data). & Bassa \\
+    \hline
+    \textbf{IU-06} & Annullamento Operazione & L'interfaccia grafica deve mettere a disposizione un controllo dedicato (pulsante con icona freccia indietro) per annullare l'ultima operazione eseguita sull'archivio, abilitato solo quando è disponibile uno stato precedente. & Media \\
+    \hline
+\end{longtable}
+
+% ==============================================================================
+% 3. REQUISITI NON FUNZIONALI E VINCOLI
+% ==============================================================================
+\section{Requisiti non funzionali e vincoli}
+
+\subsection{Requisiti Non Funzionali}
+
+\renewcommand{\arraystretch}{1.35}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.7cm}|>{\raggedright\arraybackslash}p{3.3cm}|>{\raggedright\arraybackslash}p{8.5cm}|>{\centering\arraybackslash}p{1.6cm}|}
+    \hline
+    \rowcolor{headerGray} \textbf{Codice} & \textbf{Categoria} & \textbf{Descrizione del Requisito} & \textbf{Priorità} \\
+    \hline
+    \endfirsthead
+    \hline
+    \rowcolor{headerGray} \textbf{Codice} & \textbf{Categoria} & \textbf{Descrizione del Requisito} & \textbf{Priorità} \\
+    \hline
+    \endhead
+    \textbf{RNF-01} & Affidabilità e Persistenza & Il meccanismo di lettura e scrittura su file deve gestire l'assenza del file al primo avvio (inizializzare un archivio vuoto) e allertare di eventuali errori I/O senza compromettere i dati giá presenti. & Alta \\
+    \hline
+    \textbf{RNF-02} & Manutenibilità e Architettura & Il sistema deve rispettare una separazione delle responsabilità tra modello, logica, file e interfaccia grafica, evitando che modello e logica dipendano dal motore grafico e viceversa. & Alta \\
+    \hline
+    \textbf{RNF-03} & Testabilità & Tutte le classi (tranne UI) devono essere verificabili tramite Unit Test automatizzati eseguiti senza avviare l'interfaccia grafica. & Alta \\
+    \hline
+    \textbf{RNF-04} & Prestazioni & Le operazioni su un archivio di dimensioni dipartimentali tipiche (ordine di 100 aule, 500 docenti e 5.000 prenotazioni) devono completarsi in meno di 1s. & Media \\
+    \hline
+    \textbf{RNF-05} & Portabilità & L'applicazione deve essere eseguibile senza ulteriori modifiche al codice, sui principali sistemi operativi desktop (Windows, Linux, MacOS) dotati di Java Runtime Environment compatibile. & Media \\
+    \hline
+    \textbf{RNF-06} & Documentazione & Tutte le classi e i metodi pubblici devono essere documentati mediante commenti strutturati Doxygen. & Alta \\
+    \hline
+\end{longtable}
+
+\subsection{Vincoli di Progetto e Tecnologici}
+\textit{(Per specifica progettuale, tutti i vincoli hanno priorità \textbf{Massima}).}
+
+\renewcommand{\arraystretch}{1.35}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.7cm}|>{\raggedright\arraybackslash}p{3.3cm}|>{\raggedright\arraybackslash}p{8.3cm}|>{\centering\arraybackslash}p{1.8cm}|}
+    \hline
+    \rowcolor{headerGray} \textbf{Codice} & \textbf{Categoria} & \textbf{Descrizione del Vincolo} & \textbf{Priorità} \\
+    \hline
+    \endfirsthead
+    \hline
+    \rowcolor{headerGray} \textbf{Codice} & \textbf{Categoria} & \textbf{Descrizione del Vincolo} & \textbf{Priorità} \\
+    \hline
+    \endhead
+    \textbf{VIN-01} & Linguaggio & L'applicazione deve essere sviluppata in linguaggio \textbf{Java}. & Massima \\
+    \hline
+    \textbf{VIN-02} & Framework GUI & L'interfaccia grafica desktop deve essere realizzata utilizzando \textbf{JavaFX}. & Massima \\
+    \hline
+    \textbf{VIN-03} & Build Automation & La struttura del progetto, le dipendenze e la compilazione devono essere gestite tramite \textbf{Maven} (\texttt{pom.xml}). & Massima \\
+    \hline
+    \textbf{VIN-04} & Framework di Testing & I test unitari automatizzati devono essere implementati con \textbf{JUnit} ed essere eseguibili da terminale tramite comando \texttt{mvn test}. & Massima \\
+    \hline
+    \textbf{VIN-05} & Persistenza Dati & La memorizzazione permanente dei dati deve avvenire esclusivamente su \textbf{file locale}. & Massima \\
+    \hline
+    \textbf{VIN-06} & Documentazione Codice & La generazione della documentazione tecnica delle interfacce deve essere supportata tramite \textbf{Doxygen}. & Massima \\
+    \hline
+    \textbf{VIN-07} & Controllo Versione & Il codice sorgente e la documentazione di progetto devono essere ospitati su un repository pubblico \textbf{GitHub} gestito tramite \textbf{Git}. & Massima \\
+    \hline
+\end{longtable}
+
+% ==============================================================================
+% 4. CASI D'USO
+% ==============================================================================
+\section{Casi d'uso}
+In questa sezione sono descritti i casi d'uso del sistema, che dettagliano le funzionalità individuali e i business flow.
+
+\subsection{Diagramma dei Casi d'Uso}
+Il diagramma mostra il confine del sistema ``DIEMSlot'', i casi d'uso e l'attore primario (\textbf{Addetto di segreteria}). Le relazioni \guillemotleft include\guillemotright\ sono tratteggiate.
+
+\begin{center}
+\begin{tikzpicture}[
+    actor/.style={rectangle, draw=black, fill=actorGray, rounded corners=2pt, minimum width=2.4cm, minimum height=0.8cm, align=center, font=\small\bfseries},
+    usecase/.style={ellipse, draw=black, fill=ucTint, minimum width=5.4cm, minimum height=0.78cm, align=center, font=\scriptsize},
+    subcase/.style={ellipse, draw=black, fill=ucTint, minimum width=4.0cm, minimum height=0.90cm, align=center, font=\scriptsize}
+]
+    % Attore primario
+    \node[actor] (attore) at (0, -7.84) {Addetto di\\segreteria};
+
+    % Casi d'uso
+    \node[usecase] (uc14) at (6.0,   0.00) {UC-14: Avvio e caricamento archivio};
+    \node[usecase] (uc15) at (6.0,  -1.12) {UC-15: Annullamento ultima operazione (Undo)};
+    \node[usecase] (uc01) at (6.0,  -2.24) {UC-01: Inserimento nuova aula};
+    \node[usecase] (uc02) at (6.0,  -3.36) {UC-02: Modifica dati aula};
+    \node[usecase] (uc03) at (6.0,  -4.48) {UC-03: Cancellazione aula};
+    \node[usecase] (uc04) at (6.0,  -5.60) {UC-04: Visualizzazione e ricerca aule};
+    \node[usecase] (uc05) at (6.0,  -6.72) {UC-05: Inserimento nuovo docente};
+    \node[usecase] (uc06) at (6.0,  -7.84) {UC-06: Modifica dati docente};
+    \node[usecase] (uc07) at (6.0,  -8.96) {UC-07: Cancellazione docente};
+    \node[usecase] (uc08) at (6.0, -10.08) {UC-08: Visualizzazione e ricerca docenti};
+    \node[usecase] (uc09) at (6.0, -11.20) {UC-09: Ricerca aule disponibili};
+    \node[usecase] (uc10) at (6.0, -12.32) {UC-10: Inserimento prenotazione singola};
+    \node[usecase] (uc11) at (6.0, -13.44) {UC-11: Inserimento prenotazione ricorrente};
+    \node[usecase] (uc12) at (6.0, -14.56) {UC-12: Visualizzazione e filtraggio prenotazioni};
+    \node[usecase] (uc13) at (6.0, -15.68) {UC-13: Cancellazione prenotazione / serie};
+
+    % Caso d'uso incluso
+    \node[subcase] (ucconf) at (12.6, -12.88) {Verifica assenza\\sovrapposizioni};
+
+    % Confine del sistema
+    \node[draw=black, rounded corners=4pt, inner sep=10pt, fit=(uc14) (uc13) (ucconf), label={[font=\bfseries]above:Sistema DIEMSlot}] (sistema) {};
+
+    % Associazioni Attore -> Casi d'uso
+    \draw[-] (attore.east) -- (uc14.west);
+    \draw[-] (attore.east) -- (uc15.west);
+    \draw[-] (attore.east) -- (uc01.west);
+    \draw[-] (attore.east) -- (uc02.west);
+    \draw[-] (attore.east) -- (uc03.west);
+    \draw[-] (attore.east) -- (uc04.west);
+    \draw[-] (attore.east) -- (uc05.west);
+    \draw[-] (attore.east) -- (uc06.west);
+    \draw[-] (attore.east) -- (uc07.west);
+    \draw[-] (attore.east) -- (uc08.west);
+    \draw[-] (attore.east) -- (uc09.west);
+    \draw[-] (attore.east) -- (uc10.west);
+    \draw[-] (attore.east) -- (uc11.west);
+    \draw[-] (attore.east) -- (uc12.west);
+    \draw[-] (attore.east) -- (uc13.west);
+
+    % Relazioni <<include>>
+    \draw[->, dashed] (uc10.east) -- node[above, font=\tiny] {\guillemotleft include\guillemotright} (ucconf.north west);
+    \draw[->, dashed] (uc11.east) -- node[below, font=\tiny] {\guillemotleft include\guillemotright} (ucconf.south west);
+\end{tikzpicture}
+\end{center}
+
+\subsection{Dettaglio dei Casi d'Uso}
+
+% --- UC-01 ---
+\subsubsection*{UC-01: Inserimento di una nuova aula}
+\begin{itemize}
+    \item \textbf{Attore:} Addetto di segreteria.
+    \item \textbf{Requisiti correlati:} \texttt{RF-AUL-01}, \texttt{RF-PER-02}, \texttt{RD-01}, \texttt{RD-02}, \texttt{RD-04}, \texttt{RUI-03}.
+    \item \textbf{Precondizioni:} Il programma è avviato e l'operatore si trova nella sezione \textit{Gestione Aule}.
+    \item \textbf{Postcondizioni:} La nuova aula è stata registrata e salvata nel file locale.
+    \item \textbf{Flusso principale:}
+    \begin{enumerate}
+        \item L'operatore avvia l'inserimento di una nuova aula.
+        \item L'operatore inserisce \texttt{codice}, \texttt{nome}, \texttt{edificio}, \texttt{piano} e \texttt{capienza}.
+        \item L'operatore conferma l'operazione.
+        \item Il sistema valida i dati inseriti e verifica che il codice non sia già presente.
+        \item L'aula viene aggiunta in archivio, si salva su file e la tabella a schermo é aggiornata di conseguenza.
+    \end{enumerate}
+    \item \textbf{Flussi alternativi:}
+    \begin{itemize}
+        \item \textbf{4a. Campi vuoti o non validi} il sistema mostra un alert di errore e annulla l'inserimento.
+        \item \textbf{4b. Codice aula duplicato:} il sistema segnala che esiste già un'aula con lo stesso codice e richiede di correggere.
+    \end{itemize}
+\end{itemize}
+
+% --- UC-02 ---
+\subsubsection*{UC-02: Modifica dati aula}
+\begin{itemize}
+    \item \textbf{Attore:} Addetto di segreteria.
+    \item \textbf{Requisiti correlati:} \texttt{RF-AUL-02}, \texttt{RF-PER-02}, \texttt{RD-02}, \texttt{RD-04}, \texttt{RUI-03}.
+    \item \textbf{Precondizioni:} Esiste almeno un'aula in archivio e l'operatore l'ha selezionata nella sezione apposita della UI \textit{Gestione Aule}.
+    \item \textbf{Postcondizioni:} I dati dell'aula selezionata sono stati aggiornati in archivio e salvati su file.
+    \item \textbf{Flusso principale:}
+    \begin{enumerate}
+        \item L'operatore seleziona un'aula dall'elenco e attiva la modalitá di modifica.
+        \item Il sistema mostra i dati attuali dell'aula.
+        \item L'operatore modifica uno o più campi a seconda di cosa deve essere aggiornato e conferma l'operazione.
+        \item Il sistema valida i nuovi valori, aggiorna l'aula, salva su file e aggiorna la vista.
+    \end{enumerate}
+    \item \textbf{Flussi alternativi:}
+    \begin{itemize}
+        \item \textbf{4a. Campi non validi} il sistema mostra un messaggio di errore e mantiene i dati precedenti all'operazione. (modificando un campo, lo invalida per sbaglio. Es. cambia capacitá da 50 a 0..., mostra errore e il campo rimane a 50)
+    \end{itemize}
+\end{itemize}
+
+% --- UC-03 ---
+\subsubsection*{UC-03: Cancellazione di un'aula}
+\begin{itemize}
+    \item \textbf{Attore:} Addetto di segreteria.
+    \item \textbf{Requisiti correlati:} \texttt{RF-AUL-03}, \texttt{RF-PER-02}, \texttt{RUI-03}, \texttt{RUI-04}.
+    \item \textbf{Precondizioni:} Esiste almeno un'aula in archivio e l'operatore ha selezionato quella da eliminare.
+    \item \textbf{Postcondizioni:} L'aula selezionata è rimossa dall'archivio e il file locale è aggiornato.
+    \item \textbf{Flusso principale:}
+    \begin{enumerate}
+        \item L'operatore seleziona un'aula e richiede la cancellazione premendo sul tasto corrispondente.
+        \item Il sistema verifica che l'aula non sia associata ad alcuna prenotazione in archivio.
+        \item Il sistema chiede conferma dell'operazione.
+        \item L'operatore conferma; il sistema rimuove l'aula, salva su file e aggiorna l'elenco.
+    \end{enumerate}
+    \item \textbf{Flussi alternativi:}
+    \begin{itemize}
+        \item \textbf{2a. Aula associata a prenotazioni:} il sistema blocca la cancellazione e avvisa l'operatore che l'aula ha prenotazioni registrate.
+        \item \textbf{4a. L'operatore annulla la conferma:} l'operazione viene interrotta senza modifiche.
+    \end{itemize}
+\end{itemize}
+
+% --- UC-04 ---
+\subsubsection*{UC-04: Visualizzazione e ricerca aule}
+\begin{itemize}
+    \item \textbf{Attore:} Addetto di segreteria.
+    \item \textbf{Requisiti correlati:} \texttt{RF-AUL-04}, \texttt{RF-AUL-05}, \texttt{RUI-02}.
+    \item \textbf{Precondizioni:} L'applicazione è avviata.
+    \item \textbf{Postcondizioni:} L'elenco completo o filtrato delle aule è visualizzato nella tabella secondo il criterio scelto.
+    \item \textbf{Flusso principale:}
+    \begin{enumerate}
+        \item L'operatore accede alla sezione \textit{Gestione Aule}.
+        \item Il sistema mostra la tabella con tutte le aule presenti in archivio.
+        \item L'operatore sceglie criteri di ricerca (testo per codice/nome e/o capienza minima) nella sottosezione apposita.
+        \item Il sistema filtra le aule che soddisfano tutti i criteri e/o applica l'ordinamento e le mostra.
+    \end{enumerate}
+    \item \textbf{Flussi alternativi:}
+    \begin{itemize}
+        \item \textbf{4a. Nessun aula corrisponde ai criteri:} il sistema mostra la tabella vuota con un avviso a schermo.
+    \end{itemize}
+\end{itemize}
+
+% --- UC-05 ---
+\subsubsection*{UC-05: Inserimento di un nuovo docente}
+\begin{itemize}
+    \item \textbf{Attore:} Addetto di segreteria.
+    \item \textbf{Requisiti correlati:} \texttt{RF-DOC-01}, \texttt{RF-PER-02}, \texttt{RD-03}, \texttt{RD-04}, \texttt{RUI-03}.
+    \item \textbf{Precondizioni:} L'operatore si trova nella sezione \textit{Gestione Docenti}.
+    \item \textbf{Postcondizioni:} Il nuovo docente da registrare è salvato in archivio e l'archivio locale é aggiornato.
+    \item \textbf{Flusso principale:}
+    \begin{enumerate}
+        \item L'operatore avvia l'inserimento di un nuovo docente dall'interfaccia.
+        \item L'operatore inserisce \texttt{email} istituzionale, \texttt{nome} e \texttt{cognome} e conferma.
+        \item Il sistema verifica la validità e unicitá della mail e l'obbligatorietà dei campi.
+        \item Il sistema salva il docente in archivio, aggiorna il file e ridisegna a schermo la tabella aggiornata.
+    \end{enumerate}
+    \item \textbf{Flussi alternativi:}
+    \begin{itemize}
+        \item \textbf{3a. Indirizzo mail non valido o campi vuoti:} il sistema mostra un errore di validazione a schermo.
+        \item \textbf{3b. E-mail già presente in archivio:} il sistema segnala la duplicazione a schermo e blocca l'inserimento.
+    \end{itemize}
+\end{itemize}
+
+% --- UC-06 ---
+\subsubsection*{UC-06: Modifica dati docente}
+\begin{itemize}
+    \item \textbf{Attore:} Addetto di segreteria.
+    \item \textbf{Requisiti correlati:} \texttt{RF-DOC-02}, \texttt{RF-PER-02}, \texttt{RD-04}, \texttt{RUI-03}.
+    \item \textbf{Precondizioni:} Esiste almeno un docente in archivio e l'operatore ha selezionato l'interessato.
+    \item \textbf{Postcondizioni:} I dati del docente sono aggiornati in archivio e salvati su file.
+    \item \textbf{Flusso principale:}
+    \begin{enumerate}
+        \item L'operatore seleziona un docente e avvia la modifica via interfaccia.
+        \item L'operatore aggiorna \texttt{nome} e/o \texttt{cognome} e/o \texttt{mail} e conferma.
+        \item Il sistema valida i campi, aggiorna il docente, salva su file e riordina l'elenco.
+    \end{enumerate}
+    \item \textbf{Flussi alternativi:}
+    \begin{itemize}
+        \item \textbf{3a. Campi lasciati vuoti:} il sistema mostra un avviso di errore e annulla la modifica.
+    \end{itemize}
+\end{itemize}
+
+% --- UC-07 ---
+\subsubsection*{UC-07: Cancellazione docente}
+\begin{itemize}
+    \item \textbf{Attore:} Addetto di segreteria.
+    \item \textbf{Requisiti correlati:} \texttt{RF-DOC-03}, \texttt{RF-PER-02}, \texttt{RUI-03}, \texttt{RUI-04}.
+    \item \textbf{Precondizioni:} Esiste almeno un docente in archivio e l'operatore lo ha selezionato.
+    \item \textbf{Postcondizioni:} Il docente selezionato è rimosso dall'archivio e di conseguenza dal file locale.
+    \item \textbf{Flusso principale:}
+    \begin{enumerate}
+        \item L'operatore seleziona un docente e richiede la cancellazione via interfaccia.
+        \item Il sistema verifica che il docente non sia associato ad alcuna prenotazione ancora attiva.
+        \item Il sistema richiede conferma di sicurezza all'operatore.
+        \item L'operatore conferma e il sistema rimuove il docente, salva su file e aggiorna la tabella.
+    \end{enumerate}
+    \item \textbf{Flussi alternativi:}
+    \begin{itemize}
+        \item \textbf{2a. Docente associato a prenotazioni:} il sistema impedisce l'eliminazione e avvisa l'operatore.
+        \item \textbf{4a. Annullamento conferma:} nessuna modifica é applicata.
+    \end{itemize}
+\end{itemize}
+
+% --- UC-08 ---
+\subsubsection*{UC-08: Visualizzazione e ricerca docenti}
+\begin{itemize}
+    \item \textbf{Attore:} Addetto di segreteria.
+    \item \textbf{Requisiti correlati:} \texttt{RF-DOC-04}, \texttt{RF-DOC-05}, \texttt{RUI-02}.
+    \item \textbf{Precondizioni:} L'applicazione è avviata.
+    \item \textbf{Postcondizioni:} L'elenco dei docenti è visualizzato ordinato per cognome e nome, eventualmente filtrato.
+    \item \textbf{Flusso principale:}
+    \begin{enumerate}
+        \item L'operatore accede alla sezione \textit{Gestione Docenti}.
+        \item Il sistema mostra tutti i docenti ordinati alfabeticamente per \texttt{cognome} e poi per \texttt{nome}.
+        \item L'operatore inserisce una stringa di ricerca (cognome o email).
+        \item Il sistema visualizza i docenti che corrispondono al criterio (mantenendo l'ordine alfabetico).
+    \end{enumerate}
+    \item \textbf{Flussi alternativi:}
+    \begin{itemize}
+        \item \textbf{4a. Nessun risultato:} il docente ricercato non é in archivio, viene mostrata una tabella vuota e un avviso.
+    \end{itemize}
+\end{itemize}
+
+% --- UC-09 ---
+\subsubsection*{UC-09: Ricerca aule disponibili}
+\begin{itemize}
+    \item \textbf{Attore:} Addetto di segreteria.
+    \item \textbf{Requisiti correlati:} \texttt{RF-PRE-01}, \texttt{RD-05}, \texttt{RUI-03}, \texttt{RUI-05}.
+    \item \textbf{Precondizioni:} Esistono aule registrate in archivio.
+    \item \textbf{Postcondizioni:} Viene mostrato l'elenco delle aule libere (non impegnate in lezioni/attivitá) nell'intervallo di tempo richiesto.
+    \item \textbf{Flusso principale:}
+    \begin{enumerate}
+        \item L'operatore seleziona una \texttt{data}, un \texttt{oraInizio} e un \texttt{oraFine} (e nel caso sia necessaria una capienza minima).
+        \item L'operatore avvia la ricerca disponibilità via interfaccia.
+        \item Il sistema verifica la validitá dell'intervallo di prenotazione (\texttt{oraInizio} $<$ \texttt{oraFIne}).
+        \item Il sistema individua tutte le aule che non hanno prenotazioni sovrapposte in data e fascia oraria indicate e le mostra all'operatore.
+    \end{enumerate}
+    \item \textbf{Flussi alternativi:}
+    \begin{itemize}
+        \item \textbf{3a. Intervallo orario non valido} (\texttt{oraInizio} $\ge$ \texttt{oraFine}): il sistema segnala l'errore di inserimento.
+        \item \textbf{4a. Tutte le aule risultano occupate:} il sistema comunica che non ci sono aule disponibili per la fascia richiesta.
+    \end{itemize}
+\end{itemize}
+
+% --- UC-10 ---
+\subsubsection*{UC-10: Inserimento prenotazione singola}
+\begin{itemize}
+    \item \textbf{Attore:} Addetto di segreteria.
+    \item \textbf{Requisiti correlati:} \texttt{RF-PRE-02}, \texttt{RF-PRE-04}, \texttt{RF-PER-02}, \texttt{RD-04}, \texttt{RD-05}, \texttt{RUI-03}, \texttt{RUI-05}.
+    \item \textbf{Precondizioni:} In archivio esistono almeno un'aula e un docente.
+    \item \textbf{Postcondizioni:} La prenotazione è stata aggiunta all'archivio e salvata su file.
+    \item \textbf{Flusso principale:}
+    \begin{enumerate}
+        \item L'operatore avvia l'inserimento di una prenotazione in modalità \textit{Singola}.
+        \item L'operatore seleziona \texttt{aula}, \texttt{docente}, \texttt{tipoAttivita}, \texttt{denominazione}, \texttt{data}, \texttt{oraInizio} e \texttt{oraFine}.
+        \item L'operatore conferma.
+        \item Il sistema valida i dati e verifica eventuali sovrapposizioni sull'aula e sul docente (\guillemotleft include\guillemotright\ \textit{Verifica assenza sovrapposizioni}).
+        \item Il sistema registra la prenotazione, salva su file e aggiorna l'elenco prenotazioni.
+    \end{enumerate}
+    \item \textbf{Flussi alternativi:}
+    \begin{itemize}
+        \item \textbf{4a. Dati mancanti, data/ora nel passato oppure \texttt{oraInizio} $\ge$ \texttt{oraFine}:} il sistema blocca l'operazione con un messaggio di errore.
+        \item \textbf{4b. Conflitto rilevato (aula occupata o docente già impegnato):} il sistema blocca l'inserimento indicando i dettagli della prenotazione in conflitto a schermo.
+    \end{itemize}
+\end{itemize}
+
+% --- UC-11 ---
+\subsubsection*{UC-11: Inserimento prenotazione ricorrente settimanale}
+\begin{itemize}
+    \item \textbf{Attore:} Addetto di segreteria.
+    \item \textbf{Requisiti correlati:} \texttt{RF-PRE-03}, \texttt{RF-PRE-04}, \texttt{RF-PER-02}, \texttt{RD-04}, \texttt{RD-05}, \texttt{RD-06}, \texttt{RUI-03}, \texttt{RUI-05}.
+    \item \textbf{Precondizioni:} In archivio esistono almeno un'aula e un docente.
+    \item \textbf{Postcondizioni:} Tutte le occorrenze settimanali da generare sono state registrate in archivio con uno stesso identificativo di serie e salvate su file.
+    \item \textbf{Flusso principale:}
+    \begin{enumerate}
+        \item L'operatore avvia l'inserimento di una prenotazione selezionando l'opzione \textit{Ricorrente settimanale}.
+        \item L'operatore inserisce \texttt{aula}, \texttt{docente}, \texttt{tipoAttivita}, \texttt{denominazione}, \texttt{data} di inizio, \texttt{dataFineRicorrenza}, \texttt{oraInizio} e \texttt{oraFine}.
+        \item Il sistema genera l'elenco delle date a cadenza settimanale da \texttt{data} a \texttt{dataFineRicorrenza} inclusa.
+        \item Il sistema verifica l'assenza di sovrapposizioni (aula e docente) per \textbf{ciascuna} occorrenza (\guillemotleft include\guillemotright\ \textit{Verifica assenza sovrapposizioni}).
+        \item Se tutte le occorrenze sono valide, il sistema genera e assegna un \texttt{idSerie} univoco, le salva in blocco nell'archivio e su file, e aggiorna la vista utente.
+    \end{enumerate}
+    \item \textbf{Flussi alternativi:}
+    \begin{itemize}
+        \item \textbf{3a. \texttt{dataFineRicorrenza} $<$ \texttt{data}:} il sistema segnala l'errore sull'intervallo di ricorrenza.
+        \item \textbf{4a. Conflitto su una o più occorrenze:} il sistema annulla in blocco l'intera serie e mostra l'elenco delle date in cui si verifica una sovrapposizione.
+    \end{itemize}
+\end{itemize}
+
+% --- UC-12 ---
+\subsubsection*{UC-12: Visualizzazione e filtro prenotazioni}
+\begin{itemize}
+    \item \textbf{Attore:} Addetto di segreteria.
+    \item \textbf{Requisiti correlati:} \texttt{RF-PRE-05}, \texttt{RF-PRE-06}, \texttt{RUI-02}, \texttt{RUI-05}.
+    \item \textbf{Precondizioni:} L'applicazione è avviata.
+    \item \textbf{Postcondizioni:} Le prenotazioni sono mostrate in ordine cronologico, eventualmente filtrate per aula o docente.
+    \item \textbf{Flusso principale:}
+    \begin{enumerate}
+        \item L'operatore accede alla sezione \textit{Prenotazioni}.
+        \item Il sistema visualizza tutte le prenotazioni ordinate cronologicamente per \texttt{data} e \texttt{oraInizio}.
+        \item L'operatore seleziona un filtro (un'aula specifica oppure un docente specifico).
+        \item Il sistema aggiorna la tabella mostrando le sole prenotazioni relative all'aula o al docente selezionato, mantenendo l'ordine cronologico.
+    \end{enumerate}
+    \item \textbf{Flussi alternativi:}
+    \begin{itemize}
+        \item \textbf{3a. Rimozione filtro:} l'operatore azzera il filtro e torna a visualizzare l'intero archivio prenotazioni.
+    \end{itemize}
+\end{itemize}
+
+% --- UC-13 ---
+\subsubsection*{UC-13: Cancellazione prenotazione (singola o serie futura)}
+\begin{itemize}
+    \item \textbf{Attore:} Addetto di segreteria.
+    \item \textbf{Requisiti correlati:} \texttt{RF-PRE-07}, \texttt{RF-PRE-08}, \texttt{RF-PER-02}, \texttt{RUI-04}.
+    \item \textbf{Precondizioni:} Esiste almeno una prenotazione in archivio e l'operatore l'ha selezionata nella tabella.
+    \item \textbf{Postcondizioni:} La singola prenotazione oppure la serie di ricorrenze future selezionate sono rimosse dall'archivio e dal file.
+    \item \textbf{Flusso principale:}
+    \begin{enumerate}
+        \item L'operatore seleziona una prenotazione dall'elenco e richiede la cancellazione.
+        \item Se la prenotazione è \textbf{singola}, il sistema chiede conferma ed elimina quella specifica prenotazione.
+        \item Se la prenotazione appartiene a una \textbf{serie ricorrente}, il sistema chiede all'operatore se intende eliminare:
+        \begin{itemize}
+            \item \textit{solo l'occorrenza selezionata}; oppure
+            \item \textit{l'occorrenza selezionata e tutte le future della serie}.
+        \end{itemize}
+        \item L'operatore conferma la scelta e il sistema rimuove le prenotazioni interessate, salva su file e aggiorna la tabella.
+    \end{enumerate}
+    \item \textbf{Flussi alternativi:}
+    \begin{itemize}
+        \item \textbf{4a. Annullamento dell'operazione:} il sistema chiude la finestra di dialogo senza eliminare alcuna prenotazione.
+    \end{itemize}
+\end{itemize}
+
+% --- UC-14 ---
+\subsubsection*{UC-14: Avvio e caricamento archivio}
+\begin{itemize}
+    \item \textbf{Attore:} Addetto di segreteria.
+    \item \textbf{Requisiti correlati:} \texttt{RF-PER-01}, \texttt{RNF-01}.
+    \item \textbf{Precondizioni:} L'applicazione non è ancora in esecuzione.
+    \item \textbf{Postcondizioni:} Lo stato di aule, docenti e prenotazioni è disponibile in memoria e l'interfaccia è in esecuzione.
+    \item \textbf{Flusso principale:}
+    \begin{enumerate}
+        \item L'operatore avvia l'applicazione.
+        \item Il sistema cerca il file di archivio locale.
+        \item Il sistema carica automaticamente aule, docenti e prenotazioni e il loro stato dal file.
+        \item Il sistema mostra l'interfaccia principale con i dati caricati.
+    \end{enumerate}
+    \item \textbf{Flussi alternativi:}
+    \begin{itemize}
+        \item \textbf{2a. File di archivio assente (primo avvio):} il sistema inizializza un archivio vuoto e prosegue dal passo 4.
+        \item \textbf{3a. File illeggibile o con contenuto invalido, caso estremo:} il sistema segnala l'errore all'operatore e non modifica il file esistente, in modo da rendere comunque recuperabili i dati all'interno.
+    \end{itemize}
+\end{itemize}
+
+% --- UC-15 ---
+\subsubsection*{UC-15: Annullamento ultima operazione (Undo)}
+\begin{itemize}
+    \item \textbf{Attore:} Addetto di segreteria.
+    \item \textbf{Requisiti correlati:} \texttt{RF-ARC-01}, \texttt{IU-06}.
+    \item \textbf{Precondizioni:} L'operatore ha effettuato almeno un'operazione di modifica dell'archivio (inserimento, modifica o cancellazione) nella sessione corrente ed è presente uno stato precedente salvato.
+    \item \textbf{Postcondizioni:} L'archivio in memoria e il file locale sono ripristinati allo stato immediatamente precedente all'ultima operazione eseguita.
+    \item \textbf{Flusso principale:}
+    \begin{enumerate}
+        \item L'operatore attiva il comando di annullamento (pulsante con freccia indietro) dall'interfaccia grafica.
+        \item Il sistema recupera lo snapshot dell'archivio precedente all'ultima modifica.
+        \item Il sistema ripristina tutti i dati allo stato precedente.
+        \item Il sistema aggiorna automaticamente il file di archivio locale e aggiorna le viste a schermo.
+    \end{enumerate}
+    \item \textbf{Flussi alternativi:}
+    \begin{itemize}
+        \item \textbf{1a. Nessuna operazione annullabile disponibile} (es. all'avvio dell'applicazione o dopo aver già annullato l'ultima operazione): il comando risulta disabilitato (icona opacizzata) e non ha nessun effetto.
+    \end{itemize}
+\end{itemize}
+
+% ==============================================================================
+% 5. MATRICE DI TRACCIABILITÀ
+% ==============================================================================
+\section{Matrice di tracciabilità}
+
+La tabella collega i requisiti ai casi d'uso, ai componenti (package/classi/metodi) e ai casi di test. Le colonne \textit{Componenti} e \textit{Casi di Test} sono inizialmente vuote e vengono compilate al termine di ciascuna fase: \textit{Design} (7 Dicembre) e \textit{Implementazione e Testing} (14 Dicembre).
+
+\renewcommand{\arraystretch}{1.35}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{2.5cm}|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}p{4.6cm}|>{\raggedright\arraybackslash}p{3.6cm}|}
+    \hline
+    \rowcolor{headerGray} \textbf{Codice Requisito} & \textbf{Caso d'Uso} & \textbf{Componenti (Package / Classe / Metodo)} & \textbf{Casi di Test} \\
+    \hline
+    \endfirsthead
+    \hline
+    \rowcolor{headerGray} \textbf{Codice Requisito} & \textbf{Caso d'Uso} & \textbf{Componenti (Package / Classe / Metodo)} & \textbf{Casi di Test} \\
+    \hline
+    \endhead
+    \textbf{RF-AUL-01} & \texttt{UC-01} & & \\
+    \hline
+    \textbf{RF-AUL-02} & \texttt{UC-02} & & \\
+    \hline
+    \textbf{RF-AUL-03} & \texttt{UC-03} & & \\
+    \hline
+    \textbf{RF-AUL-04} & \texttt{UC-04} & & \\
+    \hline
+    \textbf{RF-AUL-05} & \texttt{UC-04} & & \\
+    \hline
+    \textbf{RF-DOC-01} & \texttt{UC-05} & & \\
+    \hline
+    \textbf{RF-DOC-02} & \texttt{UC-06} & & \\
+    \hline
+    \textbf{RF-DOC-03} & \texttt{UC-07} & & \\
+    \hline
+    \textbf{RF-DOC-04} & \texttt{UC-08} & & \\
+    \hline
+    \textbf{RF-DOC-05} & \texttt{UC-08} & & \\
+    \hline
+    \textbf{RF-PRE-01} & \texttt{UC-09} & & \\
+    \hline
+    \textbf{RF-PRE-02} & \texttt{UC-10} & & \\
+    \hline
+    \textbf{RF-PRE-03} & \texttt{UC-11} & & \\
+    \hline
+    \textbf{RF-PRE-04} & \texttt{UC-10}, \texttt{UC-11} & & \\
+    \hline
+    \textbf{RF-PRE-05} & \texttt{UC-12} & & \\
+    \hline
+    \textbf{RF-PRE-06} & \texttt{UC-12} & & \\
+    \hline
+    \textbf{RF-PRE-07} & \texttt{UC-13} & & \\
+    \hline
+    \textbf{RF-PRE-08} & \texttt{UC-13} & & \\
+    \hline
+    \textbf{RF-PER-01} & \texttt{UC-14} & & \\
+    \hline
+    \textbf{RF-PER-02} & \texttt{UC-01}..\texttt{UC-03}, \texttt{UC-05}..\texttt{UC-07}, \texttt{UC-10}, \texttt{UC-11}, \texttt{UC-13} & & \\
+    \hline
+    \textbf{RF-ARC-01} & \texttt{UC-15} & & \\
+    \hline
+    \textbf{RD-01} & \texttt{UC-01} & & \\
+    \hline
+    \textbf{RD-02} & \texttt{UC-01}, \texttt{UC-02} & & \\
+    \hline
+    \textbf{RD-03} & \texttt{UC-05} & & \\
+    \hline
+    \textbf{RD-04} & \texttt{UC-01}, \texttt{UC-02}, \texttt{UC-05}, \texttt{UC-06}, \texttt{UC-10}, \texttt{UC-11} & & \\
+    \hline
+    \textbf{RD-05} & \texttt{UC-09}, \texttt{UC-10}, \texttt{UC-11} & & \\
+    \hline
+    \textbf{RD-06} & \texttt{UC-11} & & \\
+    \hline
+    \textbf{RUI-01} & Tutti & & \\
+    \hline
+    \textbf{RUI-02} & \texttt{UC-04}, \texttt{UC-08}, \texttt{UC-12} & & \\
+    \hline
+    \textbf{RUI-03} & \texttt{UC-01}..\texttt{UC-03}, \texttt{UC-05}..\texttt{UC-07}, \texttt{UC-09}..\texttt{UC-11} & & \\
+    \hline
+    \textbf{RUI-04} & \texttt{UC-03}, \texttt{UC-07}, \texttt{UC-13} & & \\
+    \hline
+    \textbf{RUI-05} & \texttt{UC-09}..\texttt{UC-12} & & \\
+    \hline
+    \textbf{IU-06} & \texttt{UC-15} & & \\
+    \hline
+    \textbf{RNF-01} & \texttt{UC-14} & & \\
+    \hline
+    \textbf{RNF-02} & — & & \\
+    \hline
+    \textbf{RNF-03} & — & & \\
+    \hline
+    \textbf{RNF-04} & — & & \\
+    \hline
+    \textbf{RNF-05} & — & & \\
+    \hline
+    \textbf{RNF-06} & — & & \\
+    \hline
+    \textbf{VIN-01..07} & — & & \\
+    \hline
+\end{longtable}
+
+\end{document}
