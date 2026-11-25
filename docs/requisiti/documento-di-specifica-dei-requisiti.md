@@ -358,3 +358,15 @@ flowchart LR
 
 ---
 
+#### UC-09: Ricerca aule disponibili
+| Campo | Descrizione |
+| :--- | :--- |
+| **Attore** | Addetto di segreteria |
+| **Requisiti correlati** | `RF-PRE-01`, `RD-05`, `RUI-03`, `RUI-05` |
+| **Precondizioni** | Esistono aule registrate in archivio. |
+| **Postcondizioni** | Viene mostrato l'elenco delle aule libere (non impegnate in lezioni/attivitá) nell'intervallo di tempo richiesto. |
+| **Flusso principale** | 1. L'operatore seleziona una `data`, un `oraInizio` e un `oraFine` (e nel caso sia necessaria una capienza minima).<br>2. L'operatore avvia la ricerca disponibilità via interfaccia.<br>3. Il sistema verifica la validitá dell'intervallo di prenotazione (oraInizio<oraFIne).<br>4. Il sistema individua tutte le aule che non hanno prenotazioni sovrapposte in data e fascia oraria indicate e le mostra all'operatore. |
+| **Flussi alternativi** | **3a. Intervallo orario non valido** (oraInizio>=oraFine): il sistema segnala l'errore di inserimento.<br>**4a. Tutte le aule risultano occupate**: il sistema comunica che non ci sono aule disponibili per la fascia richiesta. |
+
+---
+
