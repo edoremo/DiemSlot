@@ -417,14 +417,17 @@ flowchart LR
 | **Flussi alternativi** | **3a. Rimozione filtro**: l'operatore azzera il filtro e torna a visualizzare l'intero archivio prenotazioni. |
 
 ---
+#### UC-13: Cancellazione prenotazione (singola o serie futura)
+| Campo | Descrizione |
+| :--- | :--- |
+| *Attore* | Addetto di segreteria |
+| *Requisiti correlati* | RF-PRE-07, RF-PRE-08, RF-PER-02, RUI-04 |
+| *Precondizioni* | Esiste almeno una prenotazione in archivio e l'operatore l'ha selezionata nella tabella. |
+| *Postcondizioni* | La singola prenotazione oppure la serie di ricorrenze future selezionate sono rimosse dall'archivio e dal file. |
+| *Flusso principale* | 1. L'operatore seleziona una prenotazione dall'elenco e richiede la cancellazione.<br>2. Se la prenotazione è *singola, il sistema chiede conferma ed elimina quella specifica prenotazione.<br>3. Se la prenotazione appartiene a una **serie ricorrente, il sistema chiede all'operatore se intende eliminare:<br>   - *solo l'occorrenza selezionata; oppure<br>   - l'occorrenza selezionata e tutte le future della serie.<br>4. L'operatore conferma la scelta e il sistema rimuove le prenotazioni interessate, salva su file e aggiorna la tabella. |
+| *Flussi alternativi* | *4a. Annullamento dell'operazione*: il sistema chiude la finestra di dialogo senza eliminare alcuna prenotazione. |
 
-
-
-
-
-
-
-
+---
 
 #### UC-14: Avvio e caricamento archivio
 | Campo | Descrizione |
