@@ -394,6 +394,15 @@ flowchart LR
 
 ---
 
+
+
+
+
+
+
+
+
+
 #### UC-12: Visualizzazione e filtro prenotazioni
 | Campo | Descrizione |
 | :--- | :--- |
@@ -406,3 +415,34 @@ flowchart LR
 
 ---
 
+
+
+
+
+
+
+
+
+#### UC-14: Avvio e caricamento archivio
+| Campo | Descrizione |
+| :--- | :--- |
+| **Attore** | Addetto di segreteria |
+| **Requisiti correlati** | `RF-PER-01`, `RNF-01` |
+| **Precondizioni** | L'applicazione non è ancora in esecuzione. |
+| **Postcondizioni** | Lo stato di aule, docenti e prenotazioni è disponibile in memoria e l'interfaccia è in esecuzione. |
+| **Flusso principale** | 1. L'operatore avvia l'applicazione.<br>2. Il sistema cerca il file di archivio locale.<br>3. Il sistema carica automaticamente aule, docenti e prenotazioni e il loro stato dal file.<br>4. Il sistema mostra l'interfaccia principale con i dati caricati. |
+| **Flussi alternativi** | **2a. File di archivio assente (primo avvio)**: il sistema inizializza un archivio vuoto e prosegue dal passo 4.<br>**3a. File illeggibile o con contenuto invalido, caso estremo**: il sistema segnala l'errore all'operatore e non modifica il file esistente, in modo da rendere comunque recuperabili i dati all'interno. |
+
+---
+
+#### UC-15: Annullamento ultima operazione (Undo)
+| Campo | Descrizione |
+| :--- | :--- |
+| **Attore** | Addetto di segreteria |
+| **Requisiti correlati** | `RF-ARC-01`, `IU-06` |
+| **Precondizioni** | L'operatore ha effettuato almeno un'operazione di modifica dell'archivio (inserimento, modifica o cancellazione) nella sessione corrente ed è presente uno stato precedente salvato. |
+| **Postcondizioni** | L'archivio in memoria e il file locale sono ripristinati allo stato immediatamente precedente all'ultima operazione eseguita. |
+| **Flusso principale** | 1. L'operatore attiva il comando di annullamento (pulsante con freccia indietro) dall'interfaccia grafica.<br>2. Il sistema recupera lo snapshot dell'archivio precedente all'ultima modifica.<br>3. Il sistema ripristina tutti i dati allo stato precedente.<br>4. Il sistema aggiorna automaticamente il file di archivio locale e aggiorna le viste a schermo. |
+| **Flussi alternativi** | **1a. Nessuna operazione annullabile disponibile** (es. all'avvio dell'applicazione o dopo aver già annullato l'ultima operazione): il comando risulta disabilitato (icona opacizzata) e non ha nessun effetto. |
+
+---
