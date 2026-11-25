@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Progetto** | DIEMSlot — Sistema di Gestione e Prenotazione di Aule Universitarie |
 | **Corso** | Ingegneria del Software — DIEM, Università degli Studi di Salerno |
-| **Versione** | 0.4 (Da rifinire nelle prossime fasi) |
+| **Versione** | 0.5 (Da rifinire nelle prossime fasi) |
 
 
 ---
