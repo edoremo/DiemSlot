@@ -452,3 +452,50 @@ flowchart LR
 | **Flussi alternativi** | **1a. Nessuna operazione annullabile disponibile** (es. all'avvio dell'applicazione o dopo aver già annullato l'ultima operazione): il comando risulta disabilitato (icona opacizzata) e non ha nessun effetto. |
 
 ---
+
+## 5. Matrice di tracciabilità
+
+> La tabella collega i requisiti ai casi d'uso, ai componenti (package/classi/metodi) e ai casi di test. Le colonne *Componenti* e *Casi di Test* sono inizialmente vuote e vengono compilate al termine di ciascuna fase: *Design* (7 Dicembre) e *Implementazione e Testing* (14 Dicembre).
+
+| Codice Requisito | Caso d'Uso | Componenti (Package / Classe / Metodo) | Casi di Test |
+| :--- | :--- | :--- | :--- |
+| **RF-AUL-01** | `UC-01` | | |
+| **RF-AUL-02** | `UC-02` | | |
+| **RF-AUL-03** | `UC-03` | | |
+| **RF-AUL-04** | `UC-04` | | |
+| **RF-AUL-05** | `UC-04` | | |
+| **RF-DOC-01** | `UC-05` | | |
+| **RF-DOC-02** | `UC-06` | | |
+| **RF-DOC-03** | `UC-07` | | |
+| **RF-DOC-04** | `UC-08` | | |
+| **RF-DOC-05** | `UC-08` | | |
+| **RF-PRE-01** | `UC-09` | | |
+| **RF-PRE-02** | `UC-10` | | |
+| **RF-PRE-03** | `UC-11` | | |
+| **RF-PRE-04** | `UC-10`, `UC-11` | | |
+| **RF-PRE-05** | `UC-12` | | |
+| **RF-PRE-06** | `UC-12` | | |
+| **RF-PRE-07** | `UC-13` | | |
+| **RF-PRE-08** | `UC-13` | | |
+| **RF-PER-01** | `UC-14` | | |
+| **RF-PER-02** | `UC-01`..`UC-03`, `UC-05`..`UC-07`, `UC-10`, `UC-11`, `UC-13` | | |
+| **RF-ARC-01** | `UC-15` | | |
+| **RD-01** | `UC-01` | | |
+| **RD-02** | `UC-01`, `UC-02` | | |
+| **RD-03** | `UC-05` | | |
+| **RD-04** | `UC-01`, `UC-02`, `UC-05`, `UC-06`, `UC-10`, `UC-11` | | |
+| **RD-05** | `UC-09`, `UC-10`, `UC-11` | | |
+| **RD-06** | `UC-11` | | |
+| **RUI-01** | Tutti | | |
+| **RUI-02** | `UC-04`, `UC-08`, `UC-12` | | |
+| **RUI-03** | `UC-01`..`UC-03`, `UC-05`..`UC-07`, `UC-09`..`UC-11` | | |
+| **RUI-04** | `UC-03`, `UC-07`, `UC-13` | | |
+| **RUI-05** | `UC-09`..`UC-12` | | |
+| **IU-06** | `UC-15` | | |
+| **RNF-01** | `UC-14` | | |
+| **RNF-02** | — | | |
+| **RNF-03** | — | | |
+| **RNF-04** | — | | |
+| **RNF-05** | — | | |
+| **RNF-06** | — | | |
+| **VIN-01..07** | — | | |
