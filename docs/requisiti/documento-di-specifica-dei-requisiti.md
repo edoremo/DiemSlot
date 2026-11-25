@@ -382,3 +382,27 @@ flowchart LR
 
 ---
 
+#### UC-10: Inserimento prenotazione singola
+| Campo | Descrizione |
+| :--- | :--- |
+| **Attore** | Addetto di segreteria |
+| **Requisiti correlati** | `RF-PRE-02`, `RF-PRE-04`, `RF-PER-02`, `RD-04`, `RD-05`, `RUI-03`, `RUI-05` |
+| **Precondizioni** | In archivio esistono almeno un'aula e un docente. |
+| **Postcondizioni** | La prenotazione è stata aggiunta all'archivio e salvata su file. |
+| **Flusso principale** | 1. L'operatore avvia l'inserimento di una prenotazione in modalità *Singola*.<br>2. L'operatore seleziona `aula`, `docente`, `tipoAttivita`, `denominazione`, `data`, `oraInizio` e `oraFine`.<br>3. L'operatore conferma.<br>4. Il sistema valida i dati e verifica eventuali sovrapposizioni sull'aula e sul docente.<br>5. Il sistema registra la prenotazione, salva su file e aggiorna l'elenco prenotazioni. |
+| **Flussi alternativi** | **4a. Dati mancanti, data/ora nel passato oppure oraInizio>=oraFine:** il sistema blocca l'operazione con un messaggio di errore.<br>**4b. Conflitto rilevato (aula occupata o docente già impegnato)**: il sistema blocca l'inserimento indicando i dettagli della prenotazione in conflitto a schermo. |
+
+---
+
+#### UC-12: Visualizzazione e filtro prenotazioni
+| Campo | Descrizione |
+| :--- | :--- |
+| **Attore** | Addetto di segreteria |
+| **Requisiti correlati** | `RF-PRE-05`, `RF-PRE-06`, `RUI-02`, `RUI-05` |
+| **Precondizioni** | L'applicazione è avviata. |
+| **Postcondizioni** | Le prenotazioni sono mostrate in ordine cronologico, eventualmente filtrate per aula o docente. |
+| **Flusso principale** | 1. L'operatore accede alla sezione *Prenotazioni*.<br>2. Il sistema visualizza tutte le prenotazioni ordinate cronologicamente per `data` e `oraInizio`.<br>3. L'operatore seleziona un filtro (un'aula specifica oppure un docente specifico).<br>4. Il sistema aggiorna la tabella mostrando le sole prenotazioni relative all'aula o al docente selezionato, mantenendo l'ordine cronologico. |
+| **Flussi alternativi** | **3a. Rimozione filtro**: l'operatore azzera il filtro e torna a visualizzare l'intero archivio prenotazioni. |
+
+---
+
