@@ -342,3 +342,137 @@ flowchart LR
 | **Flussi alternativi** | **3a. Indirizzo e-mail non valido o campi vuoti**: il sistema segnala il vincolo violato (`IU-03`).<br>**3b. E-mail già presente**: il sistema segnala la duplicazione (`IU-03`) e blocca l'inserimento. |
 
 ---
+
+#### UC-06: Modifica dati docente
+| Campo | Descrizione |
+| :--- | :--- |
+| **Attore** | Addetto di segreteria |
+| **Requisiti correlati** | `RF-DOC-02`, `RD-09`, `IU-03`, `A01` |
+| **Precondizioni** | Esiste almeno un docente in archivio e l'operatore lo ha selezionato. |
+| **Postcondizioni** | I dati anagrafici del docente sono aggiornati in archivio e salvati su file. |
+| **Flusso principale** | 1. L'operatore seleziona un docente e avvia la modifica.<br>2. Il sistema mostra i dati correnti mantenendo l'`email` non modificabile.<br>3. L'operatore aggiorna `nome` e/o `cognome` e conferma.<br>4. Il sistema normalizza e valida i campi, aggiorna il docente, salva su file e riordina l'elenco. |
+| **Flussi alternativi** | **4a. Campi lasciati vuoti**: il sistema segnala la violazione (`IU-03`) e mantiene i dati precedenti. |
+
+---
+
+#### UC-07: Cancellazione di un docente
+| Campo | Descrizione |
+| :--- | :--- |
+| **Attore** | Addetto di segreteria |
+| **Requisiti correlati** | `RF-DOC-03`, `IU-03`, `IU-05`, `A02` |
+| **Precondizioni** | Esiste almeno un docente in archivio e l'operatore lo ha selezionato. |
+| **Postcondizioni** | Il docente selezionato è rimosso dall'archivio e dal file locale. |
+| **Flusso principale** | 1. L'operatore seleziona un docente e richiede la cancellazione.<br>2. Il sistema verifica che il docente non sia associato a nessuna prenotazione attiva in archivio (`A02`).<br>3. Il sistema richiede conferma all'operatore (`IU-05`).<br>4. L'operatore conferma; il sistema rimuove il docente, salva su file e aggiorna la tabella. |
+| **Flussi alternativi** | **2a. Docente associato a prenotazioni attive**: il sistema impedisce l'eliminazione e avvisa l'operatore (`IU-03`).<br>**4a. Annullamento della conferma**: nessuna modifica viene applicata. |
+
+---
+
+#### UC-08: Visualizzazione e ricerca docenti
+| Campo | Descrizione |
+| :--- | :--- |
+| **Attore** | Addetto di segreteria |
+| **Requisiti correlati** | `RF-DOC-04`, `RF-DOC-05`, `IU-02` |
+| **Precondizioni** | L'applicazione è avviata. |
+| **Postcondizioni** | L'elenco dei docenti è visualizzato ordinato per cognome e nome, eventualmente filtrato. |
+| **Flusso principale** | 1. L'operatore accede alla sezione *Gestione Docenti*.<br>2. Il sistema mostra tutti i docenti ordinati alfabeticamente per `cognome` e, a parità di cognome, per `nome`.<br>3. L'operatore inserisce una chiave di ricerca.<br>4. Il sistema visualizza i docenti il cui `cognome` oppure la cui `email` contiene la chiave (sottostringa, insensibile alle maiuscole/minuscole), mantenendo l'ordinamento alfabetico. |
+| **Flussi alternativi** | **4a. Nessun risultato**: il sistema mostra la tabella vuota. |
+
+---
+
+#### UC-09: Ricerca aule disponibili
+| Campo | Descrizione |
+| :--- | :--- |
+| **Attore** | Addetto di segreteria |
+| **Requisiti correlati** | `RF-PRE-01`, `RD-06`, `RD-12`, `RD-15`, `IU-02`, `IU-03`, `A03` |
+| **Precondizioni** | L'applicazione è avviata. |
+| **Postcondizioni** | Viene mostrato l'elenco delle aule libere nell'intervallo temporale richiesto. |
+| **Flusso principale** | 1. L'operatore seleziona una `data`, un'`oraInizio` e un'`oraFine` (e opzionalmente una capienza minima).<br>2. L'operatore avvia la ricerca delle disponibilità.<br>3. Il sistema verifica la validità dell'intervallo e della capienza minima.<br>4. Il sistema individua tutte le aule senza sovrapposizioni nella data e fascia oraria indicate e le mostra in tabella. |
+| **Flussi alternativi** | **3a. Intervallo orario non valido** (`oraInizio >= oraFine` oppure orari fuori dalle 8:00–20:00) **o capienza minima non valida**: il sistema segnala il vincolo violato (`IU-03`).<br>**4a. Nessuna aula censita o tutte le aule risultano occupate**: il sistema mostra la tabella vuota. |
+
+---
+
+#### UC-10: Inserimento di una prenotazione singola
+| Campo | Descrizione |
+| :--- | :--- |
+| **Attore** | Addetto di segreteria |
+| **Requisiti correlati** | `RF-PRE-02`, `RD-10`, `RD-11`, `RD-12`, `RD-13`, `RD-15`, `IU-03`, `IU-04`, `IU-06`, `A07`, `A08` |
+| **Precondizioni** | L'applicazione è avviata (per completare l'inserimento devono esistere almeno un'aula e almeno un docente in archivio). |
+| **Postcondizioni** | La prenotazione singola è aggiunta all'archivio e salvata su file. |
+| **Flusso principale** | 1. L'operatore avvia l'inserimento di una prenotazione in modalità *Singola*.<br>2. L'operatore seleziona `aula` e `docente` tra quelli censiti, imposta `tipoAttivita`, `denominazione`, `data`, `oraInizio` e `oraFine`.<br>3. L'operatore conferma.<br>4. Il sistema normalizza e valida i dati ed esegue il caso d'uso incluso `UC-16` (*Verifica assenza sovrapposizioni*).<br>5. Il sistema registra la prenotazione, salva su file e aggiorna l'elenco prenotazioni. |
+| **Flussi alternativi** | **1a. Archivio privo di aule o docenti**: il comando di inserimento risulta disabilitato oppure il sistema avvisa che occorre registrare prima almeno un'aula e un docente (`IU-06`).<br>**4a. Dati mancanti, data/ora nel passato, `oraInizio >= oraFine` oppure orari fuori dalle 8:00–20:00**: il sistema blocca l'operazione segnalando la violazione (`IU-03`).<br>**4b. Conflitto rilevato (`UC-16`)**: il sistema blocca l'inserimento segnalando le prenotazioni esistenti in conflitto (`IU-04`). |
+
+---
+
+#### UC-11: Inserimento di una prenotazione ricorrente settimanale
+| Campo | Descrizione |
+| :--- | :--- |
+| **Attore** | Addetto di segreteria |
+| **Requisiti correlati** | `RF-PRE-03`, `RD-10`, `RD-11`, `RD-12`, `RD-13`, `RD-14`, `RD-15`, `IU-03`, `IU-04`, `IU-06`, `A04`, `A05`, `A07`, `A08` |
+| **Precondizioni** | L'applicazione è avviata (per completare l'inserimento devono esistere almeno un'aula e almeno un docente in archivio). |
+| **Postcondizioni** | Tutte le occorrenze settimanali generate sono registrate in archivio con uno stesso identificativo di serie e salvate su file. |
+| **Flusso principale** | 1. L'operatore avvia l'inserimento di una prenotazione selezionando la modalità *Ricorrente settimanale*.<br>2. L'operatore seleziona `aula` e `docente` tra quelli registrati, inserisce `tipoAttivita`, `denominazione`, `data` di inizio, `dataFineRicorrenza`, `oraInizio` e `oraFine`.<br>3. Il sistema genera l'elenco delle date a cadenza settimanale da `data` a `dataFineRicorrenza` inclusa.<br>4. Il sistema normalizza e valida i dati ed esegue il caso d'uso incluso `UC-16` (*Verifica assenza sovrapposizioni*) per **ciascuna** occorrenza generata.<br>5. Se tutte le occorrenze sono valide, il sistema assegna un `idSerie` univoco, le registra in blocco nell'archivio, salva su file e aggiorna la vista. |
+| **Flussi alternativi** | **1a. Archivio privo di aule o docenti**: il comando di inserimento risulta disabilitato oppure il sistema avvisa che occorre registrare prima almeno un'aula e un docente (`IU-06`).<br>**3a. `dataFineRicorrenza < data`**: il sistema segnala l'errore sull'intervallo (`IU-03`).<br>**4a. Dati mancanti, data/ora nel passato, `oraInizio >= oraFine` oppure orari fuori dalle 8:00–20:00**: il sistema blocca l'operazione segnalando la violazione(`IU-03`).<br>**4b. Conflitto su una o più occorrenze (`UC-16`)**: il sistema rifiuta atomicamente l'intera serie e segnala le occorrenze e le prenotazioni esistenti in conflitto (`IU-04`). |
+
+---
+
+#### UC-12: Visualizzazione e filtraggio prenotazioni
+| Campo | Descrizione |
+| :--- | :--- |
+| **Attore** | Addetto di segreteria |
+| **Requisiti correlati** | `RF-PRE-07`, `RF-PRE-08`, `IU-02`, `IU-06`, `A09` |
+| **Precondizioni** | L'applicazione è avviata. |
+| **Postcondizioni** | Le prenotazioni sono mostrate in ordine cronologico, eventualmente filtrate per aula, docente e/o data. |
+| **Flusso principale** | 1. L'operatore accede alla sezione *Prenotazioni*.<br>2. Il sistema visualizza tutte le prenotazioni ordinate per `data`, `oraInizio`, `oraFine` e codice dell'aula.<br>3. L'operatore applica uno o più filtri (aula, docente e/o data).<br>4. Il sistema aggiorna la tabella mostrando le sole prenotazioni che soddisfano tutti i filtri impostati, mantenendo l'ordine cronologico. |
+| **Flussi alternativi** | **3a. Rimozione filtri**: l'operatore azzera i filtri e torna a visualizzare l'intero elenco delle prenotazioni.<br>**4a. Nessuna prenotazione corrisponde ai filtri**: il sistema mostra la tabella vuota. |
+
+---
+
+#### UC-13: Cancellazione di una prenotazione singola
+| Campo | Descrizione |
+| :--- | :--- |
+| **Attore** | Addetto di segreteria |
+| **Requisiti correlati** | `RF-PRE-09`, `IU-05` |
+| **Precondizioni** | Esiste almeno una prenotazione singola (non appartenente a una serie) in archivio e l'operatore l'ha selezionata nella tabella. |
+| **Postcondizioni** | La prenotazione selezionata è rimossa dall'archivio e dal file locale. |
+| **Flusso principale** | 1. L'operatore seleziona una prenotazione singola dall'elenco e richiede la cancellazione.<br>2. Il sistema richiede conferma esplicita all'operatore (`IU-05`).<br>3. L'operatore conferma; il sistema rimuove la prenotazione selezionata, salva su file e aggiorna la tabella. |
+| **Flussi alternativi** | **3a. Annullamento dell'operazione**: il sistema interrompe la cancellazione senza modificare l'archivio. |
+
+*Nota:* se l'operatore seleziona una prenotazione che appartiene a una serie, la cancellazione è gestita da `UC-14`.
+
+---
+
+#### UC-14: Cancellazione di occorrenze di una serie ricorrente
+| Campo | Descrizione |
+| :--- | :--- |
+| **Attore** | Addetto di segreteria |
+| **Requisiti correlati** | `RF-PRE-10`, `RF-PRE-11`, `IU-05`, `A06` |
+| **Precondizioni** | Esiste almeno una prenotazione appartenente a una serie ricorrente in archivio e l'operatore l'ha selezionata nella tabella. |
+| **Postcondizioni** | La sola occorrenza selezionata oppure l'occorrenza selezionata e tutte le successive della stessa serie sono rimosse dall'archivio e dal file locale. |
+| **Flusso principale** | 1. L'operatore seleziona un'occorrenza appartenente a una serie ricorrente e richiede la cancellazione.<br>2. Il sistema chiede all'operatore (`IU-05`) se intende eliminare:<br>   - *solo l'occorrenza selezionata*; oppure<br>   - *l'occorrenza selezionata e tutte le occorrenze successive della serie* (selezionando la prima occorrenza si elimina l'intera serie).<br>3. L'operatore effettua la scelta e conferma; il sistema rimuove le occorrenze interessate, salva su file e aggiorna la tabella. |
+| **Flussi alternativi** | **3a. Annullamento dell'operazione**: il sistema interrompe la cancellazione senza eliminare alcuna occorrenza. |
+
+---
+
+#### UC-15: Annullamento dell'ultima operazione
+| Campo | Descrizione |
+| :--- | :--- |
+| **Attore** | Addetto di segreteria |
+| **Requisiti correlati** | `RF-ARC-01`, `RF-ARC-02`, `IU-07`, `A05` |
+| **Precondizioni** | L'operatore ha effettuato almeno un'operazione di modifica dell'archivio (inserimento singolo o ricorrente, modifica o cancellazione) nella sessione corrente e non l'ha ancora annullata. |
+| **Postcondizioni** | L'archivio in memoria e il file locale sono ripristinati allo stato immediatamente precedente all'ultima operazione eseguita; il comando di annullamento viene disabilitato. |
+| **Flusso principale** | 1. L'operatore attiva il comando dedicato all'annullamento dell'ultima operazione.<br>2. Il sistema ripristina lo stato dell'archivio (aule, docenti e prenotazioni) immediatamente precedente all'ultima modifica eseguita, comprese tutte le occorrenze coinvolte se l'operazione riguardava una serie.<br>3. Il sistema aggiorna automaticamente il file di archivio locale, aggiorna la tabella a schermo e disabilita il comando fino alla prossima modifica. |
+| **Flussi alternativi** | **1a. Nessuna operazione annullabile disponibile** (all'avvio o subito dopo aver già eseguito un annullamento): il comando risulta disabilitato e non produce alcun effetto. |
+
+---
+
+#### UC-16: Verifica assenza sovrapposizioni *(Caso d'uso incluso)*
+| Campo | Descrizione |
+| :--- | :--- |
+| **Attore** | — *(Caso d'uso incluso da `UC-10` e `UC-11`; non attivabile direttamente dall'operatore)* |
+| **Requisiti correlati** | `RF-PRE-04`, `RF-PRE-05`, `RF-PRE-06`, `IU-04`, `A03`, `A05` |
+| **Precondizioni** | È stato definito un insieme di una o più occorrenze candidate con `aula`, `docente`, `data`, `oraInizio` e `oraFine` validi. |
+| **Postcondizioni** | Il sistema conferma l'assenza di conflitti oppure restituisce il dettaglio delle prenotazioni sovrapposte. |
+| **Flusso principale** | 1. Per ciascuna occorrenza candidata, il sistema confronta l'intervallo [`oraInizio`, `oraFine`) nella `data` indicata con tutte le prenotazioni esistenti in archivio.<br>2. Il sistema verifica che non esistano prenotazioni sovrapposte con la stessa `aula` oppure con lo stesso `docente` (`RF-PRE-04`).<br>3. Se nessuna occorrenza presenta conflitti, la verifica termina con esito positivo. |
+| **Flussi alternativi** | **2a. Rilevata sovrapposizione su aula o docente**: il sistema rifiuta l'inserimento lasciando invariato l'archivio (`RF-PRE-05`) e restituisce le prenotazioni esistenti in conflitto, con la data dell'occorrenza interessata (`RF-PRE-06`, `IU-04`). |
+
+---
