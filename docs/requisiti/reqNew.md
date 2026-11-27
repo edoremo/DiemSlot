@@ -95,6 +95,7 @@ La versione attuale del sistema non include al momento:
 Alcuni di questi punti potrebbero essere inclusi grazie a sviluppi futuri.
 
 ---
+
 ## 2. Requisiti funzionali
 
 In questa sezione sono elencati i requisiti funzionali del sistema, suddivisi per categoria, e viene indicata la corrispondente priorità:
@@ -120,3 +121,19 @@ In questa sezione sono elencati i requisiti funzionali del sistema, suddivisi pe
 3. Il sistema rimuove le prenotazioni interessate e aggiorna automaticamente il file di archivio.
 
 ---
+
+### 2.2 Funzionalità individuali (Requisiti Funzionali)
+
+| Codice | Categoria | Descrizione del Requisito | Priorità | Casi d'Uso Correlati |
+| :--- | :--- | :--- | :---: | :---: |
+| **RF-AUL-01** | Gestione Aule | Il sistema deve consentire l'inserimento di una nuova aula nell'archivio rifiutando l'inserimento se i dati inseriti violano `RD-01`…`RD-05`. | **Alta** | `UC-01` |
+| **RF-AUL-02** | Gestione Aule | Il sistema deve consentire la modifica degli attributi (`nome`, `edificio`, `piano`, `capienza`) di un'aula esistente lasciando invariato il `codice` (`A01`). | **Media**| `UC-02` |
+| **RF-AUL-03** | Gestione Aule | Il sistema deve consentire la cancellazione di un'aula esistente priva di prenotazioni attive (`A02`). | **Alta** | `UC-03` |
+| **RF-AUL-04** | Gestione Aule | Il sistema deve mostrare l'elenco completo delle aule registrate in archivio quando nessun criterio di ricerca è attivo. | **Alta** | `UC-04` |
+| **RF-AUL-05** | Gestione Aule | Il sistema deve consentire la ricerca di aule per sottostringa, comparazione case insensitive. | **Media** | `UC-04` |
+| **RF-AUL-06** | Gestione Aule | Il sistema deve consentire il filtraggio delle aule per capienza minima (inserita dall'operatore). | **Media**| `UC-04` |
+| **RF-AUL-07** | Gestione Aule | Quando più criteri di ricerca sulle aule sono impostati contemporaneamente, il sistema deve combinarli in congiunzione logica AND. | **Media** | `UC-04` |
+| **RF-DOC-01** | Gestione Docenti | Il sistema deve consentire l'inserimento di un nuovo docente nell'archivio, rifiutando l'operazione se i dati violano `RD-07`…`RD-09`. | **Alta** | `UC-05` |
+| **RF-DOC-02** | Gestione Docenti | Il sistema deve consentire la modifica dei dati anagrafici (`nome`, `cognome`) di un docente esistente lasciando invariata l'`email` (`A01`). | **Media**| `UC-06` |
+| **RF-DOC-03** | Gestione Docenti | Il sistema deve consentire la cancellazione di un docente privo di prenotazioni attive in archivio (`A02`). | **Alta** | `UC-07` |
+| **RF-DOC-04** | Gestione Docenti | Il sistema deve visualizzare l'elenco dei docenti ordinato alfabeticamente per `cognome` e, a parità di cognome per `nome` crescente. | **Alta** | `UC-08` |
