@@ -137,3 +137,21 @@ In questa sezione sono elencati i requisiti funzionali del sistema, suddivisi pe
 | **RF-DOC-02** | Gestione Docenti | Il sistema deve consentire la modifica dei dati anagrafici (`nome`, `cognome`) di un docente esistente lasciando invariata l'`email` (`A01`). | **Media**| `UC-06` |
 | **RF-DOC-03** | Gestione Docenti | Il sistema deve consentire la cancellazione di un docente privo di prenotazioni attive in archivio (`A02`). | **Alta** | `UC-07` |
 | **RF-DOC-04** | Gestione Docenti | Il sistema deve visualizzare l'elenco dei docenti ordinato alfabeticamente per `cognome` e, a parità di cognome per `nome` crescente. | **Alta** | `UC-08` |
+| **RF-DOC-05** | Gestione Docenti | Il sistema deve consentire la ricerca di docenti per sottostringa, case insensitive, sul `cognome` oppure sull'`email`. | **Media** | `UC-08` |
+| **RF-PRE-01** | Gestione Prenotazioni | Il sistema deve consentire di ricercare e visualizzare le aule libere in una specifica data e fascia oraria, con eventuale soglia minima di capienza. | **Alta**| `UC-09` |
+| **RF-PRE-02** | Gestione Prenotazioni | Il sistema deve consentire l'inserimento di una prenotazione singola associando aula, docente, tipo di attività, denominazione, data, ora di inizio e ora di fine. | **Alta** | `UC-10` |
+| **RF-PRE-03** | Gestione Prenotazioni | Il sistema deve consentire l'inserimento di una prenotazione ricorrente a cadenza settimanale fino a una certa data di termine scelta (`A04`). | **Alta** | `UC-11` |
+| **RF-PRE-04** | Gestione Prenotazioni | Prima di confermare una prenotazione singola o ricorrente, il sistema deve verificare per ogni occorrenza l'assenza di sovrapposizioni (`A03`) con prenotazioni giá esistenti che abbiano la stessa aula **oppure** lo stesso docente. | **Alta** | `UC-16` |
+| **RF-PRE-05** | Gestione Prenotazioni | Se la verifica di `RF-PRE-04` rileva un conflitto su almeno un'occorrenza, il sistema deve rifiutare l'inserimento lasciando invariato l'archivio (`A05`). | **Alta** | `UC-16` |
+| **RF-PRE-06** | Gestione Prenotazioni | Se la verifica di `RF-PRE-04` rileva un conflitto, il sistema deve segnalare all'operatore ciascuna prenotazione in conflitto e, per le serie la data dell'occorrenza interessata. | **Alta** | `UC-16` |
+| **RF-PRE-07** | Gestione Prenotazioni | Il sistema deve visualizzare l'elenco delle prenotazioni ordinato cronologicamente per `data`, poi `oraInizio`, poi `oraFine` e infine codice aula, tutti in ordine crescente. | **Alta** | `UC-12` |
+| **RF-PRE-08** | Gestione Prenotazioni | Il sistema deve consentire di filtrare l'elenco delle prenotazioni per aula, per docente e/o per data, combinando i filtri impostati in congiunzione logica AND (`A09`). | **Media** | `UC-12` |
+| **RF-PRE-09** | Gestione Prenotazioni | Il sistema deve consentire la cancellazione di una prenotazione singola. | **Alta** | `UC-13` |
+| **RF-PRE-10** | Gestione Prenotazioni | Per una prenotazione appartenente a una serie ricorrente, il sistema deve consentire la cancellazione della sola occorrenza selezionata (`A06`). | **Alta** | `UC-14` |
+| **RF-PRE-11** | Gestione Prenotazioni | Per una prenotazione appartenente a una serie ricorrente, il sistema deve consentire la cancellazione dell'occorrenza selezionata e di tutte le occorrenze successive della serie (`A06`). | **Alta** | `UC-14` |
+| **RF-PER-01** | Persistenza | All'avvio dell'applicazione, il sistema deve caricare automaticamente lo stato di aule, docenti e prenotazioni dal file locale. | **Alta** | — *(Trasversale: avvio)* |
+| **RF-PER-02** | Persistenza | Al termine di ogni operazione di inserimento, modifica, cancellazione o annullamento (`RF-ARC-01`) che altera l'archivio, il sistema deve salvare automaticamente lo stato aggiornato sul file di archivio locale. | **Alta** | — *(Trasversale: modifiche archivio)* |
+| **RF-ARC-01** | Gestione Archivio | Il sistema deve consentire di annullare l'ultima operazione di modifica, ripristinando lo stato immediatamente precedente. Un'operazione su più occorrenze di una serie viene annullata per intero (`A05`). | **Media** | `UC-15` |
+| **RF-ARC-02** | Gestione Archivio | Il sistema deve limitare l'annullamento a un livello solo (undo singolo), impedendo ulteriori annullamenti consecutivi fino alla prossima operazione di modifica dell'archivio. | **Media**| `UC-15` |
+
+---
