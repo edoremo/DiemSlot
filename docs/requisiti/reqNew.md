@@ -95,3 +95,28 @@ La versione attuale del sistema non include al momento:
 Alcuni di questi punti potrebbero essere inclusi grazie a sviluppi futuri.
 
 ---
+## 2. Requisiti funzionali
+
+In questa sezione sono elencati i requisiti funzionali del sistema, suddivisi per categoria, e viene indicata la corrispondente priorità:
+
+### 2.1 Business Flow principali
+
+#### BF-01: Configurazione e manutenzione delle anagrafiche
+1. All'avvio dell'applicazione, il sistema carica automaticamente l'archivio esistente da file locale (oppure inizializza un archivio vuoto al primo avvio).
+2. L'addetto di segreteria censisce le aule del dipartimento inserendone codice, nome, edificio, piano e capienza, e registra i docenti inserendone e-mail istituzionale, nome e cognome.
+3. All'occorrenza, l'operatore aggiorna i dati anagrafici modificabili oppure elimina aule/docenti non più utilizzati, previa verifica automatica dell'assenza di prenotazioni attive associate (`A02`).
+4. Al termine di ciascuna modifica, il sistema aggiorna immediatamente il file di archivio locale.
+
+#### BF-02: Gestione di una richiesta di prenotazione
+1. Un docente richiede fuori sistema all'addetto di segreteria la prenotazione di un'aula per un'attività in una data e fascia oraria (singola o con ricorrenza settimanale).
+2. L'operatore interroga il sistema per trovare le aule libere nella data e fascia oraria richieste (filtrando eventualmente per capienza minima).
+3. Scelta l'aula disponibile, l'operatore inserisce la prenotazione selezionando aula, docente, tipologia, denominazione e intervallo temporale (oltre alla data di fine in caso di ricorrenza).
+4. Il sistema verifica l'assenza di sovrapposizioni sull'aula e sul docente (su tutte le occorrenze previste). In assenza di conflitti registra la prenotazione e aggiorna il file locale; in caso di conflitto segnala il dettaglio delle sovrapposizioni senza alterare l'archivio.
+5. Qualora l'operatore rilevi un errore subito dopo la conferma (così come dopo qualsiasi operazione di modifica delle anagrafiche in `BF-01` o di cancellazione in `BF-03`), può utilizzare il comando di annullamento (*Undo*) per ripristinare lo stato precedente dell'archivio.
+
+#### BF-03: Consultazione e annullamento delle prenotazioni
+1. L'addetto di segreteria consulta l'elenco cronologico delle prenotazioni, applicando eventuali filtri per aula, per docente e/o per data.
+2. Su richiesta di annullamento, l'operatore seleziona la prenotazione interessata; se appartiene a una serie ricorrente, sceglie se eliminare la singola occorrenza oppure l'occorrenza selezionata e tutte le successive.
+3. Il sistema rimuove le prenotazioni interessate e aggiorna automaticamente il file di archivio.
+
+---
