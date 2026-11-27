@@ -155,3 +155,25 @@ In questa sezione sono elencati i requisiti funzionali del sistema, suddivisi pe
 | **RF-ARC-02** | Gestione Archivio | Il sistema deve limitare l'annullamento a un livello solo (undo singolo), impedendo ulteriori annullamenti consecutivi fino alla prossima operazione di modifica dell'archivio. | **Media**| `UC-15` |
 
 ---
+
+### 2.3 Requisiti relativi ai Dati
+
+| Codice | Categoria | Descrizione del Requisito | Priorità |
+| :--- | :--- | :--- | :---: |
+| **RD-01** | Validazione dati | Il `codice` dell'aula non può essere nullo, vuoto o composto da soli spazi. Gli eventuali spazi iniziali e finali sono rimossi (trimming) prima della validazione. | **Alta** |
+| **RD-02** | Integrità e unicità | Il `codice` dell'aula deve essere univoco nell'archivio attivo (confronto case insensitive). | **Alta**  |
+| **RD-03** | Validazione dati | Gli attributi `nome` ed `edificio` dell'aula non possono essere nulli, vuoti o composti da soli spazi; gli eventuali spazi iniziali e finali sono rimossi (trimming) prima della validazione. | **Alta** |
+| **RD-04** | Validazione dati | La `capienza` di un'aula deve essere un numero intero maggiore di zero. | **Alta** |
+| **RD-05** | Validazione dati | Il `piano` di un'aula deve essere un numero intero (sono ammessi anche valori negativi per i piani interrati). | **Media** |
+| **RD-06** | Validazione dati | La capienza minima usata come criterio di ricerca (`RF-AUL-06`, `RF-PRE-01`) deve essere un numero intero maggiore o uguale a zero. | **Media** |
+| **RD-07** | Validazione dati | L'`email` istituzionale del docente, previo trimming, deve avere il formato `<xxx>@<dominio>`, priva di spazi bianchi interni, con esattamente un carattere `@`, una `<xxx>` non vuota (almeno un carattere) e `<dominio>` pari a `unisa.it` oppure `<sottodominio>.unisa.it` con `<sottodominio>` non vuoto e privo di punti iniziali, finali o consecutivi (es. `docenti.unisa.it`). | **Alta**|
+| **RD-08** | Integrità e unicità | L'`email` del docente deve essere unica nell'archivio attivo (confronto case insensitive). | **Alta** |
+| **RD-09** | Validazione dati | Gli attributi `nome` e `cognome` del docente non possono essere nulli, vuoti o composti da soli spazi. Eventuali spazi iniziali e finali sono rimossi (trimming) prima della validazione. | **Alta** |
+| **RD-10** | Validazione dati | Il `tipoAttivita` di una prenotazione deve appartenere all'elenco predefinito definito in `A08`. | **Alta** |
+| **RD-11** | Validazione dati | La `denominazione` di una prenotazione non può essere nulla, vuota o composta da soli spazi; gli eventuali spazi iniziali e finali sono rimossi (trimming) prima della validazione. | **Alta** |
+| **RD-12** | Validazione temporale | In ogni intervallo temporale richiesto (`UC-09`, `UC-10`, `UC-11`), `oraInizio` deve essere strettamente precedente a `oraFine`. | **Alta** |
+| **RD-13** | Validazione temporale | Al momento dell'inserimento di una prenotazione (`UC-10`, `UC-11`) la `data` non può essere precedente alla data attuale di sistema e se coincide con la data attuale, `oraInizio` non può essere precedente all'ora corrente (`oraInizio` uguale all'ora corrente è ammessa; `A07`). | **Alta** |
+| **RD-14** | Validazione ricorrenza | Nelle prenotazioni ricorrenti, la `dataFineRicorrenza` deve essere maggiore o uguale alla `data` della prima occorrenza. | **Alta** |
+| **RD-15** | Validazione temporale | In ogni intervallo temporale richiesto (`UC-09`, `UC-10`, `UC-11`), `oraInizio` e `oraFine` devono essere compresi tra le 8:00 e le 20:00 estremi inclusi (`A03`). | **Alta**|
+
+---
