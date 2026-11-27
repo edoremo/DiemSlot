@@ -219,6 +219,7 @@ In questa sezione sono elencati i requisiti funzionali del sistema, suddivisi pe
 | **VIN-07** | Controllo versione | Il codice sorgente e la documentazione del progetto devono essere hostati su un repository pubblico **GitHub** gestito da ogni membro tramite **Git**. | **Massima** | Repository remoto pubblico attivo su GitHub con documentazioni. |
 
 ---
+
 ## 4. Casi d'uso
 
 ### 4.1 Diagramma dei Casi d'Uso
@@ -277,5 +278,67 @@ flowchart LR
     UC10 -.->|"include"| UC16
     UC11 -.->|"include"| UC16
 ```
+
+---
+
+### 4.2 Dettaglio dei Casi d'Uso
+
+#### UC-01: Inserimento di una nuova aula
+| Campo | Descrizione |
+| :--- | :--- |
+| **Attore** | Addetto di segreteria |
+| **Requisiti correlati** | `RF-AUL-01`, `RD-01`, `RD-02`, `RD-03`, `RD-04`, `RD-05`, `IU-03` |
+| **Precondizioni** | L'applicazione è avviata e l'operatore si trova nella sezione *Gestione Aule*. |
+| **Postcondizioni** | La nuova aula è stata registrata in archivio e salvata sul file locale. |
+| **Flusso principale** | 1. L'operatore avvia l'inserimento di una nuova aula.<br>2. L'operatore inserisce `codice`, `nome`, `edificio`, `piano` e `capienza`.<br>3. L'operatore conferma l'operazione.<br>4. Il sistema normalizza i campi di testo, valida i dati inseriti e verifica che il codice non sia già presente.<br>5. Il sistema aggiunge l'aula all'archivio, salva su file e aggiorna la tabella a schermo.|
+| **Flussi alternativi** | **4a. Campi vuoti o non validi** (es. capienza <= 0 o testo composto da soli spazi): il sistema segnala il vincolo violato (`IU-03`) e annulla l'inserimento.<br>**4b. Codice aula duplicato**: il sistema segnala che esiste già un'aula con lo stesso codice (`IU-03`) e blocca l'inserimento. |
+
+---
+
+#### UC-02: Modifica dati aula
+| Campo | Descrizione |
+| :--- | :--- |
+| **Attore** | Addetto di segreteria |
+| **Requisiti correlati** | `RF-AUL-02`, `RD-03`, `RD-04`, `RD-05`, `IU-03`, `A01` |
+| **Precondizioni** | Esiste almeno un'aula in archivio e l'operatore l'ha selezionata nella sezione *Gestione Aule*. |
+| **Postcondizioni** | I dati dell'aula selezionata vengono aggiornati in archivio e salvati su file. |
+| **Flusso principale** | 1. L'operatore seleziona un'aula dall'elenco e attiva la modalità di modifica.<br>2. Il sistema mostra i dati correnti dell'aula mantenendo il `codice` non modificabile.<br>3. L'operatore modifica uno o più campi consentiti (`nome`, `edificio`, `piano`, `capienza`) e conferma.<br>4. Il sistema normalizza i campi testuali, valida i nuovi valori, aggiorna l'aula, salva su file e aggiorna la vista. |
+| **Flussi alternativi** | **4a. Valori non validi** (es. capienza <= 0 o campo obbligatorio svuotato): il sistema segnala il vincolo violato (`IU-03`) e mantiene i dati precedenti. |
+
+---
+
+#### UC-03: Cancellazione di un'aula
+| Campo | Descrizione |
+| :--- | :--- |
+| **Attore** | Addetto di segreteria |
+| **Requisiti correlati** | `RF-AUL-03`, `IU-03`, `IU-05`, `A02` |
+| **Precondizioni** | Esiste almeno un'aula in archivio e l'operatore ha selezionato quella da eliminare. |
+| **Postcondizioni** | L'aula selezionata è rimossa dall'archivio e il file locale è stato aggiornato. |
+| **Flusso principale** | 1. L'operatore seleziona un'aula e richiede la cancellazione.<br>2. Il sistema verifica che l'aula non sia associata ad alcuna prenotazione attiva in archivio (`A02`).<br>3. Il sistema chiede conferma (`IU-05`).<br>4. L'operatore conferma. Il sistema rimuove l'aula, aggiorna il file locale e aggiorna la vista a schermo. |
+| **Flussi alternativi** | **2a. Aula associata a prenotazioni attive**: il sistema blocca la cancellazione e avvisa l'operatore che l'aula ha prenotazioni attive in archivio (`IU-03`).<br>**4a. L'operatore annulla la conferma**: l'operazione è interrotta senza modifiche. |
+
+---
+
+#### UC-04: Visualizzazione e ricerca aule
+| Campo | Descrizione |
+| :--- | :--- |
+| **Attore** | Addetto di segreteria |
+| **Requisiti correlati** | `RF-AUL-04`, `RF-AUL-05`, `RF-AUL-06`, `RF-AUL-07`, `RD-06`, `IU-02`, `IU-03` |
+| **Precondizioni** | L'applicazione è avviata. |
+| **Postcondizioni** | L'elenco completo o filtrato delle aule è visualizzato nella tabella. |
+| **Flusso principale** | 1. L'operatore accede alla sezione *Gestione Aule*.<br>2. Il sistema mostra la tabella con tutte le aule presenti in archivio.<br>3. L'operatore inserisce uno o più criteri di ricerca (per `codice`, per `nome` e/o soglia di `capienza` minima).<br>4. Il sistema filtra le aule che soddisfano contemporaneamente tutti i criteri scelti e le mostra in tabella. |
+| **Flussi alternativi** | **3a. Capienza minima non valida** (non intera o negativa): il sistema segnala il vincolo violato (`IU-03`) e non aggiorna la tabella.<br>**4a. Nessuna aula corrisponde ai criteri**: il sistema mostra la tabella vuota. |
+
+---
+
+#### UC-05: Inserimento di un nuovo docente
+| Campo | Descrizione |
+| :--- | :--- |
+| **Attore** | Addetto di segreteria |
+| **Requisiti correlati** | `RF-DOC-01`, `RD-07`, `RD-08`, `RD-09`, `IU-03` |
+| **Precondizioni** | L'operatore si trova nella sezione *Gestione Docenti*. |
+| **Postcondizioni** | Il nuovo docente è registrato in archivio e salvato sul file locale. |
+| **Flusso principale** | 1. L'operatore avvia l'inserimento di un nuovo docente.<br>2. L'operatore inserisce `email`, `nome` e `cognome` e conferma.<br>3. Il sistema normalizza i campi, verifica la validità sintattica e che la mail sia unica, oltre all'obbligatorietà dei campi.<br>4. Il sistema salva il docente in archivio, aggiorna il file e ridisegna la tabella ordinata. |
+| **Flussi alternativi** | **3a. Indirizzo e-mail non valido o campi vuoti**: il sistema segnala il vincolo violato (`IU-03`).<br>**3b. E-mail già presente**: il sistema segnala la duplicazione (`IU-03`) e blocca l'inserimento. |
 
 ---
