@@ -177,3 +177,17 @@ In questa sezione sono elencati i requisiti funzionali del sistema, suddivisi pe
 | **RD-15** | Validazione temporale | In ogni intervallo temporale richiesto (`UC-09`, `UC-10`, `UC-11`), `oraInizio` e `oraFine` devono essere compresi tra le 8:00 e le 20:00 estremi inclusi (`A03`). | **Alta**|
 
 ---
+
+### 2.4 Requisiti dell'Interfaccia Utente
+
+| Codice | Categoria | Descrizione del Requisito | Priorità | Criterio di Verifica |
+| :--- | :--- | :--- | :---: | :--- |
+| **IU-01** | Schema navigazione | L'interfaccia grafica deve rendere facilmente raggiungibili dall'operatore le sezioni di gestione delle prenotazioni, ricerca delle disponibilità, gestione delle aule e dei docenti. | **Alta**  | Dalla schermata principale ognuna delle 4 sezioni si raggiunge con un solo click. |
+| **IU-02** | Visualizzazione | Gli elenchi di aule, docenti e prenotazioni devono essere presentati in forma tabellare con titoli per ciascun attributo. Nella tabella prenotazioni, l'eventuale appartenenza a una serie ricorrente è indicata tramite una colonna di tipologia (*Singola* / *Ricorrente*), senza esporre identificativi interni. | **Alta**| Per ciascuna delle 3 tabelle tutti i campi di dominio hanno una colonna con intestazione e la colonna tipologia distingue prenotazioni singole e ricorrenti. |
+| **IU-03** | Feedback validazione | Ogni operazione non valida deve mostrare un alert che indica chiaramente il campo/vincolo violato senza causare chiusure anomale dell'app. | **Alta** | Per ogni flusso alternativo di `UC-01`…`UC-11` si provoca l'errore e si verifica che compaia l'alert e che l'applicazione resti operativa. |
+| **IU-04** | Feedback conflitti | In caso di conflitto su una prenotazione singola o ricorrente, l'alert di errore deve riportare per ogni prenotazione in conflitto, data, fascia oraria, aula, docente e denominazione. | **Alta** | Se si provoca un conflitto su prenotazione singola e su serie ricorrente (`UC-10`, `UC-11`), l'alert riporta tutti i 5 campi per ciascuna occorrenza in conflitto. |
+| **IU-05** | Conferma azioni critiche | Prima di eseguire qualsiasi operazione di cancellazione, l'interfaccia deve richiedere conferma all'operatore per una questione di sicurezza aggiuntiva. | **Media** | Per ciascuno dei 4 tipi di cancellazione (aula, docente, prenotazione singola, occorrenze di serie) compare la richiesta di conferma e la scelta *Annulla* lascia intatto l'archivio. |
+| **IU-06** | Integrità selezione | Nei moduli di inserimento delle prenotazioni, l'interfaccia deve consentire la selezione di aule e docenti esclusivamente tra quelli attualmente registrati in archivio (disabilitando o bloccando con avviso l'inserimento se l'anagrafica aule o docenti è vuota). Nei moduli di filtraggio consente di selezionare tra le entità attive o presenti nello storico. Data e ora vanno impostate tramite appositi selettori per ridurre al minimo gli errori umani di digitazione. | **Media** | Nei moduli di inserimento non deve essere possibile digitare un'aula o un docente non registrato. Data e ora si impostano solo tramite selettori dedicati. |
+| **IU-07** | Annullamento operazione | L'interfaccia grafica deve mettere a disposizione un comando dedicato e riconoscibile per annullare l'ultima operazione eseguita sull'archivio, abilitato solo nel caso in cui sia disponibile un'operazione annullabile. | **Media** | Il comando è disabilitato all'avvio e dopo un annullamento, ed è abilitato dopo ogni operazione di modifica dell'archivio. |
+
+---
