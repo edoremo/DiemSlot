@@ -191,3 +191,31 @@ In questa sezione sono elencati i requisiti funzionali del sistema, suddivisi pe
 | **IU-07** | Annullamento operazione | L'interfaccia grafica deve mettere a disposizione un comando dedicato e riconoscibile per annullare l'ultima operazione eseguita sull'archivio, abilitato solo nel caso in cui sia disponibile un'operazione annullabile. | **Media** | Il comando è disabilitato all'avvio e dopo un annullamento, ed è abilitato dopo ogni operazione di modifica dell'archivio. |
 
 ---
+
+## 3. Requisiti non funzionali e vincoli
+
+### 3.1 Requisiti Non Funzionali
+
+| Codice | Categoria | Descrizione del Requisito | Priorità | Criterio di Verifica |
+| :--- | :--- | :--- | :---: | :--- |
+| **RNF-01** | Persistenza e codifica | Il sistema di lettura e scrittura su file locale deve utilizzare la codifica **UTF-8** e inizializzare un archivio vuoto nel caso in cui il file non esiste al primo avvio. | **Alta** | Test automatizzati su file assente e su salvataggio/caricamento di attributi di prova. |
+| **RNF-02** | Tolleranza falle I/O | In caso di file esistente ma corrotto all'avvio, il sistema deve segnalare l'anomalia e deve preservare il suo contenuto rinominandolo con suffisso `_corrotto` secondo `A10` (semlicemente rinominarlo rendendelo un file di backup non caricato piú in automatico). In caso di altri errori di I/O deve segnalare l'anomalia senza alterare né sovrascrivere il file presente su disco. | **Alta**| Test automatizzati con simulazione di file corrotto (verifica di rinomina in `_corrotto` senza sovrascrittura). |
+| **RNF-03** | Manutenibilità | Il sistema deve isolare il modello, la logica e la persistenza dal motore grafico, evitando qualsiasi dipendenza dalle librerie della UI. | **Alta** | Ispezione del codice sorgente -> assenza di import di librerie grafiche (JavaFX) nei package di modello, logica e persistenza. |
+| **RNF-04** | Testabilità | Tutte le classi contenenti logica, validazione, ricerca e persistenza devono essere verificabili con test automatizzati senza avviare l'interfaccia grafica. | **Alta**| Build con esito positivo tramite Maven con il comando `mvn test` da terminale. |
+| **RNF-05** | Prestazioni | Le operazioni di ricerca disponibilità, filtraggio e verifica dei conflitti su un archivio di circa 100 aule, 500 docenti e 20.000 prenotazioni devono completarsi in meno di 1sec su un computer desktop base (processore dual-core o superiore, almeno 4 GB di RAM). | **Media** | Test automatizzato JUnit su un archivio di prova. Ogni operazione deve richiedere meno di 1sec. |
+| **RNF-06** | Portabilità | L'applicazione deve essere compilabile ed eseguibile senza modifiche al codice sorgente sui principali sistemi operativi (Windows, Linux e macOS) dotati di JRE versione 17 o superiore. | **Media** | Compilazione (`mvn package`), esecuzione dei test (`mvn test`) e avvio dell'applicazione su un ambiente per ciascuna delle tre famiglie (Windows, Linux e macOS). |
+
+### 3.2 Vincoli di Progetto e Tecnologici
+*(Per specifica di progetto imposta, tutti questi vincoli hanno priorità **Massima**.*
+
+| Codice | Categoria | Descrizione del Vincolo | Priorità| Criterio di Verifica |
+| :--- | :--- | :--- | :---: | :--- |
+| **VIN-01** | Linguaggio | L'applicazione deve essere sviluppata in linguaggio **Java**. | **Massima** | Verifica della configurazione del compilatore nel file `pom.xml` e dei sorgenti `.java`. |
+| **VIN-02** | Motore GUI | L'interfaccia grafica desktop deve essere realizzata utilizzando **JavaFX**. | **Massima**  | Verifica delle dipendenze JavaFX nel `pom.xml` e delle classi della parte grafica. |
+| **VIN-03** | Build Automation | La struttura del progetto, le dipendenze e la compilazione devono essere gestite tramite **Apache Maven**. | **Massima** | Compilazione pulita tramite comando `mvn clean compile`. |
+| **VIN-04** | Testing | I test unitari automatizzati devono essere implementati con **JUnit** ed essere eseguibili da terminale tramite comando `mvn test`. | **Massima**| Esecuzione del comando `mvn test` con generazione di report. |
+| **VIN-05** | Persistenza dati | La memorizzazione permanente dei dati deve avvenire esclusivamente su **file locale**. | **Massima** | Verifica della creazione e operativitá del file locale. |
+| **VIN-06** | Documentazione | Tutte le classi e i metodi pubblici devono essere documentati mediante commenti strutturati **Doxygen**. | **Massima** | Generazione della documentazione con `doxygen` senza avvisi su classi o metodi pubblici non documentati. |
+| **VIN-07** | Controllo versione | Il codice sorgente e la documentazione del progetto devono essere hostati su un repository pubblico **GitHub** gestito da ogni membro tramite **Git**. | **Massima** | Repository remoto pubblico attivo su GitHub con documentazioni. |
+
+---
