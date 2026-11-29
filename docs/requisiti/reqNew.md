@@ -476,3 +476,82 @@ flowchart LR
 | **Flussi alternativi** | **2a. Rilevata sovrapposizione su aula o docente**: il sistema rifiuta l'inserimento lasciando invariato l'archivio (`RF-PRE-05`) e restituisce le prenotazioni esistenti in conflitto, con la data dell'occorrenza interessata (`RF-PRE-06`, `IU-04`). |
 
 ---
+
+## 5. Matrice di tracciabilità
+
+> **Nota metodologica:** la tabella collega assunzioni (`A*`), requisiti (`RF-*`, `RD-*`, `IU-*`, `RNF-*`), vincoli (`VIN-*`) e casi d'uso (`UC-*`) ai casi di test pianificati (nomi indicativi nel formato `Classe#metodo`, da confermare in fase di implementazione). La colonna *Componenti* sarà compilata al termine della fase di *Design* (7 Dicembre) e i nomi definitivi dei test al termine di *Implementazione e Testing* (14 Dicembre). I requisiti di interfaccia (`IU-*`) sono verificati manualmente secondo il relativo criterio di verifica.
+
+| Codice | Categoria | Priorità | Fonte | Casi d'Uso Correlati | Componenti (Package / Classe / Metodo) | Casi di Test Pianificati |
+| :--- | :--- | :---: | :---: | :--- | :--- | :--- |
+| **A01** | Assunzione (Anagrafiche) | **Media** | Scelta di gruppo | `UC-02`, `UC-06` | | `TestArchivio#modificaAula_codiceInvariato`, `TestArchivio#modificaDocente_emailInvariata` |
+| **A02** | Assunzione (Integrità) | **Alta** | Scelta di gruppo | `UC-03`, `UC-07` | | `TestArchivio#rimuoviAula_conPrenotazioniAttive_rifiutata`, `TestArchivio#rimuoviAula_soloPrenotazioniPassate_ok`, `TestArchivio#rimuoviDocente_conPrenotazioniAttive_rifiutata`, `TestArchivio#rimuoviDocente_soloPrenotazioniPassate_ok` |
+| **A03** | Assunzione (Temporale) | **Alta** | Scelta di gruppo | `UC-09`, `UC-16` | | `TestPrenotazione#sovrapposizione_casiLimite`, `TestPrenotazione#adiacenti_nonInConflitto` |
+| **A04** | Assunzione (Ricorrenza) | **Alta** | Scelta di gruppo | `UC-11` | | `TestArchivio#serieSettimanale_generaOccorrenzeAttese` |
+| **A05** | Assunzione (Integrità Serie) | **Alta** | Scelta di gruppo | `UC-11`, `UC-15`, `UC-16` | | `TestArchivio#serieConConflitto_rifiutataAtomicamente`, `TestArchivio#undoSerie_ripristinaTutteLeOccorrenze` |
+| **A06** | Assunzione (Cancellazione Serie) | **Alta** | Scelta di gruppo | `UC-14` | | `TestArchivio#cancellaSerie_daOccorrenzaSelezionata` |
+| **A07** | Assunzione (Temporale) | **Alta** | Scelta di gruppo | `UC-10`, `UC-11` | | `TestPrenotazione#inserimentoNelPassato_rifiutato`, `TestPersistenza#caricaPrenotazioniStoriche_ok` |
+| **A08** | Assunzione (Dominio) | **Media** | Scelta di gruppo | `UC-10`, `UC-11` | | `TestPrenotazione#tipoAttivita_soloValoriAmmessi` |
+| **A09** | Assunzione (Ricerca e Filtri) | **Media** | Scelta di gruppo | `UC-12` | | `TestArchivio#filtraPrenotazioni_dataEsatta` |
+| **A10** | Assunzione (Persistenza) | **Alta** | Scelta di gruppo | — *(Trasversale: avvio)* | | `TestPersistenza#fileCorrotto_nonSovrascritto`, `TestPersistenza#fileCorrotto_rinominatoConTimestamp` |
+| **RF-AUL-01** | Gestione Aule | **Alta** | Specifica | `UC-01` | | `TestArchivio#inserisciAula_ok`, `TestArchivio#inserisciAula_codiceDuplicato` |
+| **RF-AUL-02** | Gestione Aule | **Media** | Specifica | `UC-02` | | `TestArchivio#modificaAula_ok` |
+| **RF-AUL-03** | Gestione Aule | **Alta** | Specifica | `UC-03` | | `TestArchivio#rimuoviAula_ok` |
+| **RF-AUL-04** | Gestione Aule | **Alta** | Specifica | `UC-04` | | `TestArchivio#elencoAule_completo` |
+| **RF-AUL-05** | Gestione Aule | **Media** | Specifica | `UC-04` | | `TestArchivio#cercaAule_sottostringaCodice`, `TestArchivio#cercaAule_sottostringaNome_caseInsensitive` |
+| **RF-AUL-06** | Gestione Aule | **Media** | Specifica | `UC-04` | | `TestArchivio#cercaAule_capienzaMinima` |
+| **RF-AUL-07** | Gestione Aule | **Media** | Specifica | `UC-04` | | `TestArchivio#cercaAule_criteriCombinatiAND` |
+| **RF-DOC-01** | Gestione Docenti | **Alta** | Specifica | `UC-05` | | `TestArchivio#inserisciDocente_ok`, `TestArchivio#inserisciDocente_emailDuplicata` |
+| **RF-DOC-02** | Gestione Docenti | **Media** | Specifica | `UC-06` | | `TestArchivio#modificaDocente_ok` |
+| **RF-DOC-03** | Gestione Docenti | **Alta** | Specifica | `UC-07` | | `TestArchivio#rimuoviDocente_ok` |
+| **RF-DOC-04** | Gestione Docenti | **Alta** | Specifica | `UC-08` | | `TestArchivio#elencoDocenti_ordinatoCognomeNome` |
+| **RF-DOC-05** | Gestione Docenti | **Media** | Specifica | `UC-08` | | `TestArchivio#cercaDocenti_perCognome`, `TestArchivio#cercaDocenti_perEmail` |
+| **RF-PRE-01** | Gestione Prenotazioni | **Alta** | Specifica | `UC-09` | | `TestArchivio#auleLibere_fasciaOraria`, `TestArchivio#auleLibere_conCapienzaMinima` |
+| **RF-PRE-02** | Gestione Prenotazioni | **Alta** | Specifica | `UC-10` | | `TestArchivio#inserisciPrenotazioneSingola_ok` |
+| **RF-PRE-03** | Gestione Prenotazioni | **Alta** | Specifica | `UC-11` | | `TestArchivio#inserisciPrenotazioneRicorrente_ok` |
+| **RF-PRE-04** | Gestione Prenotazioni | **Alta** | Specifica | `UC-16` | | `TestArchivio#conflittoAula_rilevato`, `TestArchivio#conflittoDocente_rilevato` |
+| **RF-PRE-05** | Gestione Prenotazioni | **Alta** | Specifica | `UC-16` | | `TestArchivio#conflitto_archivioInvariato` |
+| **RF-PRE-06** | Gestione Prenotazioni | **Alta** | Scelta di gruppo | `UC-16` | | `TestArchivio#conflitto_restituisceTutteLePrenotazioniInConflitto` |
+| **RF-PRE-07** | Gestione Prenotazioni | **Alta** | Specifica | `UC-12` | | `TestArchivio#elencoPrenotazioni_ordineCronologico` |
+| **RF-PRE-08** | Gestione Prenotazioni | **Media** | Specifica | `UC-12` | | `TestArchivio#filtraPrenotazioni_perAula`, `TestArchivio#filtraPrenotazioni_perDocente`, `TestArchivio#filtraPrenotazioni_perData`, `TestArchivio#filtraPrenotazioni_filtriCombinatiAND` |
+| **RF-PRE-09** | Gestione Prenotazioni | **Alta** | Specifica | `UC-13` | | `TestArchivio#cancellaPrenotazioneSingola_ok` |
+| **RF-PRE-10** | Gestione Prenotazioni | **Alta** | Specifica | `UC-14` | | `TestArchivio#cancellaSoloOccorrenza_ok` |
+| **RF-PRE-11** | Gestione Prenotazioni | **Alta** | Specifica | `UC-14` | | `TestArchivio#cancellaOccorrenzaESuccessive_ok` |
+| **RF-PER-01** | Persistenza | **Alta** | Specifica | — *(Trasversale: avvio)* | | `TestPersistenza#caricaArchivio_ok` |
+| **RF-PER-02** | Persistenza | **Alta** | Specifica | — *(Trasversale: modifiche archivio)* | | `TestPersistenza#salvaDopoInserimento`, `TestPersistenza#salvaDopoModifica`, `TestPersistenza#salvaDopoCancellazione`, `TestPersistenza#salvaDopoUndo` |
+| **RF-ARC-01** | Gestione Archivio | **Media** | Specifica | `UC-15` | | `TestArchivio#undoUltimaOperazione_ok`, `TestArchivio#undoCancellazioneSerie_ripristinaTutto` |
+| **RF-ARC-02** | Gestione Archivio | **Media** | Scelta di gruppo | `UC-15` | | `TestArchivio#undoSecondoConsecutivo_nonConsentito` |
+| **RD-01** | Dati (Validazione) | **Alta** | Specifica | `UC-01` | | `TestAula#codice_vuotoRifiutato`, `TestAula#codice_trimmed` |
+| **RD-02** | Dati (Unicità) | **Alta** | Specifica | `UC-01` | | `TestArchivio#codiceAula_unicoCaseInsensitive` |
+| **RD-03** | Dati (Validazione) | **Alta** | Specifica | `UC-01`, `UC-02` | | `TestAula#nomeEdificio_vuotiRifiutati` |
+| **RD-04** | Dati (Validazione) | **Alta** | Specifica | `UC-01`, `UC-02` | | `TestAula#capienza_nonPositivaRifiutata` |
+| **RD-05** | Dati (Validazione) | **Media** | Specifica | `UC-01`, `UC-02` | | `TestAula#piano_negativoAmmesso` |
+| **RD-06** | Dati (Validazione) | **Media** | Scelta di gruppo | `UC-04`, `UC-09` | | `TestArchivio#capienzaMinima_negativaRifiutata` |
+| **RD-07** | Dati (Validazione) | **Alta** | Scelta di gruppo | `UC-05` | | `TestDocente#email_formatoNonValido`, `TestDocente#email_parteLocaleVuota_rifiutata`, `TestDocente#email_dominioNonUnisa_rifiutata` |
+| **RD-08** | Dati (Unicità) | **Alta** | Specifica | `UC-05` | | `TestArchivio#emailDocente_unicaCaseInsensitive` |
+| **RD-09** | Dati (Validazione) | **Alta** | Specifica | `UC-05`, `UC-06` | | `TestDocente#nomeCognome_vuotiRifiutati` |
+| **RD-10** | Dati (Validazione) | **Alta** | Specifica | `UC-10`, `UC-11` | | `TestPrenotazione#tipoAttivita_nonAmmessoRifiutato` |
+| **RD-11** | Dati (Validazione) | **Alta** | Specifica | `UC-10`, `UC-11` | | `TestPrenotazione#denominazione_vuotaRifiutata` |
+| **RD-12** | Dati (Temporale) | **Alta** | Specifica | `UC-09`, `UC-10`, `UC-11` | | `TestPrenotazione#oraInizio_nonPrecedenteOraFine_rifiutata` |
+| **RD-13** | Dati (Temporale) | **Alta** | Scelta di gruppo | `UC-10`, `UC-11` | | `TestPrenotazione#orarioPassatoOggi_rifiutato` |
+| **RD-14** | Dati (Ricorrenza) | **Alta** | Specifica | `UC-11` | | `TestArchivio#dataFineRicorrenza_precedenteRifiutata` |
+| **RD-15** | Dati (Temporale) | **Alta** | Scelta di gruppo | `UC-09`, `UC-10`, `UC-11` | | `TestPrenotazione#orariFuoriFascia_rifiutati`, `TestPrenotazione#orariEstremiFascia_ammessi` |
+| **IU-01** | Interfaccia Utente | **Alta** | Scelta di gruppo | — *(Trasversale: navigazione)* | | Verifica manuale GUI |
+| **IU-02** | Interfaccia Utente | **Alta** | Specifica | `UC-04`, `UC-08`, `UC-09`, `UC-12` | | Verifica manuale GUI |
+| **IU-03** | Interfaccia Utente | **Alta** | Scelta di gruppo | — *(Trasversale: flussi di validazione)* | | Verifica manuale GUI |
+| **IU-04** | Interfaccia Utente | **Alta** | Scelta di gruppo | `UC-10`, `UC-11`, `UC-16` | | Verifica manuale GUI |
+| **IU-05** | Interfaccia Utente | **Media** | Scelta di gruppo | `UC-03`, `UC-07`, `UC-13`, `UC-14` | | Verifica manuale GUI |
+| **IU-06** | Interfaccia Utente | **Media** | Scelta di gruppo | `UC-10`, `UC-11`, `UC-12` | | Verifica manuale GUI |
+| **IU-07** | Interfaccia Utente | **Media** | Specifica | `UC-15` | | Verifica manuale GUI |
+| **RNF-01** | Non Funzionale | **Alta** | Specifica | — *(Trasversale: persistenza)* | | `TestPersistenza#fileAssente_archivioVuoto`, `TestPersistenza#encodingUTF8_caratteriAccentati` |
+| **RNF-02** | Non Funzionale | **Alta** | Scelta di gruppo | — *(Trasversale: tolleranza guasti)* | | `TestPersistenza#fileCorrotto_nonAlterato`, `TestPersistenza#permessiNegati_errore` |
+| **RNF-03** | Non Funzionale | **Alta** | Specifica | — *(Trasversale: architettura)* | | Ispezione degli `import` nei package modello/logica/persistenza |
+| **RNF-04** | Non Funzionale | **Alta** | Specifica | — *(Trasversale: testabilità)* | | `mvn test` |
+| **RNF-05** | Non Funzionale | **Media** | Scelta di gruppo | — *(Trasversale: prestazioni)* | | `TestPrestazioni#auleLibere_20000Prenotazioni`, `TestPrestazioni#verificaConflitti_20000Prenotazioni`, `TestPrestazioni#filtraggio_20000Prenotazioni` |
+| **RNF-06** | Non Funzionale | **Media** | Scelta di gruppo | — *(Trasversale: portabilità)* | | Build, `mvn test` e avvio GUI su Windows, Linux e macOS |
+| **VIN-01** | Vincolo Progetto | **Massima** | Specifica | — *(Trasversale)* | | Verifica `pom.xml` (Java 17+) |
+| **VIN-02** | Vincolo Progetto | **Massima** | Specifica | — *(Trasversale)* | | Verifica `pom.xml` (JavaFX) |
+| **VIN-03** | Vincolo Progetto | **Massima** | Specifica | — *(Trasversale)* | | `mvn clean compile` |
+| **VIN-04** | Vincolo Progetto | **Massima** | Specifica | — *(Trasversale)* | | `mvn test` (report) |
+| **VIN-05** | Vincolo Progetto | **Massima** | Specifica | — *(Trasversale)* | | `TestPersistenza#salvataggioSuFileLocale`, verifica assenza dipendenze DBMS |
+| **VIN-06** | Vincolo Progetto | **Massima** | Specifica | — *(Trasversale)* | | Generazione Doxygen senza warning |
+| **VIN-07** | Vincolo Progetto | **Massima** | Specifica | — *(Trasversale)* | | Verifica repository GitHub pubblico, SRS versionato e cronologia commit |
