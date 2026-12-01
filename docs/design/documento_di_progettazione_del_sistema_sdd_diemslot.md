@@ -4,172 +4,148 @@
 | :--- | :--- |
 | **Progetto** | DIEMSlot — Sistema di Gestione e Prenotazione di Aule Universitarie |
 | **Corso** | Ingegneria del Software — DIEM, Università degli Studi di Salerno |
-| **Versione** | 1.0 |
-| **Stato** | Definitivo |
-| **Riferimento SRS** | DIEMSlot — Documento di Specifica dei Requisiti (v1.4) |
+| **Versione** | 2.5 (Versione finale) |
+| **Riferimento** | Documento di Specifica dei Requisiti (SRS) v1.4 |
+
+Il presente documento descrive la progettazione dell'architettura, dei dati, del comportamento e dell'interfaccia utente di **DIEMSlot**, sulla base dei requisiti definiti nell'SRS v1.4. La soluzione è pensata per un'applicazione desktop monoutente e privilegia una struttura chiara e semplice da realizzare. L'Appendice A collega i requisiti alle classi previste e ai relativi test.
 
 ---
 
 ## Indice
 
 1. [Architettura del sistema](#1-architettura-del-sistema)
-   - [1.1 Stile architetturale e decomposizione in package](#11-stile-architetturale-e-decomposizione-in-package)
-   - [1.2 Diagramma dei Package](#12-diagramma-dei-package)
-   - [1.3 Attributi di Qualità, tattiche architetturali e compromessi (Trade-off)](#13-attributi-di-qualità-tattiche-architetturali-e-compromessi-trade-off)
+   - [1.1 Moduli principali e responsabilità](#11-moduli-principali-e-responsabilità)
+   - [1.2 Diagramma dei package e analisi delle dipendenze](#12-diagramma-dei-package-e-analisi-delle-dipendenze)
+   - [1.3 Scelte architetturali principali](#13-scelte-architetturali-principali)
+   - [1.4 Soddisfacimento dei requisiti non funzionali e vincoli](#14-soddisfacimento-dei-requisiti-non-funzionali-e-vincoli)
 2. [Modello statico](#2-modello-statico)
-   - [2.1 Diagrammi delle Classi](#21-diagrammi-delle-classi)
-   - [2.2 Specifica delle classi e Design by Contract (DbC)](#22-specifca-delle-classi-e-design-by-contract-dbc)
-   - [2.3 Analisi di Coesione, Accoppiamento e Principi di Progettazione](#23-analisi-di-coesione-accoppiamento-e-principi-di-progettazione)
+   - [2.1 Diagrammi delle classi](#21-diagrammi-delle-classi)
+   - [2.2 Descrizione delle classi e specifica dei contratti](#22-descrizione-delle-classi-e-specifica-dei-contratti)
+   - [2.3 Formato di persistenza su file locale (`java.io`)](#23-formato-di-persistenza-su-file-locale-javaio)
+   - [2.4 Scelte progettuali: coesione, accoppiamento e principi di buona progettazione](#24-scelte-progettuali-coesione-accoppiamento-e-principi-di-buona-progettazione)
 3. [Modello dinamico](#3-modello-dinamico)
-   - [3.1 Diagrammi di Sequenza](#31-diagrammi-di-sequenza)
-   - [3.2 Diagramma delle Attività con Partizioni (Swimlanes)](#32-diagramma-delle-attività-con-partizioni-swimlanes)
-   - [3.3 Diagrammi di Macchina a Stati](#33-diagrammi-di-macchina-a-stati)
-4. [Verifica di consistenza e Matrice di tracciabilità completa](#4-verifica-di-consistenza-e-matrice-di-tracciabilità-completa)
-   - [4.1 Verifica di consistenza tra viste statiche, dinamiche e architetturali](#41-verifica-di-consistenza-tra-viste-statiche-dinamiche-e-architetturali)
-   - [4.2 Matrice di tracciabilità (SRS – Design – Test)](#42-matrice-di-tracciabilità-srs--design--test)
+   - [3.1 Schema delle operazioni di modifica (Diagramma di Attività)](#31-schema-delle-operazioni-di-modifica-diagramma-di-attività)
+   - [3.2 Avvio dell'applicazione e caricamento dell'archivio (Diagramma di Sequenza)](#32-avvio-dellapplicazione-e-caricamento-dellarchivio-diagramma-di-sequenza)
+   - [3.3 Inserimento di una prenotazione ricorrente e verifica sovrapposizioni (Diagramma di Sequenza)](#33-inserimento-di-una-prenotazione-ricorrente-e-verifica-sovrapposizioni-diagramma-di-sequenza)
+   - [3.4 Ricerca delle aule disponibili (Diagramma di Sequenza)](#34-ricerca-delle-aule-disponibili-diagramma-di-sequenza)
+   - [3.5 Cancellazione di un'aula con verifica prenotazioni attive (Diagramma di Sequenza)](#35-cancellazione-di-unaula-con-verifica-prenotazioni-attive-diagramma-di-sequenza)
+   - [3.6 Cancellazione di occorrenze di una serie ricorrente (Diagramma di Sequenza)](#36-cancellazione-di-occorrenze-di-una-serie-ricorrente-diagramma-di-sequenza)
+   - [3.7 Annullamento dell'ultima operazione — Undo (Diagramma a Stati)](#37-annullamento-dellultima-operazione--undo-diagramma-a-stati)
+4. [Design dell'interfaccia utente](#4-design-dellinterfaccia-utente)
+   - [4.1 Mappa di navigazione](#41-mappa-di-navigazione)
+   - [4.2 Finestra principale e Scheda Prenotazioni](#42-finestra-principale-e-scheda-prenotazioni)
+   - [4.3 Dialog Nuova Prenotazione](#43-dialog-nuova-prenotazione)
+   - [4.4 Dialog Conflitti](#44-dialog-conflitti)
+   - [4.5 Schede Aule e Docenti e Dialog Modulo](#45-schede-aule-e-docenti-e-dialog-modulo)
+   - [4.6 Scheda Disponibilità](#46-scheda-disponibilità)
+   - [4.7 Dialog Conferma Cancellazione](#47-dialog-conferma-cancellazione)
+- [Appendice A — Matrice di tracciabilità](#appendice-a--matrice-di-tracciabilità)
 
 ---
 
 ## 1. Architettura del sistema
 
-### 1.1 Stile architetturale e decomposizione in package
+**DIEMSlot** è un'applicazione desktop monoutente realizzata in Java 17 con interfaccia grafica JavaFX e sistema di build Apache Maven (`VIN-01`…`VIN-04`). L'intero archivio (aule, docenti e prenotazioni) è mantenuto in memoria centrale e salvato su un file locale in codifica UTF-8 al termine di ogni modifica (`VIN-05`, `RNF-01`, `RF-PER-02`). L'assenza di concorrenza multiutente e di database remoti consente di adottare una struttura a livelli semplice e modulare, in cui tutta la logica applicativa è verificabile con test automatici senza avviare la grafica.
 
-Per **DIEMSlot** è stata adottata un'architettura **a strati (Layered Architecture)** combinata con il pattern **Model-View-Controller (MVC)** per lo strato di presentazione desktop realizzato in JavaFX (`VIN-01`, `VIN-02`).
+### 1.1 Moduli principali e responsabilità
 
-Il sistema è scomposto in quattro package principali sotto la radice `it.unisa.diemslot`, organizzati secondo un grafo delle dipendenze **rigorosamente aciclico** e unidirezionale dall'alto verso il basso:
+Il codice sorgente è organizzato sotto il package radice `it.unisa.diemslot`, suddiviso in cinque package:
 
-| Package | Strato Architetturale | Responsabilità e Contratti Esposti | Dipendenze |
+| Package | Responsabilità | Classi / Interfacce contenute | Dipendenze |
 | :--- | :--- | :--- | :--- |
-| **`it.unisa.diemslot.ui`** | Presentazione (View & Controller MVC) | Gestisce le schermate JavaFX (viste FXML e Controller), la navigazione ad accesso diretto tra le 4 aree funzionali (`IU-01`), i selettori controllati (`IU-06`), il comando globale di Undo (`IU-07`) e la presentazione di tabelle e finestre di dialogo (`IU-02`…`IU-05`). Non contiene regole di business né logica di I/O. | `service`, `model` |
-| **`it.unisa.diemslot.service`** | Logica Applicativa e di Dominio (Service / Facade) | Espone tramite `GestoreArchivio` l'API applicativa completa per la gestione di aule, docenti, disponibilità, prenotazioni singole e ricorrenti, verifica atomica delle sovrapposizioni (`UC-16`) e annullamento a singolo livello (`RF-ARC-01`, `RF-ARC-02`). Delega la validazione formale a `ValidatoreDati` e coordina la persistenza automatica (`RF-PER-02`). | `model`, `persistence` *(solo interfaccia `ArchivioRepository`)* |
-| **`it.unisa.diemslot.persistence`** | Persistenza (Data Access / Repository) | Definisce il contratto `ArchivioRepository` e l'implementazione concreta `JsonFileArchivioRepository` su file locale con codifica **UTF-8** (`VIN-05`, `RNF-01`). Gestisce la scrittura atomica su disco, l'inizializzazione su file assente e la rinomina di sicurezza in caso di file corrotto (`A10`, `RNF-02`). | `model` |
-| **`it.unisa.diemslot.model`** | Dominio (Domain Model & Eccezioni) | Incapsula le entità fondamentali (`Aula`, `Docente`, `Prenotazione`), l'enumerazione `TipoAttivita`, gli oggetti valore immutabili (`ConflittoPrenotazione`, `ArchivioSnapshot`, `ArchivioDati`, `EsitoCaricamento`) e la gerarchia delle eccezioni di dominio. Non dipende da alcun altro package applicativo né da librerie grafiche. | *Nessuna (solo librerie standard Java)* |
+| `it.unisa.diemslot.ui` | **Interfaccia grafica:** gestisce le schermate JavaFX (file FXML), gli eventi utente, il passaggio tra schede e le finestre di avviso, conflitto e conferma (`IU-01`…`IU-07`). Non contiene regole applicative. | `DIEMSlotApp`, `MainController`, `AuleController`, `DocentiController`, `PrenotazioniController`, `DisponibilitaController`, `DialogHelper`, `SceltaCancellazioneSerie` | `service`, `model`, `exception`, JavaFX; `persistence` solo all'avvio |
+| `it.unisa.diemslot.service` | **Logica applicativa:** gestisce i casi d'uso (`UC-01`…`UC-16`), controlla i vincoli tra dati, crea le prenotazioni ricorrenti, rileva i conflitti e gestisce l'Undo. | `GestoreArchivio`, `VerificatoreConflitti` | `model`, `persistence` (interfaccia `ArchivioRepository`), `exception` |
+| `it.unisa.diemslot.persistence` | **Salvataggio su disco:** legge e scrive l'archivio su un file locale UTF-8 tramite Java I/O (`java.io`) e gestisce file assenti o danneggiati. | `ArchivioRepository` (interfaccia), `FileArchivioRepository` | `model`, `exception`, JDK (`java.io`, `java.nio.file`) |
+| `it.unisa.diemslot.model` | **Dati del dominio:** definisce le entità (`Aula`, `Docente`, `Prenotazione`), l'enumerazione `TipoAttivita`, il contenitore `Archivio` e la classe `ConflittoPrenotazione`. Contiene i controlli sui singoli campi e il calcolo delle sovrapposizioni. | `Aula`, `Docente`, `Prenotazione`, `TipoAttivita`, `Archivio`, `ConflittoPrenotazione` | `exception` e JDK (`java.time`, `java.util`) |
+| `it.unisa.diemslot.exception` | **Gestione errori:** raccoglie le 3 eccezioni usate per segnalare dati non validi, conflitti di prenotazione ed errori di lettura/scrittura su file. | `DiemSlotException`, `ConflittoPrenotazioneException`, `PersistenzaException` | JDK; usato dagli altri package |
 
-> **Nota sulla vista di distribuzione (Deployment):** Poiché DIEMSlot è un'applicazione desktop stand-alone monoutente con memorizzazione permanente esclusivamente su file locale (Sezioni `1.1`, `1.6` e vincolo `VIN-05` del SRS), l'intero artefatto eseguibile compilato tramite Apache Maven (`VIN-03`) risiede ed è eseguito all'interno di un singolo nodo host dotato di **JRE 17 o superiore** (`RNF-06`), senza comunicazione di rete né DBMS esterni.
-
----
-
-### 1.2 Diagramma dei Package
-
-Il diagramma seguente illustra la ripartizione logica in package, le principali classi e interfacce contenute e le dipendenze dirette tra i moduli (le frecce tratteggiate `A -.-> B` indicano che il package `A` utilizza elementi pubblici definiti in `B`):
+### 1.2 Diagramma dei package e analisi delle dipendenze
 
 ```mermaid
 flowchart TB
-    subgraph Root ["it.unisa.diemslot"]
-        direction TB
+    UI["it.unisa.diemslot.ui<br/>DIEMSlotApp, Controller JavaFX, DialogHelper"]
+    SV["it.unisa.diemslot.service<br/>GestoreArchivio, VerificatoreConflitti"]
+    PE["it.unisa.diemslot.persistence<br/>ArchivioRepository, FileArchivioRepository"]
+    MO["it.unisa.diemslot.model<br/>Aula, Docente, Prenotazione, Archivio"]
+    EX["it.unisa.diemslot.exception<br/>DiemSlotException, ConflittoPrenotazioneException, PersistenzaException"]
 
-        subgraph UI ["it.unisa.diemslot.ui"]
-            DIEMSlotApp["DIEMSlotApp"]
-            MainController["MainController"]
-            AuleController["AuleController"]
-            DocentiController["DocentiController"]
-            DisponibilitaController["DisponibilitaController"]
-            PrenotazioniController["PrenotazioniController"]
-            AlertHelper["AlertHelper"]
-        end
-
-        subgraph Service ["it.unisa.diemslot.service"]
-            GestoreArchivio["GestoreArchivio"]
-            ValidatoreDati["ValidatoreDati"]
-        end
-
-        subgraph Persistence ["it.unisa.diemslot.persistence"]
-            ArchivioRepository["«interface»<br/>ArchivioRepository"]
-            JsonFileArchivioRepository["JsonFileArchivioRepository"]
-        end
-
-        subgraph Model ["it.unisa.diemslot.model"]
-            Aula["Aula"]
-            Docente["Docente"]
-            Prenotazione["Prenotazione"]
-            TipoAttivita["«enumeration»<br/>TipoAttivita"]
-            ConflittoPrenotazione["ConflittoPrenotazione"]
-            ArchivioSnapshot["ArchivioSnapshot"]
-            ArchivioDati["ArchivioDati"]
-            EsitoCaricamento["EsitoCaricamento"]
-            Eccezioni["Gerarchia Eccezioni<br/>(DIEMSlotException, ...)"]
-        end
-    end
-
-    JavaFX[["Libreria Esterna: JavaFX"]]
-    Jackson[["Libreria Esterna: Jackson (JSON UTF-8)"]]
-
-    UI -.->|"invoca operazioni applicative"| Service
-    UI -.->|"legge entità e DTO"| Model
-    UI -.->|"rendering grafico"| JavaFX
-
-    Service -.->|"dipende dall'astrazione (DIP)"| Persistence
-    Service -.->|"manipola entità ed eccezioni"| Model
-
-    Persistence -.->|"serializza/deserializza DTO"| Model
-    Persistence -.->|"parsing/writing UTF-8"| Jackson
+    UI -.->|invoca operazioni| SV
+    UI -.->|legge dati| MO
+    UI -.->|gestisce errori| EX
+    UI -.->|solo DIEMSlotApp crea FileArchivioRepository| PE
+    SV -.->|usa ArchivioRepository| PE
+    SV -.->|gestisce e interroga| MO
+    SV -.->|usa eccezioni| EX
+    PE -.->|legge e salva| MO
+    PE -.->|segnala errori su file| EX
 ```
 
----
+**Commento sulle dipendenze.** Le frecce tratteggiate indicano che un package utilizza le classi di un altro senza creare dipendenze circolari:
+- **`model`** contiene i dati principali e le loro regole di validazione; non dipende né da JavaFX né dal salvataggio su file.
+- **`persistence`** dipende da `model` per ricostruire e salvare `Archivio` e le sue entità.
+- **`service`** dipende da `model` e dall'interfaccia `ArchivioRepository`, senza legarsi direttamente al file system.
+- **`ui`** è l'unico package che usa JavaFX; la classe di avvio `DIEMSlotApp` crea `FileArchivioRepository` e lo passa a `GestoreArchivio`.
 
-### 1.3 Attributi di Qualità, tattiche architetturali e compromessi (Trade-off)
+### 1.3 Scelte architetturali principali
 
-Le scelte architetturali documentate sopra sono direttamente motivate dagli **Attributi di Qualità (QA)** derivati dai Requisiti Non Funzionali (`RNF-01`…`RNF-06`) e dai Vincoli di Progetto (`VIN-01`…`VIN-07`):
+| Scelta | Componenti coinvolti | Ruolo e motivazione progettuale |
+| :--- | :--- | :--- |
+| **Struttura a livelli** | `ui`, `service`, `model`, `persistence` | Separa interfaccia grafica, logica applicativa, dati e salvataggio su file in moduli distinti e privi di dipendenze circolari. |
+| **Model-View-Controller (MVC)** | *Model:* `model` + `GestoreArchivio`<br>*View:* file `.fxml` + `DialogHelper`<br>*Controller:* `MainController` e controller di scheda | Separa la grafica (FXML) dalla gestione dei pulsanti (Controller JavaFX) e dai dati dell'applicazione (`GestoreArchivio`). |
+| **Punto di accesso unico** | `GestoreArchivio` | Raccoglie tutte le operazioni disponibili per l'interfaccia grafica in un'unica classe, nascondendo la gestione interna delle liste, dei conflitti e del salvataggio. |
+| **Separazione dal salvataggio su disco** | `ArchivioRepository`, `FileArchivioRepository` | Permette alla logica applicativa di salvare e caricare i dati tramite un'interfaccia semplice, così nei test JUnit si può usare un archivio in memoria senza toccare il disco. |
+| **Stream Java I/O** | `FileArchivioRepository` | Usa `BufferedReader` e `BufferedWriter` per leggere e scrivere il file in UTF-8 (`RNF-01`), evitando librerie esterne. |
+| **Copia di sicurezza per Undo** | `GestoreArchivio` (`corrente`, `precedente`) e `Archivio.copia()` | Conserva una copia dello stato precedente per consentire l'annullamento dell'ultima operazione (`RF-ARC-01`, `RF-ARC-02`). |
+| **Parametri passati dall'esterno** | Costruttore di `GestoreArchivio(ArchivioRepository, Clock)` | Riceve dall'esterno sia il componente di salvataggio sia l'orologio (`java.time.Clock`), così nei test è possibile fissare data e ora per verificare prenotazioni passate (`RD-13`) e attive (`A02`). |
 
-| Attributo di Qualità | Requisiti Correlati | Tattiche Architetturali Adottate | Compromessi (Trade-off) |
-| :--- | :--- | :--- | :--- |
-| **Manutenibilità e Modularità** | `RNF-03`, `VIN-02` | **Isolamento degli strati e Inversione delle Dipendenze (DIP):** separazione netta tra `ui` (JavaFX) e gli strati `model`, `service`, `persistence`. L'accesso allo storage avviene esclusivamente tramite l'interfaccia `ArchivioRepository`. | Maggiore numero di classi e passaggi di adattamento tra entità di dominio e controlli JavaFX (`TableView`), compensato dalla possibilità di sostituire l'interfaccia grafica o il formato di persistenza senza alterare la logica di dominio. |
-| **Testabilità** | `RNF-04`, `VIN-03`, `VIN-04` | **Disaccoppiamento dalla GUI e Dependency Injection:** `GestoreArchivio` riceve `ArchivioRepository` tramite costruttore e utilizza esclusivamente tipi standard `java.time.*` e `java.util.*`, consentendo l'esecuzione dell'intera suite JUnit tramite `mvn test` senza avviare il toolkit JavaFX. | Necessità di astrarre l'accesso all'archivio tramite repository fittizi (*stub/mock*) nei test unitari di `GestoreArchivio`, evitando qualsiasi chiamata a componenti grafici nei metodi di servizio. |
-| **Prestazioni** | `RNF-05` | **Indicizzazione in memoria:** `GestoreArchivio` affianca alle collezioni principali delle mappe di accesso rapido: `aulePerCodice` ($O(1)$), `docentiPerEmail` ($O(1)$) e `prenotazioniPerData` (`Map<LocalDate, List<Prenotazione>>`). La ricerca delle disponibilità (`UC-09`) e il controllo conflitti (`UC-16`) ispezionano solo le prenotazioni della specifica data anziché l'intero storico. | Leggero incremento dell'occupazione di memoria RAM dovuto al mantenimento degli indici secondari e alla loro sincronizzazione in fase di scrittura, trascurabile per $20.000$ prenotazioni ($< 15\text{ MB}$) ma decisivo per garantire tempi di risposta $< 5\text{ ms}$ (ben al di sotto del limite di $1\text{ s}$ imposto da `RNF-05`). |
-| **Affidabilità e Tolleranza ai Guasti** | `RNF-01`, `RNF-02`, `A05`, `A10` | **Scrittura atomica su file e Memento Snapshot:** `JsonFileArchivioRepository` scrive prima su un file temporaneo in UTF-8 e poi esegue uno spostamento atomico (`Files.move` con `ATOMIC_MOVE`). In caso di file corrotto all'avvio, rinomina il file originale con suffisso `_corrotto_<timestamp>` senza sovrascriverlo (`A10`). Prima di ogni mutazione, `GestoreArchivio` crea un `ArchivioSnapshot` immutabile per l'Undo atomico (`A05`). | Costo computazionale della copia difensiva dello stato prima di ogni mutazione (richiesto dall'Undo a singolo livello), mitigato dal fatto che le modifiche sono operazioni interattive avviate manualmente dall'operatore. |
-| **Portabilità** | `RNF-06`, `VIN-01`, `VIN-03` | **Astrazione dei percorsi e codifica esplicita:** uso esclusivo di `java.nio.file.Path` e `StandardCharsets.UTF_8` in tutte le operazioni di I/O, evitando separatori di percorso dipendenti dal sistema operativo o encoding di default della piattaforma (Windows, Linux, macOS). | Nessun compromesso negativo significativo; richiede unicamente la gestione uniforme delle dipendenze multi-piattaforma JavaFX nel `pom.xml` Maven. |
+### 1.4 Soddisfacimento dei requisiti non funzionali e vincoli
+
+- **Codifica UTF-8 e primo avvio (`RNF-01`):** `FileArchivioRepository` usa `StandardCharsets.UTF_8` in lettura e scrittura e crea un `Archivio` vuoto se il file non esiste ancora.
+- **Gestione errori su file (`RNF-02`, `A10`):** Se all'avvio il file risulta danneggiato, viene rinominato conservando i dati (`nome_corrotto_timestamp`) e viene sollevata `PersistenzaException` con `archivioCorrotto = true`. Se invece si verifica un errore di sistema (es. permessi negati o disco pieno), solleva `PersistenzaException` con `archivioCorrotto = false` senza toccare il file esistente. Il salvataggio avviene prima su un file temporaneo e poi sostituisce quello definitivo (`ATOMIC_MOVE` se supportato dal sistema operativo, altrimenti `REPLACE_EXISTING`).
+- **Separazione dalla grafica e testabilità (`RNF-03`, `RNF-04`, `VIN-04`):** I package `model`, `service` e `persistence` non contengono alcun riferimento a JavaFX, permettendo di eseguire tutta la suite JUnit tramite `mvn test`.
+- **Prestazioni (`RNF-05`):** Le ricerche operano direttamente sulle collezioni in memoria. Il rispetto della soglia massima di 1 secondo per ricerca disponibilità, filtraggio e verifica conflitti verrà verificato con test su un archivio di **100 aule, 500 docenti e 20.000 prenotazioni** su un PC desktop standard (dual-core o superiore, almeno 4 GB di RAM).
+- **Portabilità e standard (`RNF-06`, `VIN-01`…`VIN-07`):** Uso di `java.nio.file.Path`, JavaFX e JUnit 5, con commenti Doxygen su classi e metodi pubblici.
 
 ---
 
 ## 2. Modello statico
 
-### 2.1 Diagrammi delle Classi
+### 2.1 Diagrammi delle classi
 
-Il modello statico adotta una **prospettiva implementativa** completa, specificando visibilità (`+` public, `-` private, `#` protected, `~` package), tipi degli attributi, parametri con direzione (`in` implicita in Java) e tipi di ritorno dei metodi, modificatori (`$` per `static` sottolineato in Mermaid, `<<abstract>>`, `<<interface>>`, `<<enumeration>>`) e relazioni strutturali con navigabilità, ruoli e molteplicità. In conformità alle regole sintattiche UML, le relazioni rappresentate tramite frecce di associazione, aggregazione o composizione non sono duplicate come attributi interni ai riquadri delle classi.
-
-Per garantire la massima leggibilità, il diagramma è suddiviso in due viste complementari:
-1. **Diagramma delle Classi del Dominio ed Eccezioni** (`it.unisa.diemslot.model`);
-2. **Diagramma delle Classi di Servizio, Persistenza e Controllori UI** (`service`, `persistence`, `ui`).
-
-#### 2.1.1 Diagramma delle Classi — Package `model`
+#### 2.1.1 Diagramma delle classi del package `model`
 
 ```mermaid
 classDiagram
     direction TB
 
     class Aula {
-        -codice : String
-        -nome : String
-        -edificio : String
-        -piano : int
-        -capienza : int
-        +Aula(codice : String, nome : String, edificio : String, piano : int, capienza : int)
-        +getCodice() : String
-        +getNome() : String
-        +setNome(nome : String) : void
-        +getEdificio() : String
-        +setEdificio(edificio : String) : void
-        +getPiano() : int
-        +setPiano(piano : int) : void
-        +getCapienza() : int
-        +setCapienza(capienza : int) : void
-        +equals(o : Object) : boolean
-        +hashCode() : int
+        -String codice
+        -String nome
+        -String edificio
+        -int piano
+        -int capienza
+        +Aula(codice, nome, edificio, piano, capienza)
+        +conDati(nome, edificio, piano, capienza) Aula
+        +getCodice() String
+        +getNome() String
+        +getEdificio() String
+        +getPiano() int
+        +getCapienza() int
+        +equals(o) boolean
+        +hashCode() int
     }
 
     class Docente {
-        -email : String
-        -nome : String
-        -cognome : String
-        +Docente(email : String, nome : String, cognome : String)
-        +getEmail() : String
-        +getNome() : String
-        +setNome(nome : String) : void
-        +getCognome() : String
-        +setCognome(cognome : String) : void
-        +compareTo(altro : Docente) : int
-        +equals(o : Object) : boolean
-        +hashCode() : int
+        -String email
+        -String nome
+        -String cognome
+        +Docente(email, nome, cognome)
+        +conNome(nome, cognome) Docente
+        +getEmail() String
+        +getNome() String
+        +getCognome() String
+        +equals(o) boolean
+        +hashCode() int
     }
 
     class TipoAttivita {
@@ -178,934 +154,936 @@ classDiagram
         ESAME
         SEMINARIO
         ALTRO
-        -etichetta : String
-        +getEtichetta() : String
+        +getEtichetta() String
     }
 
     class Prenotazione {
-        -id : UUID
-        -codiceAula : String
-        -nomeAula : String
-        -emailDocente : String
-        -nomeDocente : String
-        -cognomeDocente : String
-        -denominazione : String
-        -data : LocalDate
-        -oraInizio : LocalTime
-        -oraFine : LocalTime
-        -idSerie : UUID
-        +Prenotazione(id : UUID, aula : Aula, docente : Docente, tipoAttivita : TipoAttivita, denominazione : String, data : LocalDate, oraInizio : LocalTime, oraFine : LocalTime, idSerie : UUID)
-        +getId() : UUID
-        +getCodiceAula() : String
-        +getNomeAula() : String
-        +getEmailDocente() : String
-        +getNomeDocente() : String
-        +getCognomeDocente() : String
-        +getTipoAttivita() : TipoAttivita
-        +getDenominazione() : String
-        +getData() : LocalDate
-        +getOraInizio() : LocalTime
-        +getOraFine() : LocalTime
-        +getIdSerie() : UUID
-        +isRicorrente() : boolean
-        +isAttiva(riferimento : LocalDateTime) : boolean
-        +siSovrapponeA(altra : Prenotazione) : boolean
-        +riguardaStessaAulaODocente(altra : Prenotazione) : boolean
-        +aggiornaSnapshotAnagrafica(aula : Aula, docente : Docente) : void
-        +compareTo(altra : Prenotazione) : int
-        +equals(o : Object) : boolean
-        +hashCode() : int
+        -UUID id
+        -UUID idSerie
+        -String codiceAula
+        -String nomeAula
+        -String emailDocente
+        -String nomeDocente
+        -String cognomeDocente
+        -TipoAttivita tipoAttivita
+        -String denominazione
+        -LocalDate data
+        -LocalTime oraInizio
+        -LocalTime oraFine
+        +Prenotazione(...)
+        +siSovrappone(data, inizio, fine) boolean
+        +siSovrapponeA(altra) boolean
+        +isAttiva(adesso) boolean
+        +appartieneASerie() boolean
+        +compareTo(altra) int
+        +getId() UUID
+        +getIdSerie() UUID
+        +getCodiceAula() String
+        +getNomeAula() String
+        +getEmailDocente() String
+        +getNomeDocente() String
+        +getCognomeDocente() String
+        +getTipoAttivita() TipoAttivita
+        +getDenominazione() String
+        +getData() LocalDate
+        +getOraInizio() LocalTime
+        +getOraFine() LocalTime
+    }
+
+    class Archivio {
+        -Map aule
+        -Map docenti
+        -List prenotazioni
+        +Archivio()
+        +getAule() List
+        +getDocenti() List
+        +getPrenotazioni() List
+        +trovaAula(codice) Optional
+        +trovaDocente(email) Optional
+        +trovaPrenotazione(id) Optional
+        +aggiungiAula(aula) void
+        +sostituisciAula(aula) void
+        +rimuoviAula(codice) void
+        +aggiungiDocente(docente) void
+        +sostituisciDocente(docente) void
+        +rimuoviDocente(email) void
+        +aggiungiPrenotazioni(nuove) void
+        +rimuoviPrenotazioni(ids) void
+        +copia() Archivio
     }
 
     class ConflittoPrenotazione {
-        -dataOccorrenza : LocalDate
-        -conflittoAula : boolean
-        -conflittoDocente : boolean
-        +ConflittoPrenotazione(dataOccorrenza : LocalDate, prenotazioneEsistente : Prenotazione, conflittoAula : boolean, conflittoDocente : boolean)
-        +getDataOccorrenza() : LocalDate
-        +getPrenotazioneEsistente() : Prenotazione
-        +isConflittoAula() : boolean
-        +isConflittoDocente() : boolean
+        -LocalDate dataOccorrenza
+        -boolean conflittoAula
+        -boolean conflittoDocente
+        +ConflittoPrenotazione(dataOccorrenza, esistente, conflittoAula, conflittoDocente)
+        +getDataOccorrenza() LocalDate
+        +getPrenotazioneEsistente() Prenotazione
+        +isConflittoAula() boolean
+        +isConflittoDocente() boolean
     }
 
-    class ArchivioSnapshot {
-        +ArchivioSnapshot(aule : Collection~Aula~, docenti : Collection~Docente~, prenotazioni : Collection~Prenotazione~)
-        +getAule() : List~Aula~
-        +getDocenti() : List~Docente~
-        +getPrenotazioni() : List~Prenotazione~
-    }
-
-    class ArchivioDati {
-        +ArchivioDati(aule : List~Aula~, docenti : List~Docente~, prenotazioni : List~Prenotazione~)
-        +getAule() : List~Aula~
-        +getDocenti() : List~Docente~
-        +getPrenotazioni() : List~Prenotazione~
-    }
-
-    class EsitoCaricamento {
-        -fileCorrottoRinominato : boolean
-        -percorsoBackupCorrotto : String
-        +EsitoCaricamento(dati : ArchivioDati, fileCorrottoRinominato : boolean, percorsoBackupCorrotto : String)
-        +getDati() : ArchivioDati
-        +isFileCorrottoRinominato() : boolean
-        +getPercorsoBackupCorrotto() : String
-    }
-
-    class DIEMSlotException {
-        <<abstract>>
-        +DIEMSlotException(messaggio : String)
-        +DIEMSlotException(messaggio : String, causa : Throwable)
-    }
-
-    class DatiNonValidiException {
-        +DatiNonValidiException(messaggio : String)
-    }
-
-    class EntitaDuplicataException {
-        +EntitaDuplicataException(messaggio : String)
-    }
-
-    class EntitaNonTrovataException {
-        +EntitaNonTrovataException(messaggio : String)
-    }
-
-    class EntitaConPrenotazioniAttiveException {
-        +EntitaConPrenotazioniAttiveException(messaggio : String)
-    }
-
-    class ConflittoPrenotazioneException {
-        +ConflittoPrenotazioneException(conflitti : List~ConflittoPrenotazione~)
-        +getConflitti() : List~ConflittoPrenotazione~
-    }
-
-    class PersistenzaException {
-        +PersistenzaException(messaggio : String, causa : Throwable)
-    }
-
-    Prenotazione "0..*" --> "1" TipoAttivita : -tipoAttivita
-    Prenotazione ..> Aula : acquisisce snapshot
-    Prenotazione ..> Docente : acquisisce snapshot
-    ConflittoPrenotazione "0..*" --> "1" Prenotazione : -prenotazioneEsistente
-    ArchivioSnapshot "1" *-- "0..*" Aula : -aule
-    ArchivioSnapshot "1" *-- "0..*" Docente : -docenti
-    ArchivioSnapshot "1" *-- "0..*" Prenotazione : -prenotazioni
-    ArchivioDati "1" o-- "0..*" Aula : -aule
-    ArchivioDati "1" o-- "0..*" Docente : -docenti
-    ArchivioDati "1" o-- "0..*" Prenotazione : -prenotazioni
-    EsitoCaricamento "1" *-- "1" ArchivioDati : -dati
-
-    DIEMSlotException <|-- DatiNonValidiException
-    DIEMSlotException <|-- EntitaDuplicataException
-    DIEMSlotException <|-- EntitaNonTrovataException
-    DIEMSlotException <|-- EntitaConPrenotazioniAttiveException
-    DIEMSlotException <|-- ConflittoPrenotazioneException
-    DIEMSlotException <|-- PersistenzaException
-    ConflittoPrenotazioneException "1" *-- "1..*" ConflittoPrenotazione : -conflitti
+    Archivio "1" *-- "0..*" Aula : aule
+    Archivio "1" *-- "0..*" Docente : docenti
+    Archivio "1" *-- "0..*" Prenotazione : prenotazioni
+    Prenotazione "0..*" --> "1" TipoAttivita : tipoAttivita
+    ConflittoPrenotazione "0..*" --> "1" Prenotazione : prenotazioneEsistente
 ```
 
-#### 2.1.2 Diagramma delle Classi — Package `service`, `persistence` e `ui`
+#### 2.1.2 Diagramma delle classi dei package `service`, `persistence`, `ui` ed `exception`
 
 ```mermaid
 classDiagram
     direction TB
 
-    class ArchivioRepository {
-        <<interface>>
-        +carica() EsitoCaricamento
-        +salva(dati : ArchivioDati) void
-    }
-
-    class JsonFileArchivioRepository {
-        -percorsoFile : Path
-        -objectMapper : ObjectMapper
-        +JsonFileArchivioRepository(percorsoFile : Path)
-        +carica() EsitoCaricamento
-        +salva(dati : ArchivioDati) void
-        -rinominaFileCorrotto() String
-    }
-
-    class ValidatoreDati {
-        +ORA_MINIMA : LocalTime$
-        +ORA_MASSIMA : LocalTime$
-        +normalizzaTesto(valore : String)$ String
-        +validaAula(codice : String, nome : String, edificio : String, piano : int, capienza : int)$ void
-        +validaModificaAula(nome : String, edificio : String, piano : int, capienza : int)$ void
-        +validaDocente(email : String, nome : String, cognome : String)$ void
-        +validaModificaDocente(nome : String, cognome : String)$ void
-        +validaCapienzaMinima(capienzaMinima : Integer)$ void
-        +validaIntervalloOrario(oraInizio : LocalTime, oraFine : LocalTime)$ void
-        +validaPrenotazione(tipoAttivita : TipoAttivita, denominazione : String, data : LocalDate, oraInizio : LocalTime, oraFine : LocalTime, adesso : LocalDateTime)$ void
-        +validaRicorrenza(dataInizio : LocalDate, dataFineRicorrenza : LocalDate)$ void
-    }
-
-    class GestoreArchivio {
-        -aulePerCodice : Map~String, Aula~
-        -docentiPerEmail : Map~String, Docente~
-        -prenotazioniPerId : Map~UUID, Prenotazione~
-        -prenotazioniPerData : Map~LocalDate, List~Prenotazione~~
-        +GestoreArchivio(repository : ArchivioRepository)
-        +inizializzaDaRepository() EsitoCaricamento
-        +inserisciAula(codice : String, nome : String, edificio : String, piano : int, capienza : int) Aula
-        +modificaAula(codice : String, nuovoNome : String, nuovoEdificio : String, nuovoPiano : int, nuovaCapienza : int) Aula
-        +rimuoviAula(codice : String) void
-        +getTutteLeAule() List~Aula~
-        +cercaAule(filtroCodice : String, filtroNome : String, capienzaMinima : Integer) List~Aula~
-        +inserisciDocente(email : String, nome : String, cognome : String) Docente
-        +modificaDocente(email : String, nuovoNome : String, nuovoCognome : String) Docente
-        +rimuoviDocente(email : String) void
-        +getTuttiIDocenti() List~Docente~
-        +cercaDocenti(chiaveRicerca : String) List~Docente~
-        +cercaAuleDisponibili(data : LocalDate, oraInizio : LocalTime, oraFine : LocalTime, capienzaMinima : Integer) List~Aula~
-        +inserisciPrenotazioneSingola(codiceAula : String, emailDocente : String, tipoAttivita : TipoAttivita, denominazione : String, data : LocalDate, oraInizio : LocalTime, oraFine : LocalTime) Prenotazione
-        +inserisciPrenotazioneRicorrente(codiceAula : String, emailDocente : String, tipoAttivita : TipoAttivita, denominazione : String, dataInizio : LocalDate, dataFineRicorrenza : LocalDate, oraInizio : LocalTime, oraFine : LocalTime) List~Prenotazione~
-        +verificaSovrapposizioni(candidate : List~Prenotazione~) List~ConflittoPrenotazione~
-        +getTutteLePrenotazioni() List~Prenotazione~
-        +filtraPrenotazioni(codiceAula : String, emailDocente : String, data : LocalDate) List~Prenotazione~
-        +getCodiciAuleStoricheEAttive() List~String~
-        +getEmailDocentiStoriciEAttivi() List~String~
-        +cancellaPrenotazioneSingola(idPrenotazione : UUID) void
-        +cancellaSoloOccorrenzaSerie(idPrenotazione : UUID) void
-        +cancellaOccorrenzaESuccessiveSerie(idPrenotazione : UUID) void
-        +puoAnnullare() boolean
-        +annullaUltimaOperazione() void
-        -generaOccorrenzeSettimanali(aula : Aula, docente : Docente, tipoAttivita : TipoAttivita, denominazione : String, dataInizio : LocalDate, dataFineRicorrenza : LocalDate, oraInizio : LocalTime, oraFine : LocalTime) List~Prenotazione~
-        -creaSnapshotCorrente() ArchivioSnapshot
-        -aggiungiOccorrenzeAgliIndici(prenotazioni : List~Prenotazione~) void
-        -rimuoviDaIndiceAule(codice : String) void
-        -rimuoviSingolaOccorrenzaDaIndici(idPrenotazione : UUID) void
-        -rimuoviOccorrenzaESuccessiveDaIndici(idSerie : UUID, dataPartenza : LocalDate) void
-        -persistiStatoCorrente() void
-        -ricostruisciIndici(dati : ArchivioDati) void
-    }
-
     class DIEMSlotApp {
-        +start(primaryStage : Stage) void
-        +main(args : String[])$ void
+        +start(primaryStage) void
+        +main(args) void
     }
 
     class MainController {
-        -btnUndo : Button
-        +inizializza(gestoreArchivio : GestoreArchivio) void
-        +mostraSezionePrenotazioni() void
-        +mostraSezioneDisponibilita() void
-        +mostraSezioneAule() void
-        +mostraSezioneDocenti() void
-        +gestisciUndo() void
-        +aggiornaStatoUndo() void
-        -aggiornaVistaCorrente() void
+        +initialize() void
+        +setGestore(gestore, archivioCorrotto) void
+        +aggiornaTutteLeViste() void
+        -onUndo() void
     }
 
     class AuleController {
-        +inizializza(gestoreArchivio : GestoreArchivio, mainController : MainController) void
-        +gestisciInserimentoAula() void
-        +gestisciModificaAula() void
-        +gestisciCancellazioneAula() void
-        +applicaFiltriAule() void
-        -aggiornaTabellaAule() void
+        -Runnable onArchivioModificato
+        +init(gestore, onArchivioModificato) void
+        +aggiorna() void
+        -onCerca() void
+        -onNuovaAula() void
+        -onModificaAula() void
+        -onCancellaAula() void
     }
 
     class DocentiController {
-        +inizializza(gestoreArchivio : GestoreArchivio, mainController : MainController) void
-        +gestisciInserimentoDocente() void
-        +gestisciModificaDocente() void
-        +gestisciCancellazioneDocente() void
-        +applicaFiltroDocenti() void
-        -aggiornaTabellaDocenti() void
-    }
-
-    class DisponibilitaController {
-        +inizializza(gestoreArchivio : GestoreArchivio, mainController : MainController) void
-        +eseguiRicercaDisponibilita() void
-        +avviaPrenotazioneDaAulaLibera() void
-        -popolaTabellaAuleLibere(aule : List~Aula~) void
+        -Runnable onArchivioModificato
+        +init(gestore, onArchivioModificato) void
+        +aggiorna() void
+        -onCerca() void
+        -onNuovoDocente() void
+        -onModificaDocente() void
+        -onCancellaDocente() void
     }
 
     class PrenotazioniController {
-        +inizializza(gestoreArchivio : GestoreArchivio, mainController : MainController) void
-        +gestisciInserimentoPrenotazione() void
-        +gestisciCancellazionePrenotazione() void
-        +applicaFiltriPrenotazioni() void
-        -aggiornaTabellaPrenotazioni() void
+        -Runnable onArchivioModificato
+        +init(gestore, onArchivioModificato) void
+        +aggiorna() void
+        -onFiltra() void
+        -onAzzeraFiltri() void
+        -onNuovaPrenotazione() void
+        -onCancellaPrenotazione() void
     }
 
-    class AlertHelper {
-        +mostraErroreValidazione(titolo : String, dettaglio : String)$ void
-        +mostraErroreConflitti(conflitti : List~ConflittoPrenotazione~)$ void
-        +mostraAvvisoFileCorrotto(percorsoBackup : String)$ void
-        +richiediConferma(titolo : String, messaggio : String)$ boolean
-        +richiediSceltaCancellazioneSerie()$ Optional~Boolean~
+    class DisponibilitaController {
+        +init(gestore) void
+        +aggiorna() void
+        -onCercaDisponibilita() void
     }
 
-    ArchivioRepository <|.. JsonFileArchivioRepository
-    GestoreArchivio "1" --> "1" ArchivioRepository : -repository
-    GestoreArchivio "1" *-- "0..1" ArchivioSnapshot : -ultimoSnapshot
-    GestoreArchivio ..> ValidatoreDati : delega validazione
-    DIEMSlotApp "1" --> "1" GestoreArchivio : -gestoreArchivio
-    DIEMSlotApp ..> JsonFileArchivioRepository : istanzia
-    DIEMSlotApp ..> MainController : avvia
-    MainController "1" --> "1" GestoreArchivio : -gestoreArchivio
-    MainController "1" *-- "1" AuleController : -auleController
-    MainController "1" *-- "1" DocentiController : -docentiController
-    MainController "1" *-- "1" DisponibilitaController : -disponibilitaController
-    MainController "1" *-- "1" PrenotazioniController : -prenotazioniController
-    AuleController "1" --> "1" GestoreArchivio : -gestoreArchivio
-    AuleController "1" --> "1" MainController : -mainController
-    DocentiController "1" --> "1" GestoreArchivio : -gestoreArchivio
-    DocentiController "1" --> "1" MainController : -mainController
-    DisponibilitaController "1" --> "1" GestoreArchivio : -gestoreArchivio
-    DisponibilitaController "1" --> "1" MainController : -mainController
-    PrenotazioniController "1" --> "1" GestoreArchivio : -gestoreArchivio
-    PrenotazioniController "1" --> "1" MainController : -mainController
-    AuleController ..> AlertHelper
-    DocentiController ..> AlertHelper
-    DisponibilitaController ..> AlertHelper
-    PrenotazioniController ..> AlertHelper
+    class SceltaCancellazioneSerie {
+        <<enumeration>>
+        ANNULLA
+        SOLO_OCCORRENZA
+        OCCORRENZA_E_SUCCESSIVE
+    }
+
+    class DialogHelper {
+        +mostraErrore(titolo, messaggio) void
+        +mostraAvviso(titolo, messaggio) void
+        +mostraConflitti(conflitti) void
+        +chiediConferma(titolo, messaggio) boolean
+        +chiediModalitaCancellazioneSerie() SceltaCancellazioneSerie
+    }
+
+    class GestoreArchivio {
+        -Clock clock
+        +GestoreArchivio(repository, clock)
+        +inizializza() boolean
+        +inserisciAula(codice, nome, edificio, piano, capienza) void
+        +modificaAula(codice, nome, edificio, piano, capienza) void
+        +rimuoviAula(codice) void
+        +cercaAule(codice, nome, capienzaMinima) List
+        +haPrenotazioniAttiveAula(codice) boolean
+        +inserisciDocente(email, nome, cognome) void
+        +modificaDocente(email, nome, cognome) void
+        +rimuoviDocente(email) void
+        +cercaDocenti(chiave) List
+        +haPrenotazioniAttiveDocente(email) boolean
+        +cercaAuleDisponibili(data, inizio, fine, capienzaMinima) List
+        +inserisciPrenotazione(...) void
+        +inserisciPrenotazioneRicorrente(...) void
+        +elencaPrenotazioni(codiceAula, emailDocente, data) List
+        +cancellaPrenotazione(id) void
+        +cancellaSerieDa(id) void
+        +getAuleFiltro() Map
+        +getDocentiFiltro() Map
+        +annullaUltimaOperazione() void
+        +isUndoDisponibile() boolean
+    }
+
+    class VerificatoreConflitti {
+        +trovaConflitti(esistenti, candidate) List
+    }
+
+    class ArchivioRepository {
+        <<interface>>
+        +carica() Archivio
+        +salva(archivio) void
+    }
+
+    class FileArchivioRepository {
+        -Path percorsoFile
+        +FileArchivioRepository(percorsoFile)
+        +carica() Archivio
+        +salva(archivio) void
+    }
+
+    class RuntimeException
+
+    class DiemSlotException {
+        +DiemSlotException(message)
+        +DiemSlotException(message, cause)
+    }
+
+    class ConflittoPrenotazioneException {
+        -List conflitti
+        +ConflittoPrenotazioneException(conflitti)
+        +getConflitti() List
+    }
+
+    class PersistenzaException {
+        -boolean archivioCorrotto
+        +PersistenzaException(message, archivioCorrotto, cause)
+        +isArchivioCorrotto() boolean
+    }
+
+    class Archivio
+    class ConflittoPrenotazione
+
+    DIEMSlotApp ..> FileArchivioRepository : crea
+    DIEMSlotApp ..> GestoreArchivio : crea
+    DIEMSlotApp --> "1" MainController : carica
+    MainController *-- "1" AuleController
+    MainController *-- "1" DocentiController
+    MainController *-- "1" PrenotazioniController
+    MainController *-- "1" DisponibilitaController
+    MainController --> "1" GestoreArchivio
+    AuleController --> "1" GestoreArchivio
+    DocentiController --> "1" GestoreArchivio
+    PrenotazioniController --> "1" GestoreArchivio
+    DisponibilitaController --> "1" GestoreArchivio
+    AuleController ..> DialogHelper
+    DocentiController ..> DialogHelper
+    PrenotazioniController ..> DialogHelper
+    DialogHelper ..> SceltaCancellazioneSerie
+    DisponibilitaController ..> DialogHelper
+    MainController ..> DialogHelper
+
+    GestoreArchivio --> "1" Archivio : corrente
+    GestoreArchivio --> "0..1" Archivio : precedente
+    GestoreArchivio --> "1" ArchivioRepository : repository
+    GestoreArchivio *-- "1" VerificatoreConflitti : verificatore
+    VerificatoreConflitti ..> ConflittoPrenotazione : crea
+    FileArchivioRepository ..|> ArchivioRepository
+    ArchivioRepository ..> Archivio : legge/scrive
+
+    RuntimeException <|-- DiemSlotException
+    DiemSlotException <|-- ConflittoPrenotazioneException
+    DiemSlotException <|-- PersistenzaException
 ```
 
 ---
 
-### 2.2 Specifica delle classi e Design by Contract (DbC)
-
-Di seguito sono documentate le responsabilità, gli attributi incapsulati e i contratti formali (**Precondizioni**, **Postcondizioni**, **Invarianti di classe**) delle classi principali. I contratti specificano i vincoli semantici di dominio (`RD-*`, `A01`…`A10`), evitando di ripetere le informazioni già dichiarate dalle firme dei metodi.
+### 2.2 Descrizione delle classi e specifica dei contratti
 
 #### 2.2.1 Package `it.unisa.diemslot.model`
 
-* **Classe `Aula`**
-  * **Responsabilità:** Rappresenta un'aula universitaria del dipartimento con i relativi dati identificativi e strutturali, garantendo l'immutabilità del codice dopo la creazione (`A01`).
-  * **Attributi incapsulati (`private`):** `codice` (`final String`), `nome` (`String`), `edificio` (`String`), `piano` (`int`), `capienza` (`int`).
-  * **Invarianti di classe:**
-    * `codice != null && !codice.trim().isEmpty()` (`RD-01`).
-    * `nome != null && !nome.trim().isEmpty()` (`RD-03`).
-    * `edificio != null && !edificio.trim().isEmpty()` (`RD-03`).
-    * $\text{capienza} > 0$ (`RD-04`).
-    * `codice` resta invariato durante l'intero ciclo di vita dell'istanza (`A01`).
-  * **Contratti dei metodi principali:**
-    * `Aula(codice, nome, edificio, piano, capienza)`:
-      * *Precondizioni:* `codice`, `nome`, `edificio` non nulli e non composti da soli spazi; $\text{capienza} > 0$ (`RD-01`, `RD-03`, `RD-04`).
-      * *Postcondizioni:* Crea un'istanza valida con i campi testuali normalizzati tramite trimming; lancia `DatiNonValidiException` se le precondizioni sono violate.
-    * `setNome(nome)`, `setEdificio(edificio)`, `setCapienza(capienza)`:
-      * *Precondizioni:* Il nuovo valore rispetta i vincoli di non vuotezza (`RD-03`) o stretta positività (`RD-04`).
-      * *Postcondizioni:* Aggiorna lo stato dell'aula preservando l'invariante di classe; in caso di violazione lancia `DatiNonValidiException` senza alterare lo stato precedente.
+- **`Aula` (Immutabile)**
+  - **Responsabilità:** Rappresenta un'aula universitaria e ne verifica i dati al momento della creazione (`RD-01`, `RD-03`, `RD-04`, `RD-05`).
+  - **Attributi:** `codice` (`String`), `nome` (`String`), `edificio` (`String`), `piano` (`int`), `capienza` (`int`).
+  - **Metodi principali:**
+    - `Aula(codice, nome, edificio, piano, capienza)`: rimuove eventuali spazi iniziali e finali dai campi testuali. *Precondizione:* `codice`, `nome` ed `edificio` non nulli e non vuoti; `capienza > 0`. Se violato, solleva `DiemSlotException`.
+    - `conDati(nome, edificio, piano, capienza)`: restituisce una nuova istanza di `Aula` mantenendo invariato il `codice` (`A01`, `RF-AUL-02`).
+    - `equals` / `hashCode`: confrontano il `codice` senza distinzione tra maiuscole e minuscole (`RD-02`).
 
-* **Classe `Docente`**
-  * **Responsabilità:** Rappresenta un docente registrato nel dipartimento, identificato univocamente dalla sua e-mail istituzionale `@unisa.it` o `@<sottodominio>.unisa.it` (`RD-07`, `A01`).
-  * **Attributi incapsulati (`private`):** `email` (`final String`), `nome` (`String`), `cognome` (`String`).
-  * **Invarianti di classe:**
-    * `email` rispetta il formato istituzionale `RD-07` ed è immutabile dopo la costruzione (`A01`).
-    * `nome != null && !nome.trim().isEmpty()` e `cognome != null && !cognome.trim().isEmpty()` (`RD-09`).
-  * **Contratti dei metodi principali:**
-    * `Docente(email, nome, cognome)`:
-      * *Precondizioni:* `email` valida secondo `RD-07`; `nome` e `cognome` non vuoti dopo trimming (`RD-09`).
-      * *Postcondizioni:* Inizializza l'oggetto con campi normalizzati; lancia `DatiNonValidiException` in caso di violazione.
-    * `compareTo(altro)`:
-      * *Precondizioni:* `altro != null`.
-      * *Postcondizioni:* Restituisce un intero negativo, zero o positivo confrontando alfabeticamente prima `cognome` (case-insensitive) e, a parità di cognome, `nome` (case-insensitive) (`RF-DOC-04`).
+- **`Docente` (Immutabile)**
+  - **Responsabilità:** Rappresenta un docente dell'Ateneo e ne controlla nome, cognome e formato dell'indirizzo e-mail istituzionale (`RD-07`, `RD-09`).
+  - **Attributi:** `email` (`String`), `nome` (`String`), `cognome` (`String`).
+  - **Metodi principali:**
+    - `Docente(email, nome, cognome)`: rimuove spazi iniziali e finali. *Precondizione:* `nome` e `cognome` non vuoti; `email` priva di spazi interni, con un solo `@`, parte locale non vuota e dominio pari a `unisa.it` oppure `<sottodominio>.unisa.it` (senza punti iniziali, finali o consecutivi). Se violato, solleva `DiemSlotException`.
+    - `conNome(nome, cognome)`: restituisce un nuovo `Docente` con la stessa `email` (`A01`, `RF-DOC-02`).
+    - `equals` / `hashCode`: confrontano l'`email` senza distinzione tra maiuscole e minuscole (`RD-08`).
 
-* **Classe `Prenotazione`**
-  * **Responsabilità:** Rappresenta l'assegnazione di un'aula a un docente per un'attività in una specifica data e fascia oraria, singola o appartenente a una serie ricorrente (`idSerie`), conservando lo snapshot dei dati identificativi e descrittivi di aula e docente (`1.3`, `A02`).
-  * **Attributi incapsulati (`private`):** `id` (`final UUID`), `codiceAula` (`String`), `nomeAula` (`String`), `emailDocente` (`String`), `nomeDocente` (`String`), `cognomeDocente` (`String`), `tipoAttivita` (`TipoAttivita`), `denominazione` (`String`), `data` (`LocalDate`), `oraInizio` (`LocalTime`), `oraFine` (`LocalTime`), `idSerie` (`UUID`, `null` se prenotazione singola).
-  * **Invarianti di classe:**
-    * `id != null`, snapshot di `aula` e `docente` valorizzati, `tipoAttivita != null` (`A08`, `RD-10`).
-    * `denominazione != null && !denominazione.trim().isEmpty()` (`RD-11`).
-    * $08:00 \le \text{oraInizio} < \text{oraFine} \le 20:00$ (`A03`, `RD-12`, `RD-15`).
-  * **Contratti dei metodi principali:**
-    * `isAttiva(riferimento)`:
-      * *Precondizioni:* `riferimento != null`.
-      * *Postcondizioni:* Restituisce `true` se e solo se `data.isAfter(riferimento.toLocalDate())` oppure (`data.isEqual(riferimento.toLocalDate()) && oraFine.isAfter(riferimento.toLocalTime())`) (`A02`).
-    * `siSovrapponeA(altra)`:
-      * *Precondizioni:* `altra != null`.
-      * *Postcondizioni:* Restituisce `true` se e solo se `this.data.equals(altra.data) && this.oraInizio.isBefore(altra.oraFine) && altra.oraInizio.isBefore(this.oraFine)`. Se `this.oraFine.equals(altra.oraInizio)` (prenotazioni adiacenti), restituisce `false` (`A03`).
-    * `aggiornaSnapshotAnagrafica(aula, docente)`:
-      * *Precondizioni:* `aula != null`, `docente != null`, prenotazione ancora attiva (`isAttiva(now) == true`).
-      * *Postcondizioni:* Aggiorna `nomeAula`, `nomeDocente` e `cognomeDocente` mantenendo immutate le prenotazioni già concluse (`A02`).
+- **`TipoAttivita` (Enumerazione)**
+  - **Responsabilità:** Definisce le tipologie di attività prenotabili (`A08`, `RD-10`): `LEZIONE`, `ESAME`, `SEMINARIO`, `ALTRO`.
 
----
+- **`Prenotazione` (Immutabile, `Comparable<Prenotazione>`)**
+  - **Responsabilità:** Rappresenta una singola prenotazione (singola se `idSerie == null`, parte di una serie ricorrente se `idSerie != null`). Controlla denominazione e fascia oraria (`RD-10`, `RD-11`, `RD-12`, `RD-15`), calcola le sovrapposizioni (`A03`) e stabilisce se la prenotazione è ancora attiva (`A02`).
+  - **Attributi:** `id` (`UUID`), `idSerie` (`UUID` nullable), `codiceAula`, `nomeAula`, `emailDocente`, `nomeDocente`, `cognomeDocente`, `tipoAttivita` (`TipoAttivita`), `denominazione`, `data` (`LocalDate`), `oraInizio` (`LocalTime`), `oraFine` (`LocalTime`).
+  - **Metodi principali:**
+    - `Prenotazione(...)`: applica `.trim()` a `denominazione`. *Precondizione:* campi obbligatori non nulli, `denominazione` non vuota, `oraInizio.isBefore(oraFine)`, entrambi gli orari compresi in `[08:00, 20:00]`. Il costruttore non controlla che la data sia futura, così da permettere il caricamento delle prenotazioni passate dal file (`A07`). Se violato, solleva `DiemSlotException`.
+    - I campi `nomeAula`, `nomeDocente` e `cognomeDocente` salvano i dati dell'aula e del docente al momento in cui viene creata la prenotazione: eventuali modifiche o cancellazioni successive nell'anagrafica non alterano lo storico (`A02`).
+    - `siSovrappone(data, inizio, fine)`: restituisce `true` se `this.data.equals(data) && this.oraInizio.isBefore(fine) && inizio.isBefore(this.oraFine)` (`A03`: due prenotazioni consecutive sullo stesso orario non vanno in conflitto).
+    - `isAttiva(LocalDateTime adesso)`: restituisce `true` se la data è futura oppure se la prenotazione è oggi e termina dopo l'ora corrente (`A02`).
+    - `compareTo(Prenotazione altra)`: ordina per `data` crescente, poi `oraInizio`, poi `oraFine` e infine `codiceAula` (`RF-PRE-07`).
 
-#### 2.2.2 Package `it.unisa.diemslot.persistence`
+- **`Archivio`**
+  - **Responsabilità:** Contiene le collezioni in memoria di aule, docenti e prenotazioni. Espone copie non modificabili delle collezioni (`List.copyOf`) e mette a disposizione il metodo `copia()` per creare una copia su cui lavorare prima di confermare una modifica.
+  - **Metodi principali:** `trovaAula`, `trovaDocente`, `trovaPrenotazione`, `aggiungi*`, `sostituisci*`, `rimuovi*`, `copia()`. È utilizzato internamente da `GestoreArchivio` e non viene mai passato ai controller dell'interfaccia grafica.
 
-* **Interfaccia `ArchivioRepository` e Classe `JsonFileArchivioRepository`**
-  * **Responsabilità:** Astrarre e realizzare la persistenza permanente su file locale in formato JSON codificato in **UTF-8** (`VIN-05`, `RNF-01`, `RNF-02`).
-  * **Contratti dei metodi:**
-    * `carica()`:
-      * *Precondizioni:* Il percorso del file di archivio è configurato.
-      * *Postcondizioni:*
-        1. Se il file non esiste su disco, restituisce `EsitoCaricamento` con `ArchivioDati` vuoto e `fileCorrottoRinominato == false` (`RNF-01`).
-        2. Se il file esiste ed è valido, decodifica il contenuto UTF-8 e restituisce i dati caricati (`RF-PER-01`).
-        3. Se il file esiste ma è sintatticamente o strutturalmente corrotto, lo rinomina senza sovrascritture in `<nome>_corrotto_<yyyyMMdd_HHmmss>.json` e restituisce `ArchivioDati` vuoto con `fileCorrottoRinominato == true` e il percorso di backup valorizzato (`A10`, `RNF-02`).
-        4. Per qualsiasi altro errore di I/O (es. permessi negati), non altera il file esistente e lancia `PersistenzaException` (`RNF-02`).
-    * `salva(dati)`:
-      * *Precondizioni:* `dati != null`.
-      * *Postcondizioni:* Serializza `dati` in UTF-8 su un file temporaneo nella stessa directory e lo sposta atomicamente sul file di destinazione (`RF-PER-02`, `RNF-01`). In caso di errore di I/O, lascia intatto l'eventuale file precedente e lancia `PersistenzaException` (`RNF-02`).
+- **`ConflittoPrenotazione`**
+  - **Responsabilità:** Contiene i dettagli di un conflitto rilevato in `UC-16`: `dataOccorrenza`, `prenotazioneEsistente`, `conflittoAula` (`boolean`) e `conflittoDocente` (`boolean`).
 
----
+#### 2.2.2 Package `it.unisa.diemslot.exception`
 
-#### 2.2.3 Package `it.unisa.diemslot.service`
+L'applicazione utilizza **tre sole eccezioni non controllate** (`RuntimeException`), scelte in base alla diversa gestione richiesta nell'interfaccia grafica o all'avvio:
+- **`DiemSlotException`:** eccezione generale usata per dati non validi (`RD-01`…`RD-15`), codici o e-mail duplicati, cancellazione bloccata da prenotazioni attive (`A02`) e Undo non disponibile (`RF-ARC-02`). Nei controller UI fa aprire un avviso con il messaggio di errore (`IU-03`).
+- **`ConflittoPrenotazioneException extends DiemSlotException`:** trasporta la lista `List<ConflittoPrenotazione>` rilevata in `UC-16`, permettendo a `PrenotazioniController` di mostrare la tabella dei conflitti (`IU-04`).
+- **`PersistenzaException extends DiemSlotException`:** segnala problemi nella lettura o scrittura del file (`RNF-01`, `RNF-02`). Il flag `archivioCorrotto` distingue un file danneggiato che è stato rinominato (`true`, avvio con archivio vuoto e avviso all'utente `A10`) da un errore grave su disco (`false`, blocco dell'operazione senza sovrascrivere il file `RNF-02`).
 
-* **Classe `ValidatoreDati`**
-  * **Responsabilità:** Centralizzare le regole di normalizzazione (trimming) e validazione formale dei dati di input (`RD-01`…`RD-15`), evitando duplicazioni tra servizio e controllori UI (principio **DRY**).
-  * **Contratti principali:**
-    * `validaAula(...)`, `validaDocente(...)`, `validaCapienzaMinima(...)`, `validaIntervalloOrario(...)`, `validaPrenotazione(...)`, `validaRicorrenza(...)`: verificano rigorosamente i rispettivi vincoli `RD-01`…`RD-15` (inclusi dominio `unisa.it` / `<sottodominio>.unisa.it` di `RD-07`, finestra $[08:00, 20:00]$ di `RD-15`, data/orario non nel passato rispetto a `adesso` di `RD-13`, e $\text{dataFineRicorrenza} \ge \text{dataInizio}$ di `RD-14`), sollevando `DatiNonValidiException` con indicazione puntuale del campo e del vincolo violato (`IU-03`).
+#### 2.2.3 Package `it.unisa.diemslot.persistence`
 
-* **Classe `GestoreArchivio`**
-  * **Responsabilità:** Coordinatore centrale della logica applicativa (`Facade`): gestisce le collezioni in memoria e i relativi indici per garantire prestazioni sub-millisecondo (`RNF-05`), applica le regole di integrità (`A01`…`A08`), orchestra il controllo delle sovrapposizioni (`UC-16`), gestisce il singolo livello di Undo tramite `ArchivioSnapshot` (`RF-ARC-01`, `RF-ARC-02`) e invoca il salvataggio automatico su `ArchivioRepository` (`RF-PER-01`, `RF-PER-02`).
-  * **Invarianti di classe:**
-    * `repository != null`.
-    * `aulePerCodice` contiene aule con chiavi univoche case-insensitive (`RD-02`).
-    * `docentiPerEmail` contiene docenti con chiavi univoche case-insensitive (`RD-08`).
-    * Nessuna coppia di prenotazioni distinte in `prenotazioniPerId` presenta contemporaneamente sovrapposizione temporale (`A03`) e coincidenza di aula o docente (`RF-PRE-04`).
-    * `prenotazioniPerData` è sempre sincronizzata con `prenotazioniPerId`.
-    * `ultimoSnapshot` contiene al più uno stato precedente (`RF-ARC-02`).
-  * **Contratti dei metodi principali:**
-    * `rimuoviAula(codice)` / `rimuoviDocente(email)`:
-      * *Precondizioni:* L'entità identificata esiste in archivio e nessuna prenotazione associata ad essa soddisfa `p.isAttiva(LocalDateTime.now())` (`A02`).
-      * *Postcondizioni:* Salva lo snapshot corrente, rimuove l'entità dall'anagrafica (lasciando intatte eventuali prenotazioni storiche già concluse `A02`), persiste su `repository` (`RF-PER-02`) e abilita `puoAnnullare()`. Se esistono prenotazioni attive, lancia `EntitaConPrenotazioniAttiveException` lasciando invariato l'archivio.
-    * `inserisciPrenotazioneRicorrente(...)`:
-      * *Precondizioni:* `codiceAula` ed `emailDocente` appartengono ad entità registrate; tutti i parametri rispettano `RD-10`…`RD-15`; nessuna delle occorrenze settimanali generate da `dataInizio` a `dataFineRicorrenza` (`A04`) presenta conflitti su aula o docente (`UC-16`).
-      * *Postcondizioni:* Genera tutte le occorrenze condividendo un unico `idSerie`, cattura lo snapshot pre-modifica, aggiunge atomicamente tutte le occorrenze agli indici, salva su `repository` (`RF-PER-02`) e abilita l'Undo atomico dell'intera serie (`A05`). Se almeno un'occorrenza è in conflitto, non modifica l'archivio (`RF-PRE-05`) e lancia `ConflittoPrenotazioneException` contenente tutte le occorrenze in conflitto (`RF-PRE-06`, `IU-04`).
-    * `annullaUltimaOperazione()`:
-      * *Precondizioni:* `puoAnnullare() == true` (`ultimoSnapshot != null`).
-      * *Postcondizioni:* Ripristina aule, docenti e prenotazioni da `ultimoSnapshot` (ricostruendo gli indici), salva su `repository` (`RF-PER-02`) e imposta `ultimoSnapshot = null`, rendendo `puoAnnullare() == false` (`RF-ARC-01`, `RF-ARC-02`). Se `puoAnnullare() == false`, lancia `IllegalStateException`.
+- **`ArchivioRepository` (Interfaccia)**
+  - **Responsabilità:** Definisce le due operazioni di salvataggio e caricamento (`carica(): Archivio` e `salva(Archivio): void`).
+
+- **`FileArchivioRepository`**
+  - **Responsabilità:** Legge e scrive l'archivio su file locale in `UTF-8` usando `BufferedReader` e `BufferedWriter` (`VIN-05`, `RNF-01`, `RNF-02`, `A10`).
+  - **Contratti:**
+    - `carica()`: se il file non esiste, restituisce un `Archivio` vuoto (`RNF-01`). Se il file esiste, controlla intestazione, numero di campi, validità dei valori e assenza di identificativi duplicati (codici aula, e-mail docente e ID prenotazione). Se trova errori di formato, rinomina il file in `nome_corrotto_timestamp` e solleva `PersistenzaException(..., true)` (`A10`). Se non riesce a leggere o rinominare il file per errori di sistema, solleva `PersistenzaException(..., false)` lasciando intatto il file originale (`RNF-02`). In lettura non vengono ricontrollate le date passate né le sovrapposizioni tra prenotazioni già salvate, così da caricare regolarmente lo storico (`A07`).
+    - `salva(archivio)`: crea la cartella se mancante, scrive l'archivio in un file temporaneo nella stessa directory e poi sostituisce il file definitivo (`ATOMIC_MOVE` se supportato dal sistema operativo, altrimenti `REPLACE_EXISTING`). In caso di errore solleva `PersistenzaException(..., false)`.
+
+#### 2.2.4 Package `it.unisa.diemslot.service`
+
+- **`GestoreArchivio`**
+  - **Responsabilità:** Punto di accesso unico della logica applicativa. Mantiene lo stato `corrente`, conserva lo stato `precedente` per l'Undo e coordina controlli, conflitti e salvataggio su file.
+  - **Funzionamento generale:** Ogni operazione di modifica lavora su una copia (`bozza`) dell'archivio. Lo stato in memoria (`corrente` e `precedente`) viene aggiornato solo dopo che `repository.salva(bozza)` è andato a buon fine.
+  - **Riepilogo dei metodi e contratti principali:**
+
+| Caso d'uso | Metodo | Precondizioni e regole applicate | Postcondizioni |
+| :--- | :--- | :--- | :--- |
+| Avvio (`BF-01`) | `inizializza(): boolean` | Invocato all'avvio. Carica i dati tramite `repository.carica()`. | Se valido, popola `corrente` e ritorna `false`. Se il file era danneggiato (`isArchivioCorrotto() == true`), avvia con archivio vuoto e ritorna `true` (`A10`). Se è un errore grave di I/O, propaga l'eccezione (`RNF-02`). |
+| `UC-01` | `inserisciAula(codice, nome, edificio, piano, capienza)` | Dati validi (`Aula`) e nessuna aula già presente con lo stesso codice (`RD-02`). | Aula aggiunta, salvata su file, `precedente` aggiornato. |
+| `UC-02` | `modificaAula(codice, nome, edificio, piano, capienza)` | Aula esistente in `corrente` e nuovi dati validi. | Aula aggiornata (`A01`); le prenotazioni già registrate mantengono i dati dell'aula presenti al momento della creazione (`A02`); salvato su file. |
+| `UC-03` | `rimuoviAula(codice)` | Aula esistente e `!haPrenotazioniAttiveAula(codice)` (`A02`). | Aula rimossa dall'anagrafica (storico prenotazioni intatto), salvato su file. |
+| `UC-04` | `cercaAule(codice, nome, capienzaMinima)` | Se `capienzaMinima != null`, `capienzaMinima >= 0` (`RD-06`). | Ritorna le aule filtrate in `AND` (sottostringa *case insensitive*, `RF-AUL-04`…`07`), ordinate per `codice`. |
+| `UC-05`…`08` | `inserisciDocente`, `modificaDocente`, `rimuoviDocente`, `cercaDocenti` | Analoghi alle aule (`RD-07`…`RD-09`, `A01`, `A02`, `RF-DOC-01`…`05`). | In `modificaDocente`, le prenotazioni già registrate mantengono i dati del docente presenti al momento della creazione (`A02`). `cercaDocenti` ordina per `cognome`, `nome`. |
+| `UC-09` | `cercaAuleDisponibili(data, inizio, fine, capienzaMinima)` | `data != null`, `inizio < fine` in `[08:00, 20:00]` (`RD-12`, `RD-15`), `capienzaMinima == null || capienzaMinima >= 0` (`RD-06`). | Ritorna le aule con `capienza >= capienzaMinima` prive di prenotazioni sovrapposte nella fascia richiesta, ordinate per `codice`. |
+| `UC-10`, `UC-16` | `inserisciPrenotazione(...)` | Aula e docente esistenti; data/ora non nel passato rispetto a `clock` (`RD-13`); nessun conflitto (`UC-16`). | Prenotazione singola (`idSerie = null`) registrata e salvata; `precedente` aggiornato. |
+| `UC-11`, `UC-16` | `inserisciPrenotazioneRicorrente(...)` | Come `UC-10` + `dataFineRicorrenza >= dataInizio` (`RD-14`). Genera occorrenze settimanali (`+7` giorni, `A04`). | Se non ci sono conflitti, tutte le occorrenze vengono inserite insieme con lo stesso `idSerie` e salvate (`A05`). Altrimenti solleva `ConflittoPrenotazioneException`. |
+| `UC-12` | `elencaPrenotazioni(codiceAula, emailDocente, data)` | Filtri opzionali (`null` = nessun filtro). | Ritorna le prenotazioni filtrate in `AND` per corrispondenza esatta (`A09`), ordinate cronologicamente (`RF-PRE-07`). |
+| `UC-12` (`IU-06`) | `getAuleFiltro()` / `getDocentiFiltro()` | Nessuna precondizione. | Restituisce le mappe `codice -> etichetta` e `email -> etichetta` combinando anagrafica attiva ed eventuali entità cancellate ma presenti nello storico prenotazioni. |
+| `UC-13`, `UC-14` | `cancellaPrenotazione(id)` / `cancellaSerieDa(id)` | `id` presente in `corrente`. | Rimuove la singola occorrenza oppure tutte le occorrenze della stessa serie con `data >= dataSelezionata` (`A06`), salva e aggiorna `precedente`. |
+| `UC-15` | `annullaUltimaOperazione()` | `isUndoDisponibile() == true` (`precedente != null`). | Ripristina `precedente`, salva su file e azzera `precedente` (`RF-ARC-01`, `RF-ARC-02`). |
+
+- **`VerificatoreConflitti`**
+  - **Responsabilità:** Verifica i conflitti in `UC-16`. Il metodo `trovaConflitti(esistenti, candidate)` confronta ogni occorrenza da inserire con le prenotazioni già presenti nella stessa data: se le fasce orarie si sovrappongono (`siSovrapponeA`) e coincidono aula o docente, aggiunge un elemento `ConflittoPrenotazione` alla lista dei conflitti (`RF-PRE-04`, `RF-PRE-06`).
+
+#### 2.2.5 Package `it.unisa.diemslot.ui`
+
+- **`DIEMSlotApp`:** Punto di avvio JavaFX. Crea `FileArchivioRepository` (su `System.getProperty("user.home") + "/.diemslot/archivio.txt"`), crea `GestoreArchivio` con `Clock.systemDefaultZone()`, chiama `inizializza()` e apre `MainView.fxml`.
+- **`MainController`:** Gestisce la finestra principale con 4 schede (`IU-01`) e il pulsante **Undo** (`IU-07`). Fornisce `aggiornaTutteLeViste()` ai controller delle schede per aggiornare tabelle, filtri e stato del pulsante Undo dopo ogni modifica.
+- **`AuleController`, `DocentiController`, `PrenotazioniController`, `DisponibilitaController`:** Controller JavaFX delle rispettive schede; raccolgono i dati inseriti dall'utente, chiamano `GestoreArchivio`, gestiscono `DiemSlotException` e mostrano gli avvisi tramite `DialogHelper`.
+- **`DialogHelper` e `SceltaCancellazioneSerie`:** Gestisce le finestre modali di errore (`IU-03`), l'elenco dei conflitti (`IU-04`), la conferma cancellazione (`IU-05`) e la scelta di eliminazione su serie (`ANNULLA`, `SOLO_OCCORRENZA`, `OCCORRENZA_E_SUCCESSIVE`).
 
 ---
 
-### 2.3 Analisi di Coesione, Accoppiamento e Principi di Progettazione
+### 2.3 Formato di persistenza su file locale (`java.io`)
 
-#### Alta Coesione (Intra-Modulo)
-* **Coesione Funzionale:** Le classi `ValidatoreDati` (validazione formale dei dati), `JsonFileArchivioRepository` (serializzazione/deserializzazione UTF-8 su file), `ConflittoPrenotazione` (rappresentazione di un singolo conflitto rilevato) e `AlertHelper` (visualizzazione di alert e finestre di conferma) svolgono ciascuna un singolo compito atomico e ben definito.
-* **Coesione Comunicazionale:** Le entità `Aula`, `Docente` e `Prenotazione` raggruppano esclusivamente operazioni che agiscono sui rispettivi attributi incapsulati (`siSovrapponeA`, `isAttiva`, `compareTo`). Allo stesso modo, `GestoreArchivio` mantiene la coesione operazionale/comunicazionale coordinando le operazioni sull'unico stato consistente dell'archivio. Sono state evitate classi "contenitore" con coesione coincidentale, logica o temporale.
+Per soddisfare `VIN-05`, `RNF-01` e `RNF-02` senza librerie esterne, `FileArchivioRepository` salva i dati in un file di testo **UTF-8**, letto e scritto riga per riga con `BufferedReader` e `BufferedWriter`:
 
-#### Basso Accoppiamento (Inter-Modulo)
-* **Accoppiamento per Dati (livello ottimale):** I metodi pubblici di `GestoreArchivio` e `ValidatoreDati` ricevono parametri primitivi o tipi valore immutabili (`String`, `int`, `LocalDate`, `LocalTime`, `UUID`, `TipoAttivita`), evitando sia l'accoppiamento *per timbro* (passaggio di interi oggetti complessi quando serve solo un identificativo) sia l'accoppiamento *per controllo* (assenza di flag booleani per alterare i flussi interni: ad esempio `cancellaSoloOccorrenzaSerie(UUID)` e `cancellaOccorrenzaESuccessiveSerie(UUID)` sono operazioni distinte ed esplicite).
-* **Assenza di Accoppiamento per Contenuti e per Aree Comuni:** Tutti gli attributi sono `private` e le collezioni restituite dai getter sono esposte tramite `Collections.unmodifiableList(...)`, impedendo modifiche esterne incontrollate allo stato interno. Non esistono variabili `static` mutabili condivise.
-* **Interruzione delle Dipendenze Transitive:** L'interfaccia `ArchivioRepository` disaccoppia `GestoreArchivio` dalla libreria di serializzazione JSON (`Jackson`), rendendo la logica applicativa indipendente dai dettagli dello storage.
+```text
+DIEMSLOT_ARCHIVE_V1
+AULE|2
+AULA|F2|Aula Magna|Edificio F|0|250
+AULA|P3|Laboratorio Informatica|Edificio F2|-1|60
+DOCENTI|1
+DOCENTE|m.rossi@unisa.it|Mario|Rossi
+PRENOTAZIONI|1
+PRENOTAZIONE|550e8400-e29b-41d4-a716-446655440000||F2|Aula Magna|m.rossi@unisa.it|Mario|Rossi|LEZIONE|Ingegneria del Software|2026-12-10|09:00|11:00
+```
 
-#### Applicazione dei Principi SOLID, OOP e Generali
-* **Single Responsibility Principle (SRP):** La separazione tra modello (`Aula`, `Docente`, `Prenotazione`), validazione (`ValidatoreDati`), orchestrazione (`GestoreArchivio`), persistenza (`JsonFileArchivioRepository`) e presentazione (`*Controller`) garantisce che ogni classe abbia un solo motivo per cambiare.
-* **Open-Closed Principle (OCP):** L'astrazione `ArchivioRepository` permette di introdurre nuovi meccanismi di persistenza senza modificare `GestoreArchivio`. Inoltre, la logica di filtraggio in `cercaAule` e `filtraPrenotazioni` utilizza predicati componibili (`Predicate<T>`) in congiunzione logica `AND` (`RF-AUL-07`, `RF-PRE-08`), estendibili a nuovi criteri senza alterare il ciclo di filtro.
-* **Liskov Substitution Principle (LSP):** `JsonFileArchivioRepository` rispetta integralmente precondizioni e postcondizioni del contratto `ArchivioRepository` (inclusa la gestione dei file assenti e corrotti). Le gerarchie di eccezioni (`DIEMSlotException`) e le implementazioni di `Comparable` (`Docente`, `Prenotazione`) preservano i contratti delle rispettive superclasse/interfacce.
-* **Interface Segregation Principle (ISP):** `ArchivioRepository` espone esclusivamente i due metodi strettamente necessari alla persistenza (`carica` e `salva`), evitando interfacce sovradimensionate.
-* **Dependency Inversion Principle (DIP):** `GestoreArchivio` (modulo di policy di alto livello) non istanzia né importa `JsonFileArchivioRepository`, ma riceve `ArchivioRepository` tramite iniezione nel costruttore.
-* **Composizione/Associazione rispetto all'Ereditarietà:** `Prenotazione` utilizza snapshot/associazioni verso `Aula` e `Docente`, mentre `GestoreArchivio` compone `ArchivioRepository` e `ArchivioSnapshot`; l'ereditarietà è utilizzata esclusivamente per la tassonomia delle eccezioni di dominio.
-* **Separation of Concerns, KISS, DRY, YAGNI e Principio di Robustezza (Legge di Postel):** La UI è completamente isolata dalla logica (`RNF-03`); non sono state introdotte funzionalità fuori ambito (`1.6`, es. autenticazione, multi-utente, Redo o ricorrenze non settimanali — principio **YAGNI**); la normalizzazione e validazione sono centralizzate in `ValidatoreDati` (**DRY**); ogni anomalia di input o corruzione file viene intercettata senza perdita di dati né chiusure anomale (`IU-03`, `RNF-02`, **Legge di Postel**).
+- **Gestione caratteri speciali:** Nei campi testuali eventuali caratteri riservati vengono codificati (`\` → `\\`, `|` → `\p`, ritorno a capo → `\n` / `\r`) in scrittura e decodificati in lettura. Per le prenotazioni singole (`idSerie == null`), il secondo campo viene scritto vuoto (`||`), evitando ambiguità con stringhe testuali; in lettura la riga viene suddivisa preservando i campi vuoti (`split("\\|", -1)`).
+- **Gestione file danneggiati (`A10`, `RNF-02`):** Se il file presenta intestazione errata, campi mancanti, dati non validi o codici duplicati, viene rinominato in `nome_corrotto_timestamp` e viene sollevata `PersistenzaException` con `archivioCorrotto = true`. Se invece il file non è accessibile per errori di sistema, viene sollevata `PersistenzaException` con `archivioCorrotto = false` senza modificarlo.
+
+---
+
+### 2.4 Scelte progettuali: coesione, accoppiamento e principi di buona progettazione
+
+#### Coesione
+- **Regole vicine ai dati:** `Aula`, `Docente` e `Prenotazione` validano i propri campi alla creazione e calcolano direttamente sovrapposizioni (`siSovrappone`) e stato attivo (`isAttiva`).
+- **Controllo conflitti separato:** Il confronto tra prenotazioni è isolato in `VerificatoreConflitti`, mantenendo `GestoreArchivio` ordinato e facile da testare.
+- **Un controller per scheda:** Ogni scheda dell'interfaccia grafica ha il proprio controller, evitando classi troppo grandi e difficili da mantenere.
+
+#### Accoppiamento
+- **Dipendenza dall'interfaccia di salvataggio:** `GestoreArchivio` usa solo `ArchivioRepository` (`carica` e `salva`), senza conoscere il formato del file o il percorso su disco.
+- **Protezione dello stato interno:** `Archivio` restituisce liste non modificabili di oggetti immutabili e non viene mai passato ai controller UI: qualsiasi modifica passa obbligatoriamente dai metodi di `GestoreArchivio`.
+- **Nessuna dipendenza circolare:** I controller delle schede non si richiamano tra loro, ma notificano `MainController` tramite callback `Runnable`.
+
+#### Buone pratiche adottate nel progetto
+
+| Buona pratica | Applicazione concreta in DIEMSlot |
+| :--- | :--- |
+| **Compiti chiari e separati** | Ogni classe ha un compito preciso: formato file (`FileArchivioRepository`), conflitti (`VerificatoreConflitti`), dati e regole base (`Aula`, `Docente`, `Prenotazione`), coordinamento (`GestoreArchivio`), interfaccia (`*Controller`). |
+| **Facilità di sostituzione del salvataggio** | Cambiare il modo in cui i dati vengono salvati richiede solo una nuova classe che implementi `ArchivioRepository`, senza toccare `GestoreArchivio`. |
+| **Interfaccia essenziale** | `ArchivioRepository` contiene solo i due metodi effettivamente usati dalla logica applicativa (`carica` e `salva`). |
+| **Oggetti immutabili e incapsulamento** | Le entità di dominio hanno campi `private final` e `Archivio` espone solo copie non modificabili. |
+| **Nessuna duplicazione dei controlli** | Le regole di validazione nei costruttori delle entità sono riutilizzate sia all'inserimento da UI sia al caricamento da file. |
+| **Semplicità progettuale** | Nessuna classe `Serie` separata (basta `idSerie`), un solo livello di Undo (`RF-ARC-02`), 3 eccezioni essenziali e ricerche dirette in memoria (`RNF-05`). |
 
 ---
 
 ## 3. Modello dinamico
 
-### 3.1 Diagrammi di Sequenza
+### 3.1 Schema delle operazioni di modifica (Diagramma di Attività)
 
-#### 3.1.1 Avvio dell'applicazione e caricamento dell'archivio (`RF-PER-01`, `RNF-01`, `RNF-02`, `A10`)
-
-* **Riferimento ai requisiti:** `RF-PER-01`, `RNF-01`, `RNF-02`, `A10`, `IU-01`.
-* **Precondizioni:** L'operatore avvia l'eseguibile desktop DIEMSlot su una postazione dotata di JRE 17+.
-* **Postcondizioni:** L'archivio in memoria è inizializzato (caricato da file, vuoto al primo avvio o vuoto dopo rinomina di sicurezza di un file corrotto), gli indici in memoria sono costruiti e la finestra principale JavaFX è visualizzata.
-* **Stile di controllo:** **Centralizzato** all'avvio in `DIEMSlotApp` (*Composition Root*), che istanzia e collega le dipendenze prima di cedere il controllo agli eventi UI di `MainController`.
-* **Descrizione del flusso:** `DIEMSlotApp` istanzia `JsonFileArchivioRepository` e `GestoreArchivio`, quindi invoca `inizializzaDaRepository()`. Il repository verifica la presenza e la validità UTF-8/JSON del file locale: in caso di corruzione (`alt`), rinomina atomicamente il file con suffisso `_corrotto_<timestamp>` e restituisce un `EsitoCaricamento` con `fileCorrottoRinominato = true`, consentendo a `DIEMSlotApp` di informare l'operatore tramite `AlertHelper` prima di mostrare la schermata principale.
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Operatore as Addetto di segreteria
-    participant App as :DIEMSlotApp
-    participant Repo as repo:JsonFileArchivioRepository
-    participant Gestore as gestore:GestoreArchivio
-    participant MainCtrl as mainCtrl:MainController
-
-    Operatore->>App: avvia applicazione
-    activate App
-    create participant Repo
-    App->>Repo: new JsonFileArchivioRepository(percorsoFile)
-    create participant Gestore
-    App->>Gestore: new GestoreArchivio(repo)
-
-    App->>Gestore: inizializzaDaRepository()
-    activate Gestore
-    Gestore->>Repo: carica()
-    activate Repo
-
-    alt File non esistente (primo avvio - RNF-01)
-        Repo-->>Gestore: EsitoCaricamento(ArchivioDati vuoto, false, null)
-    else File valido UTF-8 (RF-PER-01)
-        Repo-->>Gestore: EsitoCaricamento(datiCaricati, false, null)
-    else File corrotto (RNF-02 / A10)
-        Repo->>Repo: rinominaFileCorrotto()
-        Repo-->>Gestore: EsitoCaricamento(ArchivioDati vuoto, true, percorsoBackup)
-    end
-    deactivate Repo
-
-    Gestore->>Gestore: ricostruisciIndici(dati)
-    Gestore-->>App: esitoCaricamento
-    deactivate Gestore
-
-    opt esitoCaricamento.isFileCorrottoRinominato() == true
-        App->>Operatore: AlertHelper.mostraAvvisoFileCorrotto(percorsoBackup)
-    end
-
-    create participant MainCtrl
-    App->>MainCtrl: inizializza(gestore)
-    activate MainCtrl
-    MainCtrl->>MainCtrl: aggiornaStatoUndo()
-    MainCtrl-->>App: scena principale pronta
-    deactivate MainCtrl
-
-    App-->>Operatore: visualizza finestra principale (IU-01)
-    deactivate App
-```
-
----
-
-#### 3.1.2 `UC-11` & `UC-16`: Inserimento prenotazione ricorrente settimanale e verifica atomica sovrapposizioni
-
-* **Riferimento ai casi d'uso e requisiti:** `UC-11`, `UC-16` *(incluso)*, `RF-PRE-03`…`RF-PRE-06`, `RF-PER-02`, `RD-10`…`RD-15`, `IU-03`, `IU-04`, `A03`, `A04`, `A05`.
-* **Precondizioni:** In archivio esistono almeno un'aula e un docente; l'operatore ha compilato i campi della prenotazione ricorrente nella vista `PrenotazioniController`.
-* **Postcondizioni:** Se tutte le occorrenze settimanali sono valide e prive di conflitti, vengono salvate atomicamente in archivio e su file con lo stesso `idSerie` e viene abilitato il comando Undo; in caso di conflitto anche su una sola occorrenza, l'archivio resta invariato e viene mostrato l'elenco dettagliato dei conflitti.
-* **Stile di controllo:** **Centralizzato** in `GestoreArchivio`, che coordina `ValidatoreDati`, le istanze di `Prenotazione` (che incapsulano le regole di sovrapposizione `siSovrapponeA` e `riguardaStessaAulaODocente`), `ArchivioSnapshot` e `ArchivioRepository`.
-* **Descrizione del flusso:** Il controller raccoglie i dati dai selettori UI e invoca `inserisciPrenotazioneRicorrente(...)`. `GestoreArchivio` valida i vincoli formali e temporali tramite `ValidatoreDati`, genera la lista delle occorrenze candidate a cadenza settimanale ($+7\text{ giorni}$ fino a `dataFineRicorrenza`) ed esegue `verificaSovrapposizioni(candidate)` (`UC-16`). Se la lista dei conflitti non è vuota (`alt`), viene sollevata `ConflittoPrenotazioneException` e `AlertHelper` mostra all'operatore data, fascia oraria, aula, docente e denominazione per ogni occorrenza in conflitto (`IU-04`). In assenza di conflitti, `GestoreArchivio` cattura lo snapshot per l'Undo, aggiorna gli indici, persiste su file (`RF-PER-02`) e aggiorna la tabella e lo stato del pulsante Undo.
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Operatore as Addetto di segreteria
-    participant Ctrl as ctrl:PrenotazioniController
-    participant Gestore as gestore:GestoreArchivio
-    participant PExist as pEsistente:Prenotazione
-    participant Repo as repo:ArchivioRepository
-    participant MainCtrl as mainCtrl:MainController
-
-    Operatore->>Ctrl: confermaInserimentoRicorrente(datiForm)
-    activate Ctrl
-    Ctrl->>Gestore: inserisciPrenotazioneRicorrente(codiceAula, emailDocente, tipo, denom, dataInizio, dataFine, oraInizio, oraFine)
-    activate Gestore
-
-    Gestore->>Gestore: ValidatoreDati.validaPrenotazione(...) & validaRicorrenza(...)
-    Gestore->>Gestore: generaOccorrenzeSettimanali(...)
-
-    Gestore->>Gestore: verificaSovrapposizioni(candidate)
-    activate Gestore
-    loop Per ogni pCand in candidate e pEsistente nella stessa data
-        Gestore->>PExist: siSovrapponeA(pCand)
-        activate PExist
-        PExist-->>Gestore: sovrapposta (boolean)
-        deactivate PExist
-        opt sovrapposta == true
-            Gestore->>PExist: riguardaStessaAulaODocente(pCand)
-            activate PExist
-            PExist-->>Gestore: stessoVincolo (boolean)
-            deactivate PExist
-        end
-    end
-    Gestore-->>Gestore: listaConflitti
-    deactivate Gestore
-
-    alt !listaConflitti.isEmpty() (Rifiuto atomico - A05)
-        Gestore-->>Ctrl: throws ConflittoPrenotazioneException(listaConflitti)
-        Ctrl->>Operatore: AlertHelper.mostraErroreConflitti(conflitti) (IU-04)
-    else Nessun conflitto rilevato
-        Gestore->>Gestore: creaSnapshotCorrente()
-        Gestore->>Gestore: aggiungiOccorrenzeAgliIndici(candidate)
-        Gestore->>Repo: salva(ArchivioDati)
-        activate Repo
-        Repo-->>Gestore: salvataggio completato (RF-PER-02)
-        deactivate Repo
-        Gestore-->>Ctrl: listaPrenotazioniCreate
-        deactivate Gestore
-        Ctrl->>MainCtrl: aggiornaStatoUndo()
-        activate MainCtrl
-        MainCtrl-->>Ctrl: pulsante Undo abilitato (IU-07)
-        deactivate MainCtrl
-        Ctrl->>Ctrl: aggiornaTabellaPrenotazioni()
-        Ctrl-->>Operatore: mostra conferma inserimento serie
-    end
-    deactivate Ctrl
-```
-
----
-
-#### 3.1.3 `UC-09`: Ricerca aule disponibili
-
-* **Riferimento ai casi d'uso e requisiti:** `UC-09`, `RF-PRE-01`, `RD-06`, `RD-12`, `RD-15`, `RNF-05`, `IU-02`, `IU-03`, `A03`.
-* **Precondizioni:** L'operatore si trova nella sezione *Ricerca Disponibilità* e ha impostato `data`, `oraInizio`, `oraFine` e un'eventuale `capienzaMinima`.
-* **Postcondizioni:** La tabella delle disponibilità visualizza le sole aule censite che soddisfano la capienza minima e non presentano alcuna prenotazione sovrapposta nell'intervallo richiesto.
-* **Stile di controllo:** **Centralizzato** in `GestoreArchivio`.
-* **Descrizione del flusso:** Dopo la validazione dell'intervallo orario ($[08:00, 20:00]$, $\text{oraInizio} < \text{oraFine}$) e della capienza minima ($\ge 0$), `GestoreArchivio` recupera in $O(1)$ le sole prenotazioni della `data` selezionata tramite `prenotazioniPerData`, individua i codici delle aule occupate verificando `siSovrapponeA` su un'occorrenza sonda, e filtra `aulePerCodice` restituendo le aule libere con capienza sufficiente.
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Operatore as Addetto di segreteria
-    participant Ctrl as ctrl:DisponibilitaController
-    participant Gestore as gestore:GestoreArchivio
-    participant PExist as pEsistente:Prenotazione
-
-    Operatore->>Ctrl: cliccaCercaDisponibilita(data, oraInizio, oraFine, capienzaMin)
-    activate Ctrl
-    Ctrl->>Gestore: cercaAuleDisponibili(data, oraInizio, oraFine, capienzaMin)
-    activate Gestore
-
-    Gestore->>Gestore: ValidatoreDati.validaIntervalloOrario(oraInizio, oraFine)
-    Gestore->>Gestore: ValidatoreDati.validaCapienzaMinima(capienzaMin)
-
-    loop Per ogni pEsistente in prenotazioniPerData.get(data)
-        Gestore->>PExist: siSovrapponeA(intervalloRichiesto)
-        activate PExist
-        PExist-->>Gestore: occupata (boolean)
-        deactivate PExist
-        opt occupata == true
-            Gestore->>Gestore: aggiungiACodiciOccupati(pEsistente.getCodiceAula())
-        end
-    end
-
-    Gestore-->>Ctrl: List~Aula~ auleLibere
-    deactivate Gestore
-
-    Ctrl->>Ctrl: popolaTabellaAuleLibere(auleLibere)
-    Ctrl-->>Operatore: visualizza aule disponibili (IU-02)
-    deactivate Ctrl
-```
-
----
-
-#### 3.1.4 `UC-03`: Cancellazione aula con verifica prenotazioni attive (`A02`)
-
-* **Riferimento ai casi d'uso e requisiti:** `UC-03`, `RF-AUL-03`, `RF-PER-02`, `IU-03`, `IU-05`, `A02`.
-* **Precondizioni:** L'operatore ha selezionato un'aula esistente nella tabella della sezione *Gestione Aule*.
-* **Postcondizioni:** Se l'aula non ha prenotazioni attive e l'operatore conferma l'operazione, l'aula è eliminata dall'archivio (conservando eventuali prenotazioni storiche concluse) e il file locale è aggiornato; in caso contrario l'archivio resta inalterato.
-* **Stile di controllo:** **Centralizzato** in `GestoreArchivio`, con interazione di conferma mediata da `AuleController` (`IU-05`).
-* **Descrizione del flusso:** Ottenuta la conferma esplicita dell'operatore (`IU-05`), `GestoreArchivio` verifica su tutte le prenotazioni dell'aula se ne esista almeno una attiva rispetto all'istante corrente (`p.isAttiva(now)`). Se presente (`alt`), l'operazione viene bloccata con `EntitaConPrenotazioniAttiveException`; altrimenti l'aula viene rimossa previa creazione dello snapshot Undo e salvataggio su file (`RF-PER-02`).
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Operatore as Addetto di segreteria
-    participant Ctrl as ctrl:AuleController
-    participant Gestore as gestore:GestoreArchivio
-    participant Pren as p:Prenotazione
-    participant Repo as repo:ArchivioRepository
-    participant MainCtrl as mainCtrl:MainController
-
-    Operatore->>Ctrl: richiedeCancellazioneAula(codiceAula)
-    activate Ctrl
-    Ctrl->>Operatore: AlertHelper.richiediConferma("Conferma eliminazione aula") (IU-05)
-    Operatore-->>Ctrl: conferma == true
-
-    Ctrl->>Gestore: rimuoviAula(codiceAula)
-    activate Gestore
-
-    loop Per ogni prenotazione p associata a codiceAula
-        Gestore->>Pren: isAttiva(now)
-        activate Pren
-        Pren-->>Gestore: attiva (boolean)
-        deactivate Pren
-    end
-
-    alt Almeno una prenotazione attiva trovata (A02)
-        Gestore-->>Ctrl: throws EntitaConPrenotazioniAttiveException
-        Ctrl->>Operatore: AlertHelper.mostraErroreValidazione("Aula con prenotazioni attive") (IU-03)
-    else Nessuna prenotazione attiva
-        Gestore->>Gestore: creaSnapshotCorrente()
-        Gestore->>Gestore: rimuoviDaIndiceAule(codiceAula)
-        Gestore->>Repo: salva(ArchivioDati)
-        activate Repo
-        Repo-->>Gestore: salvataggio completato (RF-PER-02)
-        deactivate Repo
-        Gestore-->>Ctrl: rimozione completata
-        deactivate Gestore
-        Ctrl->>MainCtrl: aggiornaStatoUndo()
-        Ctrl->>Ctrl: aggiornaTabellaAule()
-        Ctrl-->>Operatore: mostra tabella aule aggiornata
-    end
-    deactivate Ctrl
-```
-
----
-
-#### 3.1.5 `UC-14`: Cancellazione di occorrenze di una serie ricorrente (`A06`)
-
-* **Riferimento ai casi d'uso e requisiti:** `UC-14`, `RF-PRE-10`, `RF-PRE-11`, `RF-PER-02`, `IU-05`, `A05`, `A06`.
-* **Precondizioni:** L'operatore ha selezionato una prenotazione con `isRicorrente() == true` (`idSerie != null`).
-* **Postcondizioni:** Viene eliminata solo l'occorrenza selezionata oppure l'occorrenza selezionata insieme a tutte le successive della stessa serie; lo snapshot Undo registra l'intera operazione atomica (`A05`) e il file locale è aggiornato.
-* **Stile di controllo:** **Centralizzato** in `GestoreArchivio`.
-* **Descrizione del flusso:** `PrenotazioniController` rileva che la prenotazione selezionata appartiene a una serie e chiede all'operatore la modalità di eliminazione tramite `AlertHelper.richiediSceltaCancellazioneSerie()`. In base alla scelta (`alt`), invoca il metodo dedicato (`cancellaSoloOccorrenzaSerie` oppure `cancellaOccorrenzaESuccessiveSerie`), evitando l'accoppiamento per controllo.
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Operatore as Addetto di segreteria
-    participant Ctrl as ctrl:PrenotazioniController
-    participant Gestore as gestore:GestoreArchivio
-    participant Repo as repo:ArchivioRepository
-    participant MainCtrl as mainCtrl:MainController
-
-    Operatore->>Ctrl: richiedeCancellazione(prenotazioneSelezionata)
-    activate Ctrl
-    Ctrl->>Operatore: AlertHelper.richiediSceltaCancellazioneSerie() (IU-05)
-    Operatore-->>Ctrl: scelta (SOLO_QUESTA / QUESTA_E_SUCCESSIVE / ANNULLA)
-
-    alt scelta == SOLO_QUESTA (RF-PRE-10)
-        Ctrl->>Gestore: cancellaSoloOccorrenzaSerie(idPrenotazione)
-        activate Gestore
-        Gestore->>Gestore: creaSnapshotCorrente()
-        Gestore->>Gestore: rimuoviSingolaOccorrenzaDaIndici(idPrenotazione)
-        Gestore->>Repo: salva(ArchivioDati)
-        activate Repo
-        Repo-->>Gestore: ok
-        deactivate Repo
-        Gestore-->>Ctrl: completato
-        deactivate Gestore
-    else scelta == QUESTA_E_SUCCESSIVE (RF-PRE-11)
-        Ctrl->>Gestore: cancellaOccorrenzaESuccessiveSerie(idPrenotazione)
-        activate Gestore
-        Gestore->>Gestore: creaSnapshotCorrente()
-        Gestore->>Gestore: rimuoviOccorrenzaESuccessiveDaIndici(idSerie, dataSelezionata)
-        Gestore->>Repo: salva(ArchivioDati)
-        activate Repo
-        Repo-->>Gestore: ok
-        deactivate Repo
-        Gestore-->>Ctrl: completato
-        deactivate Gestore
-    end
-
-    opt scelta != ANNULLA
-        Ctrl->>MainCtrl: aggiornaStatoUndo()
-        Ctrl->>Ctrl: aggiornaTabellaPrenotazioni()
-        Ctrl-->>Operatore: aggiorna vista prenotazioni
-    end
-    deactivate Ctrl
-```
-
----
-
-#### 3.1.6 `UC-15`: Annullamento dell'ultima operazione (`RF-ARC-01`, `RF-ARC-02`)
-
-* **Riferimento ai casi d'uso e requisiti:** `UC-15`, `RF-ARC-01`, `RF-ARC-02`, `RF-PER-02`, `IU-07`, `A05`.
-* **Precondizioni:** `gestore.puoAnnullare() == true` (è stata eseguita almeno un'operazione di modifica dell'archivio nella sessione corrente e non è ancora stata annullata).
-* **Postcondizioni:** Lo stato dell'archivio in memoria e sul file locale torna esattamente a quello precedente all'ultima operazione eseguita; `ultimoSnapshot` viene azzerato e il comando Undo viene disabilitato.
-* **Stile di controllo:** **Centralizzato** in `GestoreArchivio`.
-* **Descrizione del flusso:** Alla pressione del pulsante globale *Annulla* su `MainController`, `GestoreArchivio` ricostruisce gli indici dall'oggetto `ArchivioSnapshot`, salva immediatamente su file (`RF-PER-02`), imposta `ultimoSnapshot = null` e notifica la UI affinché disabiliti il pulsante (`IU-07`) e aggiorni la tabella corrente.
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Operatore as Addetto di segreteria
-    participant MainCtrl as mainCtrl:MainController
-    participant Gestore as gestore:GestoreArchivio
-    participant Snap as ultimoSnapshot:ArchivioSnapshot
-    participant Repo as repo:ArchivioRepository
-
-    Operatore->>MainCtrl: cliccaPulsanteUndo()
-    activate MainCtrl
-    MainCtrl->>Gestore: annullaUltimaOperazione()
-    activate Gestore
-
-    Gestore->>Snap: getAule(), getDocenti(), getPrenotazioni()
-    activate Snap
-    Snap-->>Gestore: collezioni ripristinate
-    deactivate Snap
-
-    Gestore->>Gestore: ricostruisciIndici(datiRipristinati)
-    Gestore->>Repo: salva(ArchivioDati)
-    activate Repo
-    Repo-->>Gestore: salvataggio completato (RF-PER-02)
-    deactivate Repo
-
-    Gestore->>Gestore: ultimoSnapshot = null (RF-ARC-02)
-    Gestore-->>MainCtrl: undo completato
-    deactivate Gestore
-
-    MainCtrl->>MainCtrl: aggiornaStatoUndo() [btnUndo.setDisable(true)]
-    MainCtrl->>MainCtrl: aggiornaVistaCorrente()
-    MainCtrl-->>Operatore: archivio ripristinato e comando Undo disabilitato (IU-07)
-    deactivate MainCtrl
-```
-
----
-
-### 3.2 Diagramma delle Attività con Partizioni (Swimlanes)
-
-* **Riferimento ai Business Flow e Casi d'Uso:** `BF-02` (*Gestione di una richiesta di prenotazione*: `UC-09`, `UC-10`, `UC-11`, `UC-16`).
-* **Scopo:** Rappresentare il flusso operativo completo con cui l'addetto di segreteria gestisce una richiesta di prenotazione, evidenziando tramite partizioni (swimlanes) le responsabilità di ciascun componente tra **Operatore**, **Strato UI (`Controller`)**, **Strato Logico (`GestoreArchivio` & `ValidatoreDati`)** e **Strato Persistenza (`JsonFileArchivioRepository`)**.
+Riferimenti: `UC-01`…`UC-03`, `UC-05`…`UC-07`, `UC-10`, `UC-11`, `UC-13`, `UC-14`, `RF-PER-02`, `A05`.
 
 ```mermaid
 flowchart TD
-    subgraph SwimOperatore ["Addetto di Segreteria (Attore)"]
-        Start([Inizio: Richiesta prenotazione ricevuta])
-        SceltaRic{Verifica preventiva<br/>disponibilità?}
-        InputRic[Imposta data, fascia 08:00-20:00<br/>e capienza minima]
-        CompilaForm[Seleziona aula/docente censiti e<br/>compila dati singoli o ricorrenti]
-    end
-
-    subgraph SwimUI ["Strato UI (DisponibilitaController / PrenotazioniController)"]
-        MostraLibere[Visualizza tabella aule libere - IU-02]
-        ErrUI[Mostra alert errore o dettaglio<br/>conflitti - IU-03 / IU-04]
-        AggUI[Aggiorna tabella prenotazioni<br/>e abilita comando Undo - IU-07]
-    end
-
-    subgraph SwimService ["Strato Logico (GestoreArchivio & ValidatoreDati)"]
-        ValDisp{Intervallo e<br/>capienza validi?}
-        CercaLibere[Calcola aule senza sovrapposizioni<br/>su prenotazioniPerData]
-        ValPren{Dati conformi a<br/>RD-10..RD-15?}
-        GenOcc[Genera occorrenza/e candidate]
-        CheckConf{UC-16: Conflitti su<br/>aula o docente?}
-        SnapReg[Cattura ArchivioSnapshot e<br/>aggiorna indici in memoria]
-    end
-
-    subgraph SwimPersist ["Strato Persistenza (JsonFileArchivioRepository)"]
-        SalvaFile[Serializza UTF-8 su file temporaneo<br/>e sposta atomicamente - RF-PER-02]
-    end
-
-    Start --> SceltaRic
-    SceltaRic -- Sì (UC-09) --> InputRic
-    InputRic --> ValDisp
-    ValDisp -- No --> ErrUI
-    ErrUI --> CompilaForm
-    ValDisp -- Sì --> CercaLibere
-    CercaLibere --> MostraLibere
-    MostraLibere --> CompilaForm
-
-    SceltaRic -- No --> CompilaForm
-    CompilaForm --> ValPren
-    ValPren -- No --> ErrUI
-    ValPren -- Sì --> GenOcc
-    GenOcc --> CheckConf
-    CheckConf -- Sì --> ErrUI
-    CheckConf -- No --> SnapReg
-    SnapReg --> SalvaFile
-    SalvaFile --> AggUI
-    AggUI --> Fine([Fine flusso prenotazione])
+    Start(["Invocazione metodo di modifica su GestoreArchivio"]) --> Valida["Validazione dati e verifica regole di integrità"]
+    Valida --> Check{"Regole rispettate?"}
+    Check -- No --> ErrDom(["Solleva DiemSlotException o ConflittoPrenotazioneException"])
+    Check -- Sì --> Bozza["Crea bozza = corrente.copia()"]
+    Bozza --> Applica["Applica modifica sulla bozza"]
+    Applica --> Salva["repository.salva(bozza)"]
+    Salva --> CheckIO{"Salvataggio su file riuscito?"}
+    CheckIO -- No --> ErrIO(["Solleva PersistenzaException"])
+    CheckIO -- Sì --> Commit["precedente = corrente e corrente = bozza"]
+    Commit --> Fine(["Ritorno al controller: aggiornamento viste e abilitazione Undo"])
 ```
+
+**Commento.** Tutte le operazioni che modificano l'archivio lavorano prima su una copia (`bozza`) e aggiornano lo stato in memoria solo dopo che il salvataggio su file è riuscito. In questo modo, se si verifica un errore di validazione, un conflitto o un problema su disco, l'archivio resta intatto e lo stato precedente rimane disponibile per l'Undo (`RF-ARC-01`, `A05`).
 
 ---
 
-### 3.3 Diagrammi di Macchina a Stati
+### 3.2 Avvio dell'applicazione e caricamento dell'archivio (Diagramma di Sequenza)
 
-#### 3.3.1 Ciclo di vita di una `Prenotazione` (`A02`, `A05`, `A06`)
+Riferimenti: `BF-01`, `RF-PER-01`, `RNF-01`, `RNF-02`, `A10`, `IU-01`.
 
-* **Scopo:** Descrivere le transizioni di stato di un'istanza di `Prenotazione` dal momento della creazione fino al superamento dell'orario di fine (che la trasforma da prenotazione *attiva* a prenotazione *conclusa/storica* ai fini del vincolo `A02`) o alla sua cancellazione/ripristino tramite Undo.
+```mermaid
+sequenceDiagram
+    actor Op as Addetto di segreteria
+    participant App as DIEMSlotApp
+    participant Repo as FileArchivioRepository
+    participant Gest as GestoreArchivio
+    participant Main as MainController
+    participant Dlg as DialogHelper
+
+    Op->>App: avvia applicazione
+    App->>Repo: new FileArchivioRepository(percorsoFile)
+    App->>Gest: new GestoreArchivio(repository, clock)
+    App->>Gest: inizializza()
+    Gest->>Repo: carica()
+    alt File non esistente (primo avvio)
+        Repo-->>Gest: new Archivio() vuoto
+        Gest-->>App: false
+    else File esistente e valido
+        Repo-->>Gest: Archivio caricato (UTF-8)
+        Gest-->>App: false
+    else File corrotto (A10)
+        Repo->>Repo: rinomina file in nome_corrotto_timestamp
+        Repo-->>Gest: throw PersistenzaException(archivioCorrotto=true)
+        Gest->>Gest: corrente = new Archivio()
+        Gest-->>App: true
+    else Errore grave di I/O (RNF-02)
+        Repo-->>Gest: throw PersistenzaException(archivioCorrotto=false)
+        Gest-->>App: propaga PersistenzaException
+        App->>Dlg: mostraErrore("Impossibile accedere all'archivio", msg)
+        App-->>Op: termina senza sovrascrivere il file
+    end
+    App->>Main: setGestore(gestore, archivioCorrotto)
+    App-->>Op: mostra finestra principale (IU-01)
+    opt archivioCorrotto == true
+        Main->>Dlg: mostraAvviso("Archivio corrotto", "File preservato con suffisso _corrotto")
+    end
+```
+
+**Commento.** All'avvio `DIEMSlotApp` carica l'archivio tramite `GestoreArchivio.inizializza()`. Se il file manca, parte con un archivio vuoto (`RNF-01`). Se il file è danneggiato, viene rinominato per non perdere i dati e l'utente viene avvisato (`A10`). Se invece si verifica un errore grave di accesso al disco, l'applicazione mostra un messaggio di errore e si chiude senza sovrascrivere il file (`RNF-02`).
+
+---
+
+### 3.3 Inserimento di una prenotazione ricorrente e verifica sovrapposizioni (Diagramma di Sequenza)
+
+Riferimenti: `UC-11`, `UC-16` (incluso), `RF-PRE-03`…`RF-PRE-06`, `RD-10`…`RD-15`, `IU-03`, `IU-04`, `A03`, `A04`, `A05`.
+
+```mermaid
+sequenceDiagram
+    actor Op as Addetto di segreteria
+    participant Ctrl as PrenotazioniController
+    participant Gest as GestoreArchivio
+    participant Ver as VerificatoreConflitti
+    participant Repo as ArchivioRepository
+    participant Dlg as DialogHelper
+
+    Op->>Ctrl: compila modulo ricorrente e preme Conferma
+    Ctrl->>Gest: inserisciPrenotazioneRicorrente(...)
+    Gest->>Gest: valida dati e vincoli temporali (RD-10..RD-15)
+    alt Dati non validi
+        Gest-->>Ctrl: throw DiemSlotException
+        Ctrl->>Dlg: mostraErrore("Dati non validi", msg)
+    else Dati validi
+        Gest->>Gest: genera occorrenze settimanali (+7 gg) con unico idSerie (A04)
+        Gest->>Ver: trovaConflitti(corrente.getPrenotazioni(), occorrenze)
+        Ver-->>Gest: conflitti
+        alt conflitti non vuoto (UC-16)
+            Gest-->>Ctrl: throw ConflittoPrenotazioneException(conflitti)
+            Ctrl->>Dlg: mostraConflitti(conflitti)
+            Dlg-->>Op: mostra tabella conflitti (IU-04)
+        else nessun conflitto
+            Gest->>Gest: bozza = corrente.copia() e aggiunge occorrenze
+            Gest->>Repo: salva(bozza)
+            alt Salvataggio riuscito
+                Repo-->>Gest: ok
+                Gest->>Gest: precedente = corrente e corrente = bozza
+                Gest-->>Ctrl: ok
+                Ctrl->>Ctrl: aggiorna() e notifica MainController (abilita Undo)
+                Ctrl-->>Op: chiude dialog e aggiorna tabella
+            else Errore I/O
+                Repo-->>Gest: throw PersistenzaException
+                Gest-->>Ctrl: propaga PersistenzaException
+                Ctrl->>Dlg: mostraErrore("Errore salvataggio", msg)
+            end
+        end
+    end
+```
+
+**Commento.** `GestoreArchivio` controlla i dati e i vincoli orari (incluso che la prima data non sia nel passato `RD-13` e che la data finale non preceda quella iniziale `RD-14`), genera tutte le occorrenze settimanali con lo stesso `idSerie` e le passa a `VerificatoreConflitti`. Se emerge anche un solo conflitto, l'intera serie viene rifiutata senza modificare l'archivio (`A05`, `RF-PRE-05`) e l'utente visualizza l'elenco completo delle sovrapposizioni (`IU-04`). L'inserimento singolo (`UC-10`) segue gli stessi passaggi con una sola occorrenza e `idSerie == null`.
+
+---
+
+### 3.4 Ricerca delle aule disponibili (Diagramma di Sequenza)
+
+Riferimenti: `UC-09`, `BF-02`, `RF-PRE-01`, `RD-06`, `RD-12`, `RD-15`, `IU-02`, `IU-03`.
+
+```mermaid
+sequenceDiagram
+    actor Op as Addetto di segreteria
+    participant Ctrl as DisponibilitaController
+    participant Gest as GestoreArchivio
+    participant Arch as Archivio
+    participant Dlg as DialogHelper
+
+    Op->>Ctrl: imposta data, oraInizio, oraFine, capienzaMinima e preme Cerca
+    Ctrl->>Gest: cercaAuleDisponibili(data, oraInizio, oraFine, capienzaMinima)
+    Gest->>Gest: valida fascia 08:00-20:00, inizio < fine, capienza >= 0
+    alt Parametri non validi
+        Gest-->>Ctrl: throw DiemSlotException
+        Ctrl->>Dlg: mostraErrore("Parametri ricerca non validi", msg)
+    else Parametri validi
+        Gest->>Arch: getPrenotazioni()
+        Arch-->>Gest: listaPrenotazioni
+        Gest->>Gest: individua aule occupate tramite siSovrappone
+        Gest->>Arch: getAule()
+        Arch-->>Gest: listaAule
+        Gest->>Gest: filtra aule libere con capienza >= capienzaMinima, ordinate per codice
+        Gest-->>Ctrl: lista aule disponibili
+        Ctrl-->>Op: aggiorna tabella risultati (IU-02)
+    end
+```
+
+**Commento.** Operazione di sola lettura che non modifica l'archivio né influisce sull'Undo. Usa lo stesso metodo `siSovrappone(...)` impiegato nel controllo conflitti, garantendo risultati sempre coerenti (`A03`).
+
+---
+
+### 3.5 Cancellazione di un'aula con verifica prenotazioni attive (Diagramma di Sequenza)
+
+Riferimenti: `UC-03` (analogo per `UC-07` sui docenti), `RF-AUL-03`, `A02`, `IU-03`, `IU-05`.
+
+```mermaid
+sequenceDiagram
+    actor Op as Addetto di segreteria
+    participant Ctrl as AuleController
+    participant Gest as GestoreArchivio
+    participant Dlg as DialogHelper
+    participant Repo as ArchivioRepository
+
+    Op->>Ctrl: seleziona aula e preme Cancella
+    Ctrl->>Gest: haPrenotazioniAttiveAula(codice)
+    Gest-->>Ctrl: attivo
+    alt attivo == true (A02)
+        Ctrl->>Dlg: mostraErrore("Cancellazione non consentita", "L'aula ha prenotazioni attive in archivio.")
+    else attivo == false
+        Ctrl->>Dlg: chiediConferma("Conferma cancellazione", "Eliminare l'aula selezionata?")
+        Dlg-->>Ctrl: confermato
+        alt confermato == false
+            Ctrl-->>Op: operazione annullata (archivio invariato)
+        else confermato == true
+            Ctrl->>Gest: rimuoviAula(codice)
+            Gest->>Gest: riverifica haPrenotazioniAttiveAula(codice)
+            Gest->>Gest: bozza = corrente.copia() e rimuove aula
+            Gest->>Repo: salva(bozza)
+            Repo-->>Gest: ok
+            Gest->>Gest: precedente = corrente e corrente = bozza
+            Gest-->>Ctrl: ok
+            Ctrl->>Ctrl: aggiorna() e notifica MainController
+            Ctrl-->>Op: tabella aule aggiornata e Undo abilitato
+        end
+    end
+```
+
+**Commento.** Prima di chiedere conferma, il controller verifica tramite `haPrenotazioniAttiveAula(codice)` che l'aula non abbia prenotazioni in corso o future (`A02`). In caso contrario l'operazione viene bloccata con un avviso (`IU-03`). La cancellazione di un docente (`UC-07`) segue esattamente lo stesso flusso.
+
+---
+
+### 3.6 Cancellazione di occorrenze di una serie ricorrente (Diagramma di Sequenza)
+
+Riferimenti: `UC-13`, `UC-14`, `RF-PRE-09`…`RF-PRE-11`, `A05`, `A06`, `IU-05`.
+
+```mermaid
+sequenceDiagram
+    actor Op as Addetto di segreteria
+    participant Ctrl as PrenotazioniController
+    participant Dlg as DialogHelper
+    participant Gest as GestoreArchivio
+    participant Repo as ArchivioRepository
+
+    Op->>Ctrl: seleziona prenotazione e preme Cancella
+    alt Prenotazione singola (UC-13)
+        Ctrl->>Dlg: chiediConferma("Conferma", "Eliminare la prenotazione selezionata?")
+        Dlg-->>Ctrl: confermato
+        opt confermato == true
+            Ctrl->>Gest: cancellaPrenotazione(id)
+            Gest->>Gest: bozza = corrente.copia() e rimuove id
+            Gest->>Repo: salva(bozza)
+            Repo-->>Gest: ok
+            Gest->>Gest: precedente = corrente e corrente = bozza
+            Gest-->>Ctrl: ok
+        end
+    else Prenotazione in serie ricorrente (UC-14)
+        Ctrl->>Dlg: chiediModalitaCancellazioneSerie()
+        Dlg-->>Ctrl: scelta
+        alt scelta == ANNULLA
+            Ctrl-->>Op: nessuna modifica eseguita
+        else scelta == SOLO_OCCORRENZA
+            Ctrl->>Gest: cancellaPrenotazione(id)
+            Gest->>Gest: bozza = corrente.copia() e rimuove id
+            Gest->>Repo: salva(bozza)
+            Repo-->>Gest: ok
+            Gest->>Gest: precedente = corrente e corrente = bozza
+            Gest-->>Ctrl: ok
+        else scelta == OCCORRENZA_E_SUCCESSIVE (A06)
+            Ctrl->>Gest: cancellaSerieDa(id)
+            Gest->>Gest: raccoglie ID della serie con data >= dataSelezionata
+            Gest->>Gest: bozza = corrente.copia() e rimuove idsSerie
+            Gest->>Repo: salva(bozza)
+            Repo-->>Gest: ok
+            Gest->>Gest: precedente = corrente e corrente = bozza
+            Gest-->>Ctrl: ok
+        end
+    end
+    opt Modifica eseguita
+        Ctrl->>Ctrl: aggiorna() e notifica MainController
+        Ctrl-->>Op: tabella aggiornata e Undo abilitato
+    end
+```
+
+**Commento.** Se la prenotazione fa parte di una serie (`appartieneASerie()`), l'utente può scegliere se eliminare solo l'occorrenza selezionata o anche tutte le successive (`A06`). In entrambi i casi l'eliminazione avviene in un solo passaggio, così da poter essere annullata interamente con **Undo** (`A05`).
+
+---
+
+### 3.7 Annullamento dell'ultima operazione — Undo (Diagramma a Stati)
+
+Riferimenti: `UC-15`, `RF-ARC-01`, `RF-ARC-02`, `IU-07`, `A05`.
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Attiva : confermaInserimento [dati validi && nessun conflitto] / generaId e salvaSnapshot
+    [*] --> UndoDisabilitato : Avvio applicazione (precedente == null)
 
-    state Attiva {
-        [*] --> Singola : [idSerie == null]
-        [*] --> ParteDiSerie : [idSerie != null]
-    }
+    UndoDisabilitato --> UndoAbilitato : Modifica riuscita (precedente = vecchio corrente)
+    UndoDisabilitato --> UndoDisabilitato : Modifica rifiutata o errore I/O (precedente resta null)
 
-    Attiva --> Conclusa : scadenzaTemporale [oraCorrente >= oraFine nella data] / non blocca più cancellazione aula/docente (A02)
-    Attiva --> Cancellata : cancellaPrenotazione [conferma operatore] / rimuoviDaArchivio e salvaFile
-    Conclusa --> Cancellata : cancellaPrenotazione [conferma operatore] / rimuoviDaArchivio e salvaFile
-
-    Cancellata --> Attiva : annullaUltimaOperazione (UC-15) [undo disponibile && non ancora scaduta] / ripristinaDaSnapshot
-    Cancellata --> Conclusa : annullaUltimaOperazione (UC-15) [undo disponibile && già scaduta] / ripristinaDaSnapshot
-
-    Conclusa --> [*]
-    Cancellata --> [*]
+    UndoAbilitato --> UndoAbilitato : Nuova modifica riuscita (precedente = nuovo vecchio corrente)
+    UndoAbilitato --> UndoAbilitato : Nuova modifica rifiutata o errore I/O (precedente invariato)
+    UndoAbilitato --> UndoDisabilitato : annullaUltimaOperazione() riuscita (precedente = null)
+    UndoAbilitato --> UndoAbilitato : annullaUltimaOperazione() fallita (errore I/O)
 ```
 
-#### 3.3.2 Stato del meccanismo di Undo in `GestoreArchivio` (`RF-ARC-01`, `RF-ARC-02`, `IU-07`)
+**Commento.** All'avvio il pulsante **Undo** è disabilitato (`precedente == null`). Ogni modifica salvata con successo abilita l'Undo memorizzando lo stato precedente. Premendo **Undo**, viene ripristinato lo stato salvato, aggiornato il file su disco e disabilitato nuovamente il pulsante, impedendo due annullamenti consecutivi (`RF-ARC-02`).
 
-* **Scopo:** Formalizzare il comportamento a singolo livello dell'annullamento (`RF-ARC-02`) e la sincronizzazione con l'abilitazione del comando grafico `IU-07`.
+---
+
+## 4. Design dell'interfaccia utente
+
+L'interfaccia utente è progettata per un unico profilo operativo (**Addetto di segreteria**) privilegiando rapidità di consultazione, prevenzione degli errori e messaggi chiari (`IU-01`…`IU-07`).
+
+### 4.1 Mappa di navigazione
 
 ```mermaid
-stateDiagram-v2
-    [*] --> NessunUndoDisponibile : avvioApplicazione / ultimoSnapshot = null, btnUndo disabilitato
+flowchart LR
+    Main["Finestra Principale<br/>Barra Schede + Pulsante Undo"]
+    TabPre["Scheda Prenotazioni<br/>Vista predefinita"]
+    TabAul["Scheda Aule"]
+    TabDoc["Scheda Docenti"]
+    TabDis["Scheda Disponibilità"]
 
-    NessunUndoDisponibile --> UndoDisponibile : eseguiMutazioneArchivio (inserimento / modifica / cancellazione) / salva ultimoSnapshot, abilita btnUndo
+    DlgNewPre["Dialog Nuova Prenotazione<br/>Singola o Ricorrente"]
+    DlgConf["Dialog Conflitti<br/>Tabella sovrapposizioni"]
+    DlgForm["Dialog Modulo<br/>Nuova o Modifica Aula o Docente"]
+    DlgDel["Dialog Conferma Cancellazione<br/>Opzioni Serie se applicabile"]
 
-    UndoDisponibile --> UndoDisponibile : eseguiNuovaMutazioneArchivio / sovrascrive ultimoSnapshot con nuovo stato precedente
+    Main --> TabPre
+    Main --> TabAul
+    Main --> TabDoc
+    Main --> TabDis
 
-    UndoDisponibile --> NessunUndoDisponibile : annullaUltimaOperazione (UC-15) / ripristina stato, salva file, ultimoSnapshot = null, disabilita btnUndo
+    TabPre -->|Nuova prenotazione| DlgNewPre
+    DlgNewPre -->|Conflitto rilevato| DlgConf
+    TabPre -->|Cancella| DlgDel
+
+    TabAul -->|Nuova / Modifica| DlgForm
+    TabAul -->|Cancella| DlgDel
+
+    TabDoc -->|Nuovo / Modifica| DlgForm
+    TabDoc -->|Cancella| DlgDel
 ```
 
----
-
-## 4. Verifica di consistenza e Matrice di tracciabilità completa
-
-### 4.1 Verifica di consistenza tra viste statiche, dinamiche e architetturali
-
-Prima del rilascio del documento è stata eseguita una verifica incrociata sistematica tra le tre sezioni:
-
-1. **Coerenza Package – Classi:** Ogni classe e interfaccia menzionata nei diagrammi statici e dinamici appartiene univocamente a uno dei quattro package definiti nella Sezione 1 (`ui`, `service`, `persistence`, `model`), garantendo la totale assenza di import verso `javafx.*` nei package `model`, `service` e `persistence` (`RNF-03`).
-2. **Coerenza Diagrammi di Sequenza – Diagrammi delle Classi:** Ogni messaggio inviato a un partecipante nei diagrammi della Sezione 3.1 corrisponde esattamente per nome, parametri e visibilità a un metodo dichiarato nella relativa classe della Sezione 2.1 (es. `GestoreArchivio#inizializzaDaRepository`, `GestoreArchivio#inserisciPrenotazioneRicorrente`, `GestoreArchivio#verificaSovrapposizioni`, `GestoreArchivio#cercaAuleDisponibili`, `GestoreArchivio#rimuoviAula`, `GestoreArchivio#cancellaSoloOccorrenzaSerie`, `GestoreArchivio#cancellaOccorrenzaESuccessiveSerie`, `GestoreArchivio#annullaUltimaOperazione`).
-3. **Navigabilità e Relazioni UML:** Ogni chiamata tra oggetti nei diagrammi di sequenza avviene lungo un'associazione, composizione, riferimento iniettato nel costruttore o istanziazione locale documentata nel modello statico, senza duplicazione sintattica tra attributi interni e frecce di associazione.
+**Commento.** La finestra principale usa un pannello a schede (`TabPane`) che permette di passare con un clic tra le quattro sezioni (`IU-01`). Tutte le operazioni di inserimento, modifica, conferma ed errore avvengono tramite finestre modali.
 
 ---
 
-### 4.2 Matrice di tracciabilità (SRS – Design – Test)
+### 4.2 Finestra principale e Scheda Prenotazioni
 
-La tabella seguente completa la matrice della Sezione 5 del SRS collegando ogni assunzione (`A*`), requisito (`RF-*`, `RD-*`, `IU-*`, `RNF-*`), vincolo (`VIN-*`) e caso d'uso (`UC-*`) ai rispettivi **componenti progettati (Package / Classe / Metodo)** e ai casi di test pianificati:
+#### Wireframe
 
-| Codice | Categoria | Priorità | Casi d'Uso Correlati | Componenti Progettati (Package / Classe / Metodo) | Casi di Test Pianificati |
-| :--- | :--- | :---: | :--- | :--- | :--- |
-| **A01** | Assunzione (Anagrafiche) | **Media** | `UC-02`, `UC-06` | `model.Aula` (`codice` final, assenza `setCodice`), `model.Docente` (`email` final, assenza `setEmail`), `service.GestoreArchivio#modificaAula`, `#modificaDocente` | `TestArchivio#modificaAula_codiceInvariato`, `TestArchivio#modificaDocente_emailInvariata` |
-| **A02** | Assunzione (Integrità) | **Alta** | `UC-03`, `UC-07` | `model.Prenotazione#isAttiva`, `#aggiornaSnapshotAnagrafica`, `service.GestoreArchivio#rimuoviAula`, `#rimuoviDocente` | `TestArchivio#rimuoviAula_conPrenotazioniAttive_rifiutata`, `TestArchivio#rimuoviAula_soloPrenotazioniPassate_ok`, `TestArchivio#rimuoviDocente_conPrenotazioniAttive_rifiutata`, `TestArchivio#rimuoviDocente_soloPrenotazioniPassate_ok` |
-| **A03** | Assunzione (Temporale) | **Alta** | `UC-09`, `UC-16` | `model.Prenotazione#siSovrapponeA`, `service.ValidatoreDati#validaIntervalloOrario` | `TestPrenotazione#sovrapposizione_casiLimite`, `TestPrenotazione#adiacenti_nonInConflitto` |
-| **A04** | Assunzione (Ricorrenza) | **Alta** | `UC-11` | `service.GestoreArchivio#inserisciPrenotazioneRicorrente`, `#generaOccorrenzeSettimanali` | `TestArchivio#serieSettimanale_generaOccorrenzeAttese` |
-| **A05** | Assunzione (Integrità Serie) | **Alta** | `UC-11`, `UC-15`, `UC-16` | `service.GestoreArchivio#inserisciPrenotazioneRicorrente`, `#annullaUltimaOperazione`, `model.ArchivioSnapshot` | `TestArchivio#serieConConflitto_rifiutataAtomicamente`, `TestArchivio#undoSerie_ripristinaTutteLeOccorrenze` |
-| **A06** | Assunzione (Cancellazione Serie) | **Alta** | `UC-14` | `service.GestoreArchivio#cancellaSoloOccorrenzaSerie`, `#cancellaOccorrenzaESuccessiveSerie` | `TestArchivio#cancellaSerie_daOccorrenzaSelezionata` |
-| **A07** | Assunzione (Temporale) | **Alta** | `UC-10`, `UC-11` | `service.ValidatoreDati#validaPrenotazione`, `persistence.JsonFileArchivioRepository#carica` | `TestPrenotazione#inserimentoNelPassato_rifiutato`, `TestPersistenza#caricaPrenotazioniStoriche_ok` |
-| **A08** | Assunzione (Dominio) | **Media** | `UC-10`, `UC-11` | `model.TipoAttivita` (`LEZIONE`, `ESAME`, `SEMINARIO`, `ALTRO`) | `TestPrenotazione#tipoAttivita_soloValoriAmmessi` |
-| **A09** | Assunzione (Ricerca e Filtri) | **Media** | `UC-12` | `service.GestoreArchivio#filtraPrenotazioni` | `TestArchivio#filtraPrenotazioni_dataEsatta` |
-| **A10** | Assunzione (Persistenza) | **Alta** | — *(Avvio)* | `persistence.JsonFileArchivioRepository#carica`, `#rinominaFileCorrotto`, `model.EsitoCaricamento`, `ui.AlertHelper#mostraAvvisoFileCorrotto` | `TestPersistenza#fileCorrotto_nonSovrascritto`, `TestPersistenza#fileCorrotto_rinominatoConTimestamp` |
-| **RF-AUL-01** | Gestione Aule | **Alta** | `UC-01` | `service.GestoreArchivio#inserisciAula`, `model.Aula#Aula` | `TestArchivio#inserisciAula_ok`, `TestArchivio#inserisciAula_codiceDuplicato` |
-| **RF-AUL-02** | Gestione Aule | **Media** | `UC-02` | `service.GestoreArchivio#modificaAula`, `model.Aula#setNome`, `#setEdificio`, `#setPiano`, `#setCapienza` | `TestArchivio#modificaAula_ok` |
-| **RF-AUL-03** | Gestione Aule | **Alta** | `UC-03` | `service.GestoreArchivio#rimuoviAula` | `TestArchivio#rimuoviAula_ok` |
-| **RF-AUL-04** | Gestione Aule | **Alta** | `UC-04` | `service.GestoreArchivio#getTutteLeAule`, `#cercaAule` | `TestArchivio#elencoAule_completo` |
-| **RF-AUL-05** | Gestione Aule | **Media** | `UC-04` | `service.GestoreArchivio#cercaAule` | `TestArchivio#cercaAule_sottostringaCodice`, `TestArchivio#cercaAule_sottostringaNome_caseInsensitive` |
-| **RF-AUL-06** | Gestione Aule | **Media** | `UC-04` | `service.GestoreArchivio#cercaAule` | `TestArchivio#cercaAule_capienzaMinima` |
-| **RF-AUL-07** | Gestione Aule | **Media** | `UC-04` | `service.GestoreArchivio#cercaAule` | `TestArchivio#cercaAule_criteriCombinatiAND` |
-| **RF-DOC-01** | Gestione Docenti | **Alta** | `UC-05` | `service.GestoreArchivio#inserisciDocente`, `model.Docente#Docente` | `TestArchivio#inserisciDocente_ok`, `TestArchivio#inserisciDocente_emailDuplicata` |
-| **RF-DOC-02** | Gestione Docenti | **Media** | `UC-06` | `service.GestoreArchivio#modificaDocente`, `model.Docente#setNome`, `#setCognome` | `TestArchivio#modificaDocente_ok` |
-| **RF-DOC-03** | Gestione Docenti | **Alta** | `UC-07` | `service.GestoreArchivio#rimuoviDocente` | `TestArchivio#rimuoviDocente_ok` |
-| **RF-DOC-04** | Gestione Docenti | **Alta** | `UC-08` | `model.Docente#compareTo`, `service.GestoreArchivio#getTuttiIDocenti` | `TestArchivio#elencoDocenti_ordinatoCognomeNome` |
-| **RF-DOC-05** | Gestione Docenti | **Media** | `UC-08` | `service.GestoreArchivio#cercaDocenti` | `TestArchivio#cercaDocenti_perCognome`, `TestArchivio#cercaDocenti_perEmail` |
-| **RF-PRE-01** | Gestione Prenotazioni | **Alta** | `UC-09` | `service.GestoreArchivio#cercaAuleDisponibili`, `ui.DisponibilitaController#eseguiRicercaDisponibilita` | `TestArchivio#auleLibere_fasciaOraria`, `TestArchivio#auleLibere_conCapienzaMinima` |
-| **RF-PRE-02** | Gestione Prenotazioni | **Alta** | `UC-10` | `service.GestoreArchivio#inserisciPrenotazioneSingola`, `model.Prenotazione#Prenotazione` | `TestArchivio#inserisciPrenotazioneSingola_ok` |
-| **RF-PRE-03** | Gestione Prenotazioni | **Alta** | `UC-11` | `service.GestoreArchivio#inserisciPrenotazioneRicorrente` | `TestArchivio#inserisciPrenotazioneRicorrente_ok` |
-| **RF-PRE-04** | Gestione Prenotazioni | **Alta** | `UC-16` | `service.GestoreArchivio#verificaSovrapposizioni`, `model.Prenotazione#siSovrapponeA`, `#riguardaStessaAulaODocente` | `TestArchivio#conflittoAula_rilevato`, `TestArchivio#conflittoDocente_rilevato` |
-| **RF-PRE-05** | Gestione Prenotazioni | **Alta** | `UC-16` | `service.GestoreArchivio#inserisciPrenotazioneSingola`, `#inserisciPrenotazioneRicorrente` | `TestArchivio#conflitto_archivioInvariato` |
-| **RF-PRE-06** | Gestione Prenotazioni | **Alta** | `UC-16` | `service.GestoreArchivio#verificaSovrapposizioni`, `model.ConflittoPrenotazione`, `model.ConflittoPrenotazioneException` | `TestArchivio#conflitto_restituisceTutteLePrenotazioniInConflitto` |
-| **RF-PRE-07** | Gestione Prenotazioni | **Alta** | `UC-12` | `model.Prenotazione#compareTo`, `service.GestoreArchivio#getTutteLePrenotazioni` | `TestArchivio#elencoPrenotazioni_ordineCronologico` |
-| **RF-PRE-08** | Gestione Prenotazioni | **Media** | `UC-12` | `service.GestoreArchivio#filtraPrenotazioni`, `ui.PrenotazioniController#applicaFiltriPrenotazioni` | `TestArchivio#filtraPrenotazioni_perAula`, `TestArchivio#filtraPrenotazioni_perDocente`, `TestArchivio#filtraPrenotazioni_perData`, `TestArchivio#filtraPrenotazioni_filtriCombinatiAND` |
-| **RF-PRE-09** | Gestione Prenotazioni | **Alta** | `UC-13` | `service.GestoreArchivio#cancellaPrenotazioneSingola` | `TestArchivio#cancellaPrenotazioneSingola_ok` |
-| **RF-PRE-10** | Gestione Prenotazioni | **Alta** | `UC-14` | `service.GestoreArchivio#cancellaSoloOccorrenzaSerie` | `TestArchivio#cancellaSoloOccorrenza_ok` |
-| **RF-PRE-11** | Gestione Prenotazioni | **Alta** | `UC-14` | `service.GestoreArchivio#cancellaOccorrenzaESuccessiveSerie` | `TestArchivio#cancellaOccorrenzaESuccessive_ok` |
-| **RF-PER-01** | Persistenza | **Alta** | — *(Avvio)* | `service.GestoreArchivio#inizializzaDaRepository`, `persistence.JsonFileArchivioRepository#carica` | `TestPersistenza#caricaArchivio_ok` |
-| **RF-PER-02** | Persistenza | **Alta** | — *(Mutazioni)* | `service.GestoreArchivio#persistiStatoCorrente`, `persistence.JsonFileArchivioRepository#salva` | `TestPersistenza#salvaDopoInserimento`, `TestPersistenza#salvaDopoModifica`, `TestPersistenza#salvaDopoCancellazione`, `TestPersistenza#salvaDopoUndo` |
-| **RF-ARC-01** | Gestione Archivio | **Media** | `UC-15` | `service.GestoreArchivio#annullaUltimaOperazione`, `#creaSnapshotCorrente`, `model.ArchivioSnapshot` | `TestArchivio#undoUltimaOperazione_ok`, `TestArchivio#undoCancellazioneSerie_ripristinaTutto` |
-| **RF-ARC-02** | Gestione Archivio | **Media** | `UC-15` | `service.GestoreArchivio#puoAnnullare`, `#annullaUltimaOperazione` | `TestArchivio#undoSecondoConsecutivo_nonConsentito` |
-| **RD-01** | Dati (Validazione) | **Alta** | `UC-01` | `service.ValidatoreDati#normalizzaTesto`, `#validaAula`, `model.Aula#Aula` | `TestAula#codice_vuotoRifiutato`, `TestAula#codice_trimmed` |
-| **RD-02** | Dati (Unicità) | **Alta** | `UC-01` | `service.GestoreArchivio#inserisciAula`, `model.Aula#equals` | `TestArchivio#codiceAula_unicoCaseInsensitive` |
-| **RD-03** | Dati (Validazione) | **Alta** | `UC-01`, `UC-02` | `service.ValidatoreDati#validaAula`, `#validaModificaAula` | `TestAula#nomeEdificio_vuotiRifiutati` |
-| **RD-04** | Dati (Validazione) | **Alta** | `UC-01`, `UC-02` | `service.ValidatoreDati#validaAula`, `#validaModificaAula` | `TestAula#capienza_nonPositivaRifiutata` |
-| **RD-05** | Dati (Validazione) | **Media** | `UC-01`, `UC-02` | `model.Aula#Aula`, `#setPiano` | `TestAula#piano_negativoAmmesso` |
-| **RD-06** | Dati (Validazione) | **Media** | `UC-04`, `UC-09` | `service.ValidatoreDati#validaCapienzaMinima` | `TestArchivio#capienzaMinima_negativaRifiutata` |
-| **RD-07** | Dati (Validazione) | **Alta** | `UC-05` | `service.ValidatoreDati#validaDocente` | `TestDocente#email_formatoNonValido`, `TestDocente#email_parteLocaleVuota_rifiutata`, `TestDocente#email_dominioNonUnisa_rifiutata` |
-| **RD-08** | Dati (Unicità) | **Alta** | `UC-05` | `service.GestoreArchivio#inserisciDocente`, `model.Docente#equals` | `TestArchivio#emailDocente_unicaCaseInsensitive` |
-| **RD-09** | Dati (Validazione) | **Alta** | `UC-05`, `UC-06` | `service.ValidatoreDati#validaDocente`, `#validaModificaDocente` | `TestDocente#nomeCognome_vuotiRifiutati` |
-| **RD-10** | Dati (Validazione) | **Alta** | `UC-10`, `UC-11` | `service.ValidatoreDati#validaPrenotazione`, `model.TipoAttivita` | `TestPrenotazione#tipoAttivita_nonAmmessoRifiutato` |
-| **RD-11** | Dati (Validazione) | **Alta** | `UC-10`, `UC-11` | `service.ValidatoreDati#validaPrenotazione` | `TestPrenotazione#denominazione_vuotaRifiutata` |
-| **RD-12** | Dati (Temporale) | **Alta** | `UC-09`, `UC-10`, `UC-11` | `service.ValidatoreDati#validaIntervalloOrario` | `TestPrenotazione#oraInizio_nonPrecedenteOraFine_rifiutata` |
-| **RD-13** | Dati (Temporale) | **Alta** | `UC-10`, `UC-11` | `service.ValidatoreDati#validaPrenotazione` | `TestPrenotazione#orarioPassatoOggi_rifiutato` |
-| **RD-14** | Dati (Ricorrenza) | **Alta** | `UC-11` | `service.ValidatoreDati#validaRicorrenza` | `TestArchivio#dataFineRicorrenza_precedenteRifiutata` |
-| **RD-15** | Dati (Temporale) | **Alta** | `UC-09`, `UC-10`, `UC-11` | `service.ValidatoreDati#validaIntervalloOrario` | `TestPrenotazione#orariFuoriFascia_rifiutati`, `TestPrenotazione#orariEstremiFascia_ammessi` |
-| **IU-01** | Interfaccia Utente | **Alta** | — *(Navigazione)* | `ui.MainController#mostraSezionePrenotazioni`, `#mostraSezioneDisponibilita`, `#mostraSezioneAule`, `#mostraSezioneDocenti` | Verifica manuale GUI |
-| **IU-02** | Interfaccia Utente | **Alta** | `UC-04`, `UC-08`, `UC-09`, `UC-12` | `ui.AuleController`, `ui.DocentiController`, `ui.DisponibilitaController`, `ui.PrenotazioniController`, `model.Prenotazione#isRicorrente` | Verifica manuale GUI |
-| **IU-03** | Interfaccia Utente | **Alta** | `UC-01`…`UC-11` | `ui.AlertHelper#mostraErroreValidazione` | Verifica manuale GUI |
-| **IU-04** | Interfaccia Utente | **Alta** | `UC-10`, `UC-11`, `UC-16` | `ui.AlertHelper#mostraErroreConflitti`, `model.ConflittoPrenotazione` | Verifica manuale GUI |
-| **IU-05** | Interfaccia Utente | **Media** | `UC-03`, `UC-07`, `UC-13`, `UC-14` | `ui.AlertHelper#richiediConferma`, `#richiediSceltaCancellazioneSerie` | Verifica manuale GUI |
-| **IU-06** | Interfaccia Utente | **Media** | `UC-10`, `UC-11`, `UC-12` | `ui.PrenotazioniController`, `ui.DisponibilitaController`, `service.GestoreArchivio#getCodiciAuleStoricheEAttive`, `#getEmailDocentiStoriciEAttivi` | Verifica manuale GUI |
-| **IU-07** | Interfaccia Utente | **Media** | `UC-15` | `ui.MainController#aggiornaStatoUndo`, `#gestisciUndo` | Verifica manuale GUI |
-| **RNF-01** | Non Funzionale | **Alta** | — *(Persistenza)* | `persistence.JsonFileArchivioRepository#carica`, `#salva` (`StandardCharsets.UTF_8`) | `TestPersistenza#fileAssente_archivioVuoto`, `TestPersistenza#encodingUTF8_caratteriAccentati` |
-| **RNF-02** | Non Funzionale | **Alta** | — *(Tolleranza guasti)* | `persistence.JsonFileArchivioRepository#carica`, `#salva`, `#rinominaFileCorrotto` | `TestPersistenza#fileCorrotto_nonAlterato`, `TestPersistenza#permessiNegati_errore` |
-| **RNF-03** | Non Funzionale | **Alta** | — *(Architettura)* | Separazione package `model`, `service`, `persistence` da `ui` | Ispezione degli `import` nei package modello/logica/persistenza |
-| **RNF-04** | Non Funzionale | **Alta** | — *(Testabilità)* | `service.GestoreArchivio`, `service.ValidatoreDati`, `persistence.JsonFileArchivioRepository` | `mvn test` |
-| **RNF-05** | Non Funzionale | **Media** | — *(Prestazioni)* | `service.GestoreArchivio` (`aulePerCodice`, `docentiPerEmail`, `prenotazioniPerData`) | `TestPrestazioni#auleLibere_20000Prenotazioni`, `TestPrestazioni#verificaConflitti_20000Prenotazioni`, `TestPrestazioni#filtraggio_20000Prenotazioni` |
-| **RNF-06** | Non Funzionale | **Media** | — *(Portabilità)* | `persistence.JsonFileArchivioRepository` (`java.nio.file.Path`, `UTF-8`), `pom.xml` (Java 17+) | Build, `mvn test` e avvio GUI su Windows, Linux e macOS |
-| **VIN-01** | Vincolo Progetto | **Massima** | — *(Trasversale)* | Tutti i sorgenti `.java` in `src/main/java/it/unisa/diemslot/...` | Verifica `pom.xml` (Java 17+) |
-| **VIN-02** | Vincolo Progetto | **Massima** | — *(Trasversale)* | Package `it.unisa.diemslot.ui` (`DIEMSlotApp`, `*Controller`) | Verifica `pom.xml` (JavaFX) |
-| **VIN-03** | Vincolo Progetto | **Massima** | — *(Trasversale)* | Struttura standard Apache Maven (`pom.xml`, `src/main`, `src/test`) | `mvn clean compile` |
-| **VIN-04** | Vincolo Progetto | **Massima** | — *(Trasversale)* | Suite JUnit 5 in `src/test/java/it/unisa/diemslot/...` | `mvn test` (report) |
-| **VIN-05** | Vincolo Progetto | **Massima** | — *(Trasversale)* | `persistence.JsonFileArchivioRepository` (solo file locale, nessun DBMS) | `TestPersistenza#salvataggioSuFileLocale`, verifica assenza dipendenze DBMS |
-| **VIN-06** | Vincolo Progetto | **Massima** | — *(Trasversale)* | Commenti Doxygen su tutte le classi e i metodi pubblici di `model`, `persistence`, `service`, `ui` | Generazione Doxygen senza warning |
-| **VIN-07** | Vincolo Progetto | **Massima** | — *(Trasversale)* | Repository GitHub pubblico con documentazione SRS, SDD e sorgenti versionati | Verifica repository GitHub pubblico, SRS/SDD versionati e cronologia commit |
+```text
++---------------------------------------------------------------------------------------------------+
+| DIEMSlot — Gestione Aule e Prenotazioni                                            [ ↶ Undo ]   |
++---------------------------------------------------------------------------------------------------+
+| [ Prenotazioni ] |   Aule   |   Docenti   |   Disponibilità                                       |
++---------------------------------------------------------------------------------------------------+
+| Filtri:  Aula: [ Tutte              v ]   Docente: [ Tutti              v ]   Data: [ gg/mm/aaaa ]|
+|          [ Azzera filtri ]                                 [ + Nuova prenotazione ]  [ Cancella ] |
++---------------------------------------------------------------------------------------------------+
+| Data       | Inizio | Fine  | Aula            | Docente              | Tipo      | Denominazione | Tipologia  |
+|------------+--------+-------+-----------------+----------------------+-----------+---------------+------------|
+| 10/12/2026 | 09:00  | 11:00 | F2 - Aula Magna | Rossi Mario          | Lezione   | Ing. Software | Ricorrente |
+| 10/12/2026 | 11:00  | 13:00 | P3 - Lab. Inf.  | Bianchi Laura        | Esame     | Algoritmi     | Singola    |
+| ...        | ...    | ...   | ...             | ...                  | ...       | ...           | ...        |
++---------------------------------------------------------------------------------------------------+
+```
+
+#### Componenti e interazioni principali
+- **Barra superiore e navigazione (`IU-01`, `IU-07`):** Le quattro schede sono sempre visibili in alto. Il pulsante **Undo** in alto a destra è disabilitato all'avvio e dopo un annullamento, mentre si attiva automaticamente dopo ogni modifica salvata.
+- **Filtri di ricerca (`RF-PRE-08`, `IU-06`, `A09`):** I menu a discesa *Aula* e *Docente* includono sia le anagrafiche attive sia eventuali aule o docenti cancellati ma ancora presenti nello storico prenotazioni. Il selettore *Data* filtra per data esatta. Tutti i filtri attivi lavorano in `AND`; *Azzera filtri* mostra di nuovo l'elenco completo.
+- **Tabella cronologica (`RF-PRE-07`, `IU-02`):** Elenca le prenotazioni in ordine cronologico. La colonna *Tipologia* distingue *Singola* e *Ricorrente*.
+- **Azioni:** *Nuova prenotazione* apre il modulo di inserimento (è disabilitato se manca almeno un'aula o un docente in archivio, `IU-06`). *Cancella* si attiva quando viene selezionata una riga della tabella (`UC-13`, `UC-14`).
+
+---
+
+### 4.3 Dialog Nuova Prenotazione
+
+#### Wireframe
+
+```text
++---------------------------------------------------------------------+
+| Nuova Prenotazione                                                  |
++---------------------------------------------------------------------+
+| Modalità:       (•) Singola    ( ) Ricorrente settimanale           |
+|                                                                     |
+| Aula *:         [ F2 - Aula Magna (Cap. 250)                    v ] |
+| Docente *:      [ Rossi Mario (m.rossi@unisa.it)                v ] |
+| Tipo attività *:[ Lezione                                       v ] |
+| Denominazione *:[ Ingegneria del Software                         ] |
+|                                                                     |
+| Data *:         [ 10/12/2026   ]   Fine ricorrenza: [ disabilitato ]|
+| Ora inizio *:   [ 09:00      v ]   Ora fine *:      [ 11:00      v ]|
+|                                                                     |
+|                                       [ Annulla ]    [ Conferma ]   |
++---------------------------------------------------------------------+
+```
+
+#### Componenti e interazioni principali
+- **Controllo dell'input (`IU-06`, `RD-10`, `RD-15`):** Aula, docente e tipo attività (`A08`) si scelgono tramite menu a discesa non editabili; la data tramite calendario; gli orari tramite menu a discesa limitati alla fascia `08:00–20:00`.
+- **Modalità Singola vs Ricorrente (`RF-PRE-02`, `RF-PRE-03`):** Selezionando *Ricorrente settimanale*, si attiva il campo *Fine ricorrenza* (`A04`).
+- **Conferma e gestione errori (`IU-03`, `IU-04`):** Premendo **Conferma**, se ci sono dati errati compare un avviso senza chiudere la finestra; se vengono rilevate sovrapposizioni (`UC-16`) si apre il *Dialog Conflitti*.
+
+---
+
+### 4.4 Dialog Conflitti
+
+#### Wireframe
+
+```text
++---------------------------------------------------------------------------------------------------+
+| Inserimento Rifiutato — Conflitti Rilevati                                                        |
++---------------------------------------------------------------------------------------------------+
+| [!] Impossibile registrare la prenotazione: rilevate sovrapposizioni su aula o docente.           |
+|     Nessuna modifica è stata apportata all'archivio.                                              |
+|                                                                                                   |
+| Data       | Fascia Oraria | Aula            | Docente              | Denominazione               |
+|------------+---------------+-----------------+----------------------+-----------------------------|
+| 10/12/2026 | 09:00 - 11:00 | F2 - Aula Magna | Verdi Giuseppe       | Analisi Matematica I        |
+| 17/12/2026 | 09:00 - 11:00 | F2 - Aula Magna | Rossi Mario          | Ricevimento Studenti        |
++---------------------------------------------------------------------------------------------------+
+|                                                                                          [  OK  ] |
++---------------------------------------------------------------------------------------------------+
+```
+
+#### Componenti e interazioni principali
+- **Dettaglio conflitti (`RF-PRE-06`, `IU-04`):** Mostra per ogni sovrapposizione *Data*, *Fascia Oraria*, *Aula*, *Docente* e *Denominazione* della prenotazione già presente.
+- **Ripristino flusso:** Premendo **OK** si torna al *Dialog Nuova Prenotazione* mantenendo i campi già compilati per poter modificare aula, data o orario.
+
+---
+
+### 4.5 Schede Aule e Docenti e Dialog Modulo
+
+#### Wireframe (Scheda Aule e Dialog Modulo Aula)
+
+```text
++---------------------------------------------------------------------------------------------------+
+| Filtri:  Codice: [        ]   Nome: [            ]   Capienza min.: [      ]   [ Cerca ]         |
+|                                                       [ + Nuova ]   [ Modifica ]   [ Cancella ]   |
++---------------------------------------------------------------------------------------------------+
+| Codice | Nome                    | Edificio   | Piano | Capienza                                  |
+|--------+-------------------------+------------+-------+-------------------------------------------|
+| F2     | Aula Magna              | Edificio F | 0     | 250                                       |
+| P3     | Laboratorio Informatica | Edificio F2| -1    | 60                                        |
++---------------------------------------------------------------------------------------------------+
+
+       Dialog Modulo Aula (Nuova / Modifica):
+       +--------------------------------------------------+
+       | Dati Aula                                        |
+       |--------------------------------------------------|
+       | Codice *:   [ F2            ] (sola lettura se mod)|
+       | Nome *:     [ Aula Magna                       ] |
+       | Edificio *: [ Edificio F                       ] |
+       | Piano *:    [ 0                                ] |
+       | Capienza *: [ 250                              ] |
+       |                        [ Annulla ]   [  Salva  ] |
+       +--------------------------------------------------+
+```
+
+#### Componenti e interazioni principali
+- **Scheda Aule (`UC-01`…`UC-04`):** Elenca le aule ordinate per codice (`IU-02`). I filtri si combinano in `AND` (`RF-AUL-05`…`07`). In modifica il campo *Codice* non è modificabile (`A01`).
+- **Scheda Docenti (`UC-05`…`UC-08`):** Ha la stessa impostazione con barra di ricerca su cognome o e-mail (`RF-DOC-05`), tabella ordinata per cognome e nome (`RF-DOC-04`) e campo *E-mail* non modificabile in aggiornamento (`A01`).
+- **Cancellazione sicura (`UC-03`, `UC-07`, `A02`):** Se l'aula o il docente hanno prenotazioni attive, **Cancella** mostra un messaggio di divieto (`IU-03`); altrimenti chiede conferma (`IU-05`).
+
+---
+
+### 4.6 Scheda Disponibilità
+
+#### Wireframe
+
+```text
++---------------------------------------------------------------------------------------------------+
+| Data *: [ 10/12/2026 ]   Ora inizio *: [ 09:00 v ]   Ora fine *: [ 11:00 v ]                      |
+| Capienza minima (opzionale): [ 50    ]                                   [ Cerca disponibilità ]  |
++---------------------------------------------------------------------------------------------------+
+| Aule libere nella fascia selezionata:                                                             |
+| Codice | Nome                    | Edificio   | Piano | Capienza                                  |
+|--------+-------------------------+------------+-------+-------------------------------------------|
+| P3     | Laboratorio Informatica | Edificio F2| -1    | 60                                        |
++---------------------------------------------------------------------------------------------------+
+```
+
+#### Componenti e interazioni principali
+- **Ricerca (`UC-09`, `RF-PRE-01`, `BF-02`):** L'utente imposta data, fascia oraria (`08:00–20:00`) ed eventuale capienza minima. Premendo **Cerca disponibilità**, la tabella mostra le aule libere e capienti (`IU-02`). Parametri errati attivano un avviso (`IU-03`).
+
+---
+
+### 4.7 Dialog Conferma Cancellazione
+
+#### Wireframe (Variante per prenotazione appartenente a una serie ricorrente)
+
+```text
++------------------------------------------------------------------------+
+| Conferma Cancellazione                                                 |
++------------------------------------------------------------------------+
+| [?] La prenotazione selezionata appartiene a una serie ricorrente.     |
+|     Scegliere la modalità di eliminazione:                             |
+|                                                                        |
+|     (•) Elimina solo questa occorrenza (10/12/2026)                    |
+|     ( ) Elimina questa occorrenza e tutte le successive della serie    |
+|                                                                        |
+|                                           [ Annulla ]    [ Conferma ]  |
++------------------------------------------------------------------------+
+```
+
+#### Componenti e interazioni principali
+- **Conferma esplicita (`IU-05`):** Ogni cancellazione richiede conferma. **Annulla** chiude la finestra senza modificare l'archivio.
+- **Gestione serie (`UC-14`, `RF-PRE-10`, `RF-PRE-11`, `A06`):** Per le prenotazioni ricorrenti (`idSerie != null`), l'utente sceglie tramite pulsanti di opzione se eliminare la singola occorrenza oppure anche tutte quelle successive.
+
+---
+
+## Appendice A — Matrice di tracciabilità
+
+La tabella seguente collega le assunzioni, i requisiti funzionali, i requisiti sui dati, i requisiti di interfaccia, i requisiti non funzionali e i vincoli dell'SRS v1.4 ai componenti progettati e alle verifiche previste.
+
+| Codice | Categoria | Casi d'Uso | Componenti Progettati (`it.unisa.diemslot.*`) | Casi di Test / Verifica |
+| :--- | :--- | :--- | :--- | :--- |
+| **A01** | Assunzione (Anagrafiche) | `UC-02`, `UC-06` | `model.Aula#conDati`, `model.Docente#conNome`, `ui.AuleController`, `ui.DocentiController` | `TestGestoreArchivio#modificaAula_codiceInvariato`, `TestGestoreArchivio#modificaDocente_emailInvariata` |
+| **A02** | Assunzione (Integrità e Storico) | `UC-02`, `UC-03`, `UC-06`, `UC-07` | `model.Prenotazione#isAttiva`, campi snapshot in `model.Prenotazione`, `service.GestoreArchivio#haPrenotazioniAttiveAula`, `service.GestoreArchivio#haPrenotazioniAttiveDocente`, `service.GestoreArchivio#modificaAula`, `service.GestoreArchivio#modificaDocente` | `TestGestoreArchivio#rimuoviAula_conPrenotazioniAttive_rifiutata`, `TestGestoreArchivio#rimuoviAula_soloPrenotazioniPassate_ok`, `TestGestoreArchivio#rimuoviDocente_conPrenotazioniAttive_rifiutata`, `TestGestoreArchivio#rimuoviDocente_soloPrenotazioniPassate_ok`, `TestGestoreArchivio#modificaAnagrafica_nonAlteraStoricoPrenotazioni` |
+| **A03** | Assunzione (Temporale) | `UC-09`, `UC-16` | `model.Prenotazione#siSovrappone`, `model.Prenotazione#siSovrapponeA`, `service.VerificatoreConflitti#trovaConflitti` | `TestPrenotazione#sovrapposizione_casiLimite`, `TestPrenotazione#adiacenti_nonInConflitto` |
+| **A04** | Assunzione (Ricorrenza) | `UC-11` | `service.GestoreArchivio#inserisciPrenotazioneRicorrente` | `TestGestoreArchivio#serieSettimanale_generaOccorrenzeAttese` |
+| **A05** | Assunzione (Integrità Serie) | `UC-11`, `UC-15`, `UC-16` | `service.GestoreArchivio#inserisciPrenotazioneRicorrente`, `service.GestoreArchivio#cancellaSerieDa`, `service.GestoreArchivio#annullaUltimaOperazione`, `model.Archivio#copia` | `TestGestoreArchivio#serieConConflitto_rifiutataAtomicamente`, `TestGestoreArchivio#undoSerie_ripristinaTutteLeOccorrenze` |
+| **A06** | Assunzione (Cancellazione Serie) | `UC-14` | `service.GestoreArchivio#cancellaSerieDa`, `ui.DialogHelper#chiediModalitaCancellazioneSerie` | `TestGestoreArchivio#cancellaSerie_daOccorrenzaSelezionata` |
+| **A07** | Assunzione (Temporale) | `UC-10`, `UC-11` | `service.GestoreArchivio#inserisciPrenotazione`, `model.Prenotazione` (costruttore senza vincolo passato), `persistence.FileArchivioRepository#carica` | `TestGestoreArchivio#inserimentoNelPassato_rifiutato`, `TestPersistenza#caricaPrenotazioniStoriche_ok` |
+| **A08** | Assunzione (Dominio) | `UC-10`, `UC-11` | `model.TipoAttivita` | `TestPrenotazione#tipoAttivita_soloValoriAmmessi` |
+| **A09** | Assunzione (Ricerca e Filtri) | `UC-12` | `service.GestoreArchivio#elencaPrenotazioni` | `TestGestoreArchivio#filtraPrenotazioni_dataEsatta` |
+| **A10** | Assunzione (Persistenza) | Avvio (`BF-01`) | `persistence.FileArchivioRepository#carica`, `exception.PersistenzaException#isArchivioCorrotto`, `service.GestoreArchivio#inizializza`, `ui.MainController` | `TestPersistenza#fileCorrotto_nonSovrascritto`, `TestPersistenza#fileCorrotto_rinominatoConTimestamp` |
+| **RF-AUL-01** | Gestione Aule | `UC-01` | `model.Aula`, `service.GestoreArchivio#inserisciAula`, `ui.AuleController` | `TestGestoreArchivio#inserisciAula_ok`, `TestGestoreArchivio#inserisciAula_codiceDuplicato` |
+| **RF-AUL-02** | Gestione Aule | `UC-02` | `model.Aula#conDati`, `service.GestoreArchivio#modificaAula`, `ui.AuleController` | `TestGestoreArchivio#modificaAula_ok` |
+| **RF-AUL-03** | Gestione Aule | `UC-03` | `service.GestoreArchivio#rimuoviAula`, `ui.AuleController` | `TestGestoreArchivio#rimuoviAula_ok` |
+| **RF-AUL-04** | Gestione Aule | `UC-04` | `service.GestoreArchivio#cercaAule`, `ui.AuleController` | `TestGestoreArchivio#elencoAule_completo` |
+| **RF-AUL-05** | Gestione Aule | `UC-04` | `service.GestoreArchivio#cercaAule`, `ui.AuleController` | `TestGestoreArchivio#cercaAule_sottostringaCodice`, `TestGestoreArchivio#cercaAule_sottostringaNome_caseInsensitive` |
+| **RF-AUL-06** | Gestione Aule | `UC-04` | `service.GestoreArchivio#cercaAule`, `ui.AuleController` | `TestGestoreArchivio#cercaAule_capienzaMinima` |
+| **RF-AUL-07** | Gestione Aule | `UC-04` | `service.GestoreArchivio#cercaAule`, `ui.AuleController` | `TestGestoreArchivio#cercaAule_criteriCombinatiAND` |
+| **RF-DOC-01** | Gestione Docenti | `UC-05` | `model.Docente`, `service.GestoreArchivio#inserisciDocente`, `ui.DocentiController` | `TestGestoreArchivio#inserisciDocente_ok`, `TestGestoreArchivio#inserisciDocente_emailDuplicata` |
+| **RF-DOC-02** | Gestione Docenti | `UC-06` | `model.Docente#conNome`, `service.GestoreArchivio#modificaDocente`, `ui.DocentiController` | `TestGestoreArchivio#modificaDocente_ok` |
+| **RF-DOC-03** | Gestione Docenti | `UC-07` | `service.GestoreArchivio#rimuoviDocente`, `ui.DocentiController` | `TestGestoreArchivio#rimuoviDocente_ok` |
+| **RF-DOC-04** | Gestione Docenti | `UC-08` | `service.GestoreArchivio#cercaDocenti`, `ui.DocentiController` | `TestGestoreArchivio#elencoDocenti_ordinatoCognomeNome` |
+| **RF-DOC-05** | Gestione Docenti | `UC-08` | `service.GestoreArchivio#cercaDocenti`, `ui.DocentiController` | `TestGestoreArchivio#cercaDocenti_perCognome`, `TestGestoreArchivio#cercaDocenti_perEmail` |
+| **RF-PRE-01** | Gestione Prenotazioni | `UC-09` | `service.GestoreArchivio#cercaAuleDisponibili`, `model.Prenotazione#siSovrappone`, `ui.DisponibilitaController` | `TestGestoreArchivio#auleLibere_fasciaOraria`, `TestGestoreArchivio#auleLibere_conCapienzaMinima` |
+| **RF-PRE-02** | Gestione Prenotazioni | `UC-10` | `model.Prenotazione`, `service.GestoreArchivio#inserisciPrenotazione`, `ui.PrenotazioniController` | `TestGestoreArchivio#inserisciPrenotazioneSingola_ok` |
+| **RF-PRE-03** | Gestione Prenotazioni | `UC-11` | `service.GestoreArchivio#inserisciPrenotazioneRicorrente`, `ui.PrenotazioniController` | `TestGestoreArchivio#inserisciPrenotazioneRicorrente_ok` |
+| **RF-PRE-04** | Gestione Prenotazioni | `UC-16` | `service.VerificatoreConflitti#trovaConflitti`, `model.Prenotazione#siSovrapponeA` | `TestGestoreArchivio#conflittoAula_rilevato`, `TestGestoreArchivio#conflittoDocente_rilevato` |
+| **RF-PRE-05** | Gestione Prenotazioni | `UC-16` | `service.GestoreArchivio#inserisciPrenotazione`, `service.GestoreArchivio#inserisciPrenotazioneRicorrente` | `TestGestoreArchivio#conflitto_archivioInvariato` |
+| **RF-PRE-06** | Gestione Prenotazioni | `UC-16` | `model.ConflittoPrenotazione`, `exception.ConflittoPrenotazioneException`, `service.VerificatoreConflitti#trovaConflitti` | `TestGestoreArchivio#conflitto_restituisceTutteLePrenotazioniInConflitto` |
+| **RF-PRE-07** | Gestione Prenotazioni | `UC-12` | `model.Prenotazione#compareTo`, `service.GestoreArchivio#elencaPrenotazioni` | `TestGestoreArchivio#elencoPrenotazioni_ordineCronologico` |
+| **RF-PRE-08** | Gestione Prenotazioni | `UC-12` | `service.GestoreArchivio#elencaPrenotazioni`, `ui.PrenotazioniController` | `TestGestoreArchivio#filtraPrenotazioni_perAula`, `TestGestoreArchivio#filtraPrenotazioni_perDocente`, `TestGestoreArchivio#filtraPrenotazioni_perData`, `TestGestoreArchivio#filtraPrenotazioni_filtriCombinatiAND` |
+| **RF-PRE-09** | Gestione Prenotazioni | `UC-13` | `service.GestoreArchivio#cancellaPrenotazione`, `ui.PrenotazioniController` | `TestGestoreArchivio#cancellaPrenotazioneSingola_ok` |
+| **RF-PRE-10** | Gestione Prenotazioni | `UC-14` | `service.GestoreArchivio#cancellaPrenotazione`, `ui.PrenotazioniController` | `TestGestoreArchivio#cancellaSoloOccorrenza_ok` |
+| **RF-PRE-11** | Gestione Prenotazioni | `UC-14` | `service.GestoreArchivio#cancellaSerieDa`, `ui.PrenotazioniController` | `TestGestoreArchivio#cancellaOccorrenzaESuccessive_ok` |
+| **RF-PER-01** | Persistenza | Avvio (`BF-01`) | `persistence.ArchivioRepository#carica`, `persistence.FileArchivioRepository#carica`, `service.GestoreArchivio#inizializza` | `TestPersistenza#caricaArchivio_ok` |
+| **RF-PER-02** | Persistenza | Modifiche archivio | `persistence.ArchivioRepository#salva`, `persistence.FileArchivioRepository#salva`, `service.GestoreArchivio` | `TestPersistenza#salvaDopoInserimento`, `TestPersistenza#salvaDopoModifica`, `TestPersistenza#salvaDopoCancellazione`, `TestPersistenza#salvaDopoUndo` |
+| **RF-ARC-01** | Gestione Archivio | `UC-15` | `service.GestoreArchivio#annullaUltimaOperazione`, `model.Archivio#copia` | `TestGestoreArchivio#undoUltimaOperazione_ok`, `TestGestoreArchivio#undoCancellazioneSerie_ripristinaTutto` |
+| **RF-ARC-02** | Gestione Archivio | `UC-15` | `service.GestoreArchivio#annullaUltimaOperazione`, `service.GestoreArchivio#isUndoDisponibile` | `TestGestoreArchivio#undoSecondoConsecutivo_nonConsentito` |
+| **RD-01** | Dati (Validazione) | `UC-01` | `model.Aula` (costruttore), `exception.DiemSlotException` | `TestAula#codice_vuotoRifiutato`, `TestAula#codice_trimmed` |
+| **RD-02** | Dati (Unicità) | `UC-01` | `model.Aula#equals`, `model.Archivio#trovaAula`, `service.GestoreArchivio#inserisciAula` | `TestGestoreArchivio#codiceAula_unicoCaseInsensitive` |
+| **RD-03** | Dati (Validazione) | `UC-01`, `UC-02` | `model.Aula` (costruttore e `conDati`) | `TestAula#nomeEdificio_vuotiRifiutati` |
+| **RD-04** | Dati (Validazione) | `UC-01`, `UC-02` | `model.Aula` (costruttore e `conDati`) | `TestAula#capienza_nonPositivaRifiutata` |
+| **RD-05** | Dati (Validazione) | `UC-01`, `UC-02` | `model.Aula` (costruttore e `conDati`) | `TestAula#piano_negativoAmmesso` |
+| **RD-06** | Dati (Validazione) | `UC-04`, `UC-09` | `service.GestoreArchivio#cercaAule`, `service.GestoreArchivio#cercaAuleDisponibili` | `TestGestoreArchivio#capienzaMinima_negativaRifiutata` |
+| **RD-07** | Dati (Validazione) | `UC-05` | `model.Docente` (costruttore) | `TestDocente#email_formatoNonValido`, `TestDocente#email_parteLocaleVuota_rifiutata`, `TestDocente#email_dominioNonUnisa_rifiutata` |
+| **RD-08** | Dati (Unicità) | `UC-05` | `model.Docente#equals`, `model.Archivio#trovaDocente`, `service.GestoreArchivio#inserisciDocente` | `TestGestoreArchivio#emailDocente_unicaCaseInsensitive` |
+| **RD-09** | Dati (Validazione) | `UC-05`, `UC-06` | `model.Docente` (costruttore e `conNome`) | `TestDocente#nomeCognome_vuotiRifiutati` |
+| **RD-10** | Dati (Validazione) | `UC-10`, `UC-11` | `model.Prenotazione` (costruttore), `model.TipoAttivita` | `TestPrenotazione#tipoAttivita_nonAmmessoRifiutato` |
+| **RD-11** | Dati (Validazione) | `UC-10`, `UC-11` | `model.Prenotazione` (costruttore) | `TestPrenotazione#denominazione_vuotaRifiutata` |
+| **RD-12** | Dati (Temporale) | `UC-09`, `UC-10`, `UC-11` | `model.Prenotazione` (costruttore), `service.GestoreArchivio#cercaAuleDisponibili` | `TestPrenotazione#oraInizio_nonPrecedenteOraFine_rifiutata` |
+| **RD-13** | Dati (Temporale) | `UC-10`, `UC-11` | `service.GestoreArchivio#inserisciPrenotazione`, `service.GestoreArchivio#inserisciPrenotazioneRicorrente` | `TestGestoreArchivio#orarioPassatoOggi_rifiutato` |
+| **RD-14** | Dati (Ricorrenza) | `UC-11` | `service.GestoreArchivio#inserisciPrenotazioneRicorrente` | `TestGestoreArchivio#dataFineRicorrenza_precedenteRifiutata` |
+| **RD-15** | Dati (Temporale) | `UC-09`, `UC-10`, `UC-11` | `model.Prenotazione` (costruttore), `service.GestoreArchivio#cercaAuleDisponibili` | `TestPrenotazione#orariFuoriFascia_rifiutati`, `TestPrenotazione#orariEstremiFascia_ammessi` |
+| **IU-01** | Interfaccia Utente | Navigazione | `ui.MainController`, `MainView.fxml` (`TabPane` a 4 schede) | Verifica manuale GUI |
+| **IU-02** | Interfaccia Utente | `UC-04`, `UC-08`, `UC-09`, `UC-12` | `ui.AuleController`, `ui.DocentiController`, `ui.PrenotazioniController`, `ui.DisponibilitaController` (`TableView`) | Verifica manuale GUI |
+| **IU-03** | Interfaccia Utente | Flussi alternativi | `ui.DialogHelper#mostraErrore` e blocchi `catch (DiemSlotException)` nei controller | Verifica manuale GUI |
+| **IU-04** | Interfaccia Utente | `UC-10`, `UC-11`, `UC-16` | `ui.DialogHelper#mostraConflitti`, `ui.PrenotazioniController` | Verifica manuale GUI |
+| **IU-05** | Interfaccia Utente | `UC-03`, `UC-07`, `UC-13`, `UC-14` | `ui.DialogHelper#chiediConferma`, `ui.DialogHelper#chiediModalitaCancellazioneSerie` | Verifica manuale GUI |
+| **IU-06** | Interfaccia Utente | `UC-09`, `UC-10`, `UC-11`, `UC-12` | `ui.PrenotazioniController`, `ui.DisponibilitaController` (`ComboBox` non editabili, `DatePicker`), `service.GestoreArchivio#getAuleFiltro`, `service.GestoreArchivio#getDocentiFiltro` | Verifica manuale GUI |
+| **IU-07** | Interfaccia Utente | `UC-15` | `ui.MainController#aggiornaTutteLeViste`, `service.GestoreArchivio#isUndoDisponibile` | Verifica manuale GUI |
+| **RNF-01** | Non Funzionale | Persistenza | `persistence.FileArchivioRepository` (`StandardCharsets.UTF_8`, file assente → `new Archivio()`) | `TestPersistenza#fileAssente_archivioVuoto`, `TestPersistenza#encodingUTF8_caratteriAccentati` |
+| **RNF-02** | Non Funzionale | Tolleranza guasti | `persistence.FileArchivioRepository#carica`, `persistence.FileArchivioRepository#salva` (`PersistenzaException`) | `TestPersistenza#fileCorrotto_nonAlterato`, `TestPersistenza#permessiNegati_errore` |
+| **RNF-03** | Non Funzionale | Architettura | Separazione package `model`, `service`, `persistence` senza import `javafx.*` | Ispezione import nei package non-UI |
+| **RNF-04** | Non Funzionale | Testabilità | Passaggio di `ArchivioRepository` e `Clock` al costruttore di `service.GestoreArchivio` | Esecuzione `mvn test` |
+| **RNF-05** | Non Funzionale | Prestazioni | Strutture in memoria in `model.Archivio`; scenario di prova: 100 aule, 500 docenti e 20.000 prenotazioni, su desktop dual-core o superiore con almeno 4 GB RAM | `TestPrestazioni#auleLibere_20000Prenotazioni`, `TestPrestazioni#verificaConflitti_20000Prenotazioni`, `TestPrestazioni#filtraggio_20000Prenotazioni`; ciascuna operazione deve completarsi in meno di 1 s |
+| **RNF-06** | Non Funzionale | Portabilità | `java.nio.file.Path`, `StandardCharsets.UTF_8` in `persistence.FileArchivioRepository` e `ui.DIEMSlotApp` | Build (`mvn package`), `mvn test` e avvio GUI su Windows, Linux e macOS |
+| **VIN-01** | Vincolo Progetto | Struttura progetto | Configurazione Maven Java 17 (`pom.xml`) e sorgenti `it.unisa.diemslot.*` | Verifica `pom.xml` (Java 17+) |
+| **VIN-02** | Vincolo Progetto | GUI | Package `it.unisa.diemslot.ui` e viste `.fxml` | Verifica `pom.xml` (JavaFX) |
+| **VIN-03** | Vincolo Progetto | Build | Configurazione `pom.xml` e plugin `javafx-maven-plugin` | `mvn clean compile` |
+| **VIN-04** | Vincolo Progetto | Testing | Suite JUnit 5 in `src/test/java/it/unisa/diemslot/` | `mvn test` |
+| **VIN-05** | Vincolo Progetto | Persistenza | `persistence.FileArchivioRepository` su file locale (`java.io`) | `TestPersistenza#salvataggioSuFileLocale`, assenza dipendenze DBMS |
+| **VIN-06** | Vincolo Progetto | Documentazione | Commenti Doxygen su tutte le classi e i metodi pubblici di `it.unisa.diemslot.*` | Generazione Doxygen senza warning |
+| **VIN-07** | Vincolo Progetto | Versioning | Repository GitHub pubblico con documenti SRS/SDD, sorgenti e test | Verifica repository remoto e commit history |
