@@ -7,14 +7,15 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * Unit test per la classe {@link Docente}.
  */
-public class DocenteTest {
+public class DocenteTest{
     @Test
+    //verifica che il trimming abbia effetto desiderato -> spazi non intaccano il valore della stringa: " ciao  " == "ciao"
     public void testCostruttoreValidoETrim(){
-        Docente docente = new Docente("  mrossi@unisa.it  ", "  Mario  ", "  Rossi  ");
+        Docente docente = new Docente("  lrusso@unisa.it ", "  Luca  ", "Russo  ");
 
-        assertEquals("mrossi@unisa.it", docente.getMail());
-        assertEquals("Mario", docente.getNome());
-        assertEquals("Rossi", docente.getCognome());
+        assertEquals("lrusso@unisa.it", docente.getMail());
+        assertEquals("Luca", docente.getNome());
+        assertEquals("Russo", docente.getCognome());
     }
 
     @Test
@@ -30,25 +31,25 @@ public class DocenteTest {
     @Test
     // mail mal formattata o nulla/vuota deve sollevare eccezione
     public void testCostruttoreEmailNonValida(){
-        assertThrows(DiemSlotException.class, () -> {new Docente(null, "Mario", "Rossi");});
-        assertThrows(DiemSlotException.class, () -> {new Docente("   ", "Mario", "Rossi");});
-        assertThrows(DiemSlotException.class, () -> {new Docente("mrossi@gmail.com", "Mario", "Rossi");});
-        assertThrows(DiemSlotException.class, () -> {new Docente("mrossi@unisa.com", "Mario", "Rossi");});
-        assertThrows(DiemSlotException.class, () -> {new Docente("@unisa.it", "Mario", "Rossi");});
+        assertThrows(DiemSlotException.class, () -> {new Docente(null, "Marco", "Verdi");});
+        assertThrows(DiemSlotException.class, () -> {new Docente("   ", "Marco", "Verdi");});
+        assertThrows(DiemSlotException.class, () -> {new Docente("mverdi@gmail.com", "Marco", "Verdi");});
+        assertThrows(DiemSlotException.class, () -> {new Docente("mverdi@unisa.com", "Marco", "Verdi");});
+        assertThrows(DiemSlotException.class, () -> {new Docente("@unisa.it", "Marco", "Verdi");});
     }
 
     @Test
     // nome mal formattato o nullo/vuoto deve sollevare eccezione
     public void testCostruttoreNomeNonValido() {
-        assertThrows(DiemSlotException.class, () -> {new Docente("mrossi@unisa.it", null, "Rossi");});
-        assertThrows(DiemSlotException.class, () -> {new Docente("mrossi@unisa.it", "   ", "Rossi");});
+        assertThrows(DiemSlotException.class, () -> {new Docente("mgialli@unisa.it", null, "Gialli");});
+        assertThrows(DiemSlotException.class, () -> {new Docente("mgialli@unisa.it", "   ", "Gialli");});
     }
 
     @Test
      // cognome mal formattato o nullo/vuoto deve sollevare eccezione
     public void testCostruttoreCognomeNonValido() {
-        assertThrows(DiemSlotException.class, () -> {new Docente("mrossi@unisa.it", "Mario", null);});
-        assertThrows(DiemSlotException.class, () -> {new Docente("mrossi@unisa.it", "Mario", "");});
+        assertThrows(DiemSlotException.class, () -> {new Docente("srossi@unisa.it", "Simone", null);});
+        assertThrows(DiemSlotException.class, () -> {new Docente("srossi@unisa.it", "Simone", "");});
     }
 
     @Test
