@@ -6,7 +6,7 @@ import java.io.Serializable;
 
 /**
  *
- * @author edo
+ * @author Antoferre917
  */
 public final class Aula implements Serializable{
     private String codice; //lavorando sul dipartimento, il nome aula (Es. pt014, A, ...) sarebbe potuto essere l'id. Si é scelto di lavorare cosi per evitare conflitti in caso di espansione dell'app con classi con stesso nome 

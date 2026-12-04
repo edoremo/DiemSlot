@@ -4,6 +4,11 @@ import it.unisa.diemslot.exception.DiemSlotException;
 import java.util.Objects;
 import java.io.Serializable;
 
+/**
+ *
+ * @author edoremo
+ */
+
 public final class Docente implements Serializable {
     private static final String EMAIL_REGEX ="^[A-Za-z0-9_+&-]+(?:\\.[A-Za-z0-9_+&-]+)*@(?:[A-Za-z0-9-]+\\.)*unisa\\.it$";
     private final String mail;
