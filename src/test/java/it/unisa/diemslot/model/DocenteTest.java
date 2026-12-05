@@ -5,7 +5,12 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Unit test per la classe {@link Docente}.
+ *
+ * @author edoremo
+ */
+
+/**
+ * Unit test per la classe Docente (pkg Model).
  */
 public class DocenteTest{
     @Test
@@ -73,9 +78,9 @@ public class DocenteTest{
         Docente d2 = new Docente("MROSSI@UNISA.IT", "Altro", "Cognome");
         Docente d3 = new Docente("lverdi@unisa.it", "Mario", "Rossi");
 
-        assertEquals(d1, d1); // verifica di riflessibilitá, un oggetto deve essere uguale a se stesso
+        assertEquals(d1, d1); // verifica di riflessibilitá, oggetto x deve essere uguale a se stesso
         assertEquals(d1, d2); //corrispondenza case-insensitive. Due oggetti con la stessa mail sono considerati lo stesso docente
-        assertEquals(d1.hashCode(), d2.hashCode()); //coerenza hashcode, la equals dá true, la hashcode di conseguenza true
+        assertEquals(d1.hashCode(), d2.hashCode()); //coerenza hashcode, se la equals dá true, la hashcode di conseguenza true
         assertNotEquals(d1, d3); //verifica disuguaglianza
         assertNotEquals(d1, null); //confronto deve restituire false secondo la equals, no eccezione Null
         assertNotEquals(d1, "mrossi@unisa.it"); //confronto deve restituire false secondo la equals, no eccezione Cast
