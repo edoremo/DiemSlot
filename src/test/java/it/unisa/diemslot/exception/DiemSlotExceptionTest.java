@@ -5,7 +5,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Test unitari per la classe DiemSlotException.
+ * @author edoremo
+ * Unit test per la classe DiemSlotException.
  *
  * @author
  */
