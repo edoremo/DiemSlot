@@ -38,4 +38,41 @@ public final class ConflittoPrenotazione {
     public LocalDate getDataOccorrenza(){
         return dataOccorrenza;
     }
-
+  /**
+     * @brief Restituisce la prenotazione già esistente in conflitto.
+     * @return Prenotazione esistente.
+     */
+    public Prenotazione getPrenotazioneEsistente(){
+        return prenotazioneEsistente;
+    }
+    /**
+     * @brief Indica se esiste un conflitto sull'aula.
+     * @return True se l'aula è già occupata, false altrimenti.
+     */
+    public boolean isConflittoAula(){
+        return conflittoAula;
+    }
+    /**
+     * @brief Indica se esiste un conflitto sul docente.
+     * @return True se il docente è già impegnato, false altrimenti.
+     */
+    public boolean isConflittoDocente(){
+        return conflittoDocente;
+    }
+    
+    @Override
+    public String toString(){
+        String motivo;
+        
+    if(conflittoAula && conflittoDocente)
+        motivo = "Aula e Docente occupati";
+    
+        else if (conflittoAula) 
+            motivo = "Aula occupata";
+        
+    else
+    motivo = "Docente impegnato";
+    
+    return dataOccorrenza + " | " + motivo + " ("+ prenotazioneEsistente.getCodiceAula() + ", "+ prenotazioneEsistente.getOraInizio() + "-" + prenotazioneEsistente.getOraFine() + ", "+ prenotazioneEsistente.getDenominazione() + ")";
+}
+}
