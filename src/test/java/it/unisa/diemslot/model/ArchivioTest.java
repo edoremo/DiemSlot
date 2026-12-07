@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  *
- * @author edoremo
+ * @author edoremo & Antoferre917
  */
 
 /**
