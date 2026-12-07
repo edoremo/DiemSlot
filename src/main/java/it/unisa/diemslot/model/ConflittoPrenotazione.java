@@ -7,7 +7,7 @@ package it.unisa.diemslot.model;
 
 /**
  *
- * @author gioja
+ * @author giof05
  */
 
 import it.unisa.diemslot.exception.DiemSlotException;
