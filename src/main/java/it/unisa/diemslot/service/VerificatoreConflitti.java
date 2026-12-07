@@ -1,4 +1,3 @@
-//
 package it.unisa.diemslot.service;
 
 import it.unisa.diemslot.exception.DiemSlotException;
@@ -11,9 +10,7 @@ import java.util.List;
 public class VerificatoreConflitti {
     
     /**
-     * @author Antoferre917
-     * 
-     * 
+     * @author karoldemaio
      * @brief Verifica la presenza di conflitti tra prenotazioni candidate ed esistenti.
      *
      * Per ogni prenotazione candidata controlla tutte le prenotazioni già salvate:
@@ -28,7 +25,7 @@ public class VerificatoreConflitti {
      * @throws DiemSlotException Se una delle due collezioni è null oppure se candidate contiene un elemento null.
      */
     
-    public List<ConflittoPrenotazione> trovaConflitti(Collection<Prenotazione> esistenti,Collection<Prenotazione> candidate){
+    public List<ConflittoPrenotazione> trovaConflitti(Collection<Prenotazione> esistenti,Collection<Prenotazione> candidate) {
 
         if(esistenti == null || candidate == null){
             throw new DiemSlotException("Le collezioni di prenotazioni non possono essere nulle.");
@@ -37,15 +34,15 @@ public class VerificatoreConflitti {
         List<ConflittoPrenotazione> conflitti = new ArrayList<>();
 
         for(Prenotazione candidata:candidate){
-            if(candidata == null){
+            if(candidata == null) {
                 throw new DiemSlotException("La collezione contiene una prenotazione candidata nulla.");
             }
-            for(Prenotazione esistente : esistenti){
-                if(esistente != null && esistente.siSovrapponeA(candidata)){
+            for(Prenotazione esistente : esistenti) {
+                if(esistente != null && esistente.siSovrapponeA(candidata) ){ 
                     boolean conflittoAula = esistente.getCodiceAula().equalsIgnoreCase(candidata.getCodiceAula());
                     boolean conflittoDocente = esistente.getMailDocente().equalsIgnoreCase(candidata.getMailDocente());
 
-                    if(conflittoAula || conflittoDocente){
+                    if(conflittoAula || conflittoDocente) {
                         conflitti.add(new ConflittoPrenotazione(candidata.getData(), esistente,conflittoAula,conflittoDocente));
                     }
                 }
