@@ -1,5 +1,8 @@
 package it.unisa.diemslot.exception;
 
+/**
+ * @author karoldemaio
+ */
 import it.unisa.diemslot.model.ConflittoPrenotazione;
 import java.util.ArrayList;
 import java.util.List;
