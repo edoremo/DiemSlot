@@ -324,7 +324,3 @@ public class Archivio implements Serializable{
         return new Archivio(this.aule, this.docenti, this.prenotazioni);
     }
 }
-
-    
-    
-

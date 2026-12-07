@@ -1,5 +1,9 @@
 package it.unisa.diemslot.exception;
 
+/**
+ * @author karoldemaio
+ */
+
 public class PersistenzaException extends DiemSlotException{
     private final boolean archivioCorrotto;
 
