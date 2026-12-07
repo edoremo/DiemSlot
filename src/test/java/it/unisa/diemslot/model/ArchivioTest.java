@@ -32,11 +32,24 @@ public class ArchivioTest{
         archivio = new Archivio();
         aulaDefault = new Aula("AS1", "Aula Magna", "Stecca 7", 0, 150);
         docenteDefault = new Docente("mrossi@unisa.it", "Mario", "Rossi");
-        prenotazioneDefault = creaPrenotazione(aulaDefault, docenteDefault, LocalDate.of(2026, 6, 10), 9, 11);
+        prenotazioneDefault = creaPrenotazione(UUID.randomUUID(), aulaDefault, docenteDefault, LocalDate.of(2026, 6, 10), 9, 11);
     }
 
-    private Prenotazione creaPrenotazione(Aula aula, Docente docente, LocalDate data, int oraInizio, int oraFine){
-        return new Prenotazione(UUID.randomUUID(),null,aula, docente,data,LocalTime.of(oraInizio, 0),LocalTime.of(oraFine, 0),"Lezione");
+    private Prenotazione creaPrenotazione(UUID id, Aula aula, Docente docente, LocalDate data, int oraInizio, int oraFine){
+        return new Prenotazione(
+                id,
+                null,
+                aula.getCodice(),
+                aula.getNome(),
+                docente.getMail(),
+                docente.getNome(),
+                docente.getCognome(),
+                TipoAttivita.LEZIONE,
+                "Lezione",
+                data,
+                LocalTime.of(oraInizio, 0),
+                LocalTime.of(oraFine, 0)
+        );
     }
 
     @Test
@@ -118,7 +131,7 @@ public class ArchivioTest{
     @Test
     // verifica ordinamento cronologico, ricerca per UUID e rimozione selettiva delle prenotazioni
     public void testGestionePrenotazioni(){
-        Prenotazione pTardi = creaPrenotazione(aulaDefault, docenteDefault, LocalDate.of(2026, 6, 15), 14, 16);
+        Prenotazione pTardi = creaPrenotazione(UUID.randomUUID(), aulaDefault, docenteDefault, LocalDate.of(2026, 6, 15), 14, 16);
 
         // inserite in ordine inverso: getPrenotazioni() deve restituirle ordinate
         archivio.aggiungiPrenotazioni(List.of(pTardi, prenotazioneDefault));
@@ -142,10 +155,7 @@ public class ArchivioTest{
     @Test
     // verifica l'atomicità: se un elemento della collezione è null o duplicato, nulla viene inserito
     public void testAggiungiPrenotazioniAtomicita(){
-        Prenotazione pDuplicata = new Prenotazione(
-                prenotazioneDefault.getId(), null, aulaDefault, docenteDefault, LocalDate.of(2026, 6, 12),
-                LocalTime.of(10, 0), LocalTime.of(12, 0), "Altro"
-        );
+        Prenotazione pDuplicata = creaPrenotazione(prenotazioneDefault.getId(), aulaDefault, docenteDefault, LocalDate.of(2026, 6, 12), 10, 12);
 
         // collezione con elemento null -> nessuna prenotazione salvata
         assertThrows(DiemSlotException.class, () -> {
