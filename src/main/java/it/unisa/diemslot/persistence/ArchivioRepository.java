@@ -3,7 +3,7 @@ import it.unisa.diemslot.model.Archivio;
 
 /**
  *
- * @author edo
+ * @author edoremo
  */
 public interface ArchivioRepository{
     Archivio carica();
