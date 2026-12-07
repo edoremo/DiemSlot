@@ -1,6 +1,4 @@
 package it.unisa.diemslot.exception;
-
-
 /**
  *
  * @author edoremo
