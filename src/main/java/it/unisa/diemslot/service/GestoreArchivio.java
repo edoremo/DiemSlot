@@ -265,4 +265,181 @@ public class GestoreArchivio{
         }
         return false;
     }
+    /** 
+    * **********************************
+    * @author karoldemaio 
+    * **********************************
+    */
+    //PRENOTAZIONI********************************************************   
+
+    /**
+     * Inserisce una nuova prenotazione singola verificando l'esistenza di aula e docente
+     * e l'assenza di conflitti temporali con le prenotazioni già registrate.
+     *
+     * @param codiceAula    codice dell'aula da prenotare
+     * @param emailDocente  indirizzo e-mail del docente richiedente
+     * @param tipo          tipologia di attività
+     * @param denominazione descrizione dell'attività
+     * @param data          data della prenotazione
+     * @param inizio        orario di inizio
+     * @param fine          orario di fine
+     * @throws DiemSlotException            se aula o docente non esistono o i parametri non sono validi
+     * @throws ConflittoPrenotazioneException se l'aula o il docente risultano già impegnati nella fascia oraria indicata
+     */
+    public void inserisciPrenotazione(String codiceAula, String emailDocente, TipoAttivita tipo, String denominazione, LocalDate data, LocalTime inizio, LocalTime fine){
+        Aula aula = corrente.trovaAula(codiceAula);
+        if(aula == null) throw new DiemSlotException("Aula non trovata: " + codiceAula);
+    
+        Docente docente = corrente.trovaDocente(emailDocente);
+        if(docente == null) throw new DiemSlotException("Docente non trovato: " + emailDocente);
+    
+        Prenotazione candidata = new Prenotazione(UUID.randomUUID(), null, aula.getCodice(), aula.getNome(), docente.getMail(), docente.getNome(), docente.getCognome(),tipo, denominazione, data, inizio, fine);
+
+        List<ConflittoPrenotazione> conflitti = verificatore.trovaConflitti(corrente.getPrenotazioni(), List.of(candidata));
+        if(!conflitti.isEmpty()) {
+            throw new ConflittoPrenotazioneException(conflitti);
+        }   
+
+        Archivio backup = corrente.copia();
+        try {
+            corrente.aggiungiPrenotazioni(List.of(candidata));
+            repository.salva(corrente);
+            precedente = backup;
+        } catch (RuntimeException e) {
+            corrente = backup;
+            throw e;
+        }
+    }
+    
+    /**
+     * Inserisce in blocco una serie ricorrente a cadenza settimanale tra {@code dataInizio} e {@code dataFine}
+     * (inclusi), condividendo lo stesso {@code idSerie}. Se anche una sola occorrenza presenta conflitti,
+     * nessuna prenotazione della serie viene inserita.
+     *
+     * @param codiceAula    codice dell'aula da prenotare
+     * @param emailDocente  indirizzo e-mail del docente richiedente
+     * @param tipo          tipologia di attività
+     * @param denominazione descrizione dell'attività
+     * @param dataInizio    data della prima occorrenza della serie
+     * @param dataFine      data limite entro cui generare le occorrenze settimanali
+     * @param inizio        orario di inizio di ciascuna occorrenza
+     * @param fine          orario di fine di ciascuna occorrenza
+     * @throws DiemSlotException            se l'intervallo di date non è valido, aula/docente non esistono o i dati sono errati
+     * @throws ConflittoPrenotazioneException se almeno un'occorrenza della serie genera conflitti su aula o docente
+     */
+    public void inserisciPrenotazioneRicorrente(String codiceAula, String emailDocente, TipoAttivita tipo,String denominazione, LocalDate dataInizio, LocalDate dataFine,LocalTime inizio, LocalTime fine){
+        if (dataInizio == null || dataFine == null || dataFine.isBefore(dataInizio)) throw new DiemSlotException("Intervallo date della serie non valido.");
+        
+        Aula aula = corrente.trovaAula(codiceAula);
+        if(aula == null) throw new DiemSlotException("Aula non trovata: " + codiceAula);
+    
+        Docente docente = corrente.trovaDocente(emailDocente);
+        if(docente == null) throw new DiemSlotException("Docente non trovato: " + emailDocente);
+    
+        UUID idSerie = UUID.randomUUID();
+        List<Prenotazione> candidate = new ArrayList<>();
+        
+        for(LocalDate d = dataInizio; !d.isAfter(dataFine); d = d.plusWeeks(1)){
+            candidate.add(new Prenotazione(UUID.randomUUID(), idSerie,aula.getCodice(), aula.getNome(),docente.getMail(), docente.getNome(), docente.getCognome(),tipo, denominazione, d, inizio, fine));
+        }
+
+        List<ConflittoPrenotazione> conflitti = verificatore.trovaConflitti(corrente.getPrenotazioni(), candidate);
+            if(!conflitti.isEmpty()) {
+                throw new ConflittoPrenotazioneException(conflitti);
+            }  
+
+        Archivio backup = corrente.copia();
+        try {
+            corrente.aggiungiPrenotazioni(candidate);
+            repository.salva(corrente);
+            precedente = backup;
+        } catch (RuntimeException e) {
+            corrente = backup;
+            throw e;
+        }
+    }
+    
+    /**
+     * Restituisce l'elenco ordinato delle prenotazioni filtrato opzionalmente per aula, docente e/o data.
+     *
+     * @param codiceAula   codice esatto dell'aula (case-insensitive, ignorato se {@code null} o vuoto)
+     * @param emailDocente e-mail esatta del docente (case-insensitive, ignorata se {@code null} o vuota)
+     * @param data         data specifica della prenotazione (ignorata se {@code null})
+     * @return lista delle {@link Prenotazione} che soddisfano tutti i filtri specificati
+     */
+    public List<Prenotazione> elencaPrenotazioni(String codiceAula, String emailDocente, LocalDate data) {
+        String filtroAula = (codiceAula == null) ? "" : codiceAula.trim();
+        String filtroDocente = (emailDocente == null) ? "" : emailDocente.trim();
+
+        List<Prenotazione> risultati = new ArrayList<>();
+        for (Prenotazione p : corrente.getPrenotazioni()) {
+            if(!filtroAula.isEmpty() && !p.getCodiceAula().equalsIgnoreCase(filtroAula)) continue;
+            if(!filtroDocente.isEmpty() && !p.getMailDocente().equalsIgnoreCase(filtroDocente))  continue;
+            if(data != null && !p.getData().isEqual(data)) continue;
+        
+            risultati.add(p);
+        }
+        return risultati;
+    }
+    
+    /**
+     * Elimina dall'archivio la singola prenotazione identificata da {@code id}.
+     *
+     * @param id identificativo UUID della prenotazione da cancellare
+     * @throws DiemSlotException se non esiste alcuna prenotazione con l'identificativo specificato
+     */
+    public void cancellaPrenotazione(UUID id){
+        Prenotazione esistente=corrente.trovaPrenotazione(id);
+        
+        if(esistente==null) throw new DiemSlotException("La prenotazione da eliminare non esiste");
+        
+        Archivio backup = corrente.copia();
+        try {
+            corrente.rimuoviPrenotazioni(List.of(id));
+            repository.salva(corrente);
+            precedente = backup;
+        } catch (RuntimeException e) {
+            corrente = backup;
+            throw e;
+        }
+    }
+    
+    /**
+     * Elimina la prenotazione identificata da {@code id} e, se appartiene a una serie ricorrente,
+     * cancella tutte le occorrenze della stessa serie a partire dalla data della prenotazione selezionata
+     * (inclusa), lasciando intatte eventuali occorrenze precedenti.
+     *
+     * @param id identificativo UUID della prenotazione da cui avviare la cancellazione
+     * @throws DiemSlotException se la prenotazione specificata non esiste in archivio
+     */
+    public void cancellaSerieDa(UUID id){
+        Prenotazione esistente=corrente.trovaPrenotazione(id);
+        if(esistente==null) throw new DiemSlotException("La/e prenotazione/i da eliminare non esiste/ono");
+        
+        List<UUID> daRimuovere = new ArrayList<>();
+        
+        // prenotazione singola
+        if(esistente.getIdSerie()==null){
+            daRimuovere.add(id);
+        }
+        
+        //serie
+        else{
+            for(Prenotazione p: corrente.getPrenotazioni()){
+                if(p.appartieneASerie(esistente.getIdSerie()) && !p.getData().isBefore(esistente.getData())){
+                    daRimuovere.add(p.getId());
+                }
+            }
+        }
+        Archivio backup = corrente.copia();
+        try {
+            corrente.rimuoviPrenotazioni(daRimuovere);
+            repository.salva(corrente);
+            precedente = backup;
+        } catch (RuntimeException e) {
+            corrente = backup;
+            throw e;
+        }
+    }
+}
     
