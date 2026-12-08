@@ -31,3 +31,33 @@
         gestore.rimuoviAula("L2");
         assertEquals(1, gestore.cercaAule(null, null, null).size());
     }
+    /**
+     * ******************************************************************
+     * @author antoferre917 (test gestione e ricerca docenti)
+     * ******************************************************************
+     */
+
+    @Test
+    // verifica inserimento, modifica, ricerca e blocco rimozione docenti con prenotazioni attive
+    public void testGestioneERicercaDocenti(){
+        gestore.inserisciDocente("ggialli@unisa.it", "Giulio", "Gialli");
+        gestore.inserisciDocente("eneri@unisa.it", "Elena", "Neri");
+
+        gestore.modificaDocente("ggialli@unisa.it", "Giulio Cesare", "Gialli");
+        List<Docente> trovati = gestore.cercaDocenti("cesare");
+        assertEquals(1, trovati.size());
+        assertEquals("Giulio Cesare", trovati.get(0).getNome());
+        assertEquals("ggialli@unisa.it - Giulio Cesare Gialli", gestore.getDocentiFiltro().get("ggialli@unisa.it"));
+
+        // prenotazione attiva su Giulio Gialli -> rimozione bloccata
+        gestore.inserisciAula("B", "Aula B", "Edificio E", 1, 95);
+        gestore.inserisciPrenotazione("B", "ggialli@unisa.it", TipoAttivita.SEMINARIO, "Seminario AI",LocalDate.of(2026, 6, 12), LocalTime.of(15, 0), LocalTime.of(17, 0));
+
+        assertTrue(gestore.haPrenotazioniAttiveDocente("ggialli@unisa.it"));
+        assertThrows(DiemSlotException.class, () -> gestore.rimuoviDocente("ggialli@unisa.it"));
+
+        // Elena Neri non ha prenotazioni -> rimozione consentita
+        gestore.rimuoviDocente("eneri@unisa.it");
+        assertEquals(1, gestore.cercaDocenti(null).size());
+    }
+
