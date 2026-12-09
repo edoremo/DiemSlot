@@ -573,3 +573,230 @@ public class MainController{
     private void onEsci(){
         Platform.exit();
     }
+/**
+     * ****************************************************************************
+     * @author antoferre917: gestione docenti, aule, disponibilità e parsing orari
+     * ****************************************************************************
+     */
+
+    // GESTIONE DOCENTI
+
+    /**
+     * Filtra la tabella dei docenti in base alla chiave digitata.
+     */
+    @FXML
+    private void onCercaDocenti(){
+        if (gestore == null) return;
+
+        tblDocenti.setItems(FXCollections.observableArrayList(gestore.cercaDocenti(txtCercaDocente.getText())));
+    }
+
+    /**
+     * Inserisce un nuovo docente in archivio utilizzando i dati inseriti nella scheda.
+     */
+    @FXML
+    private void onInserisciDocente(){
+        try{
+            gestore.inserisciDocente(txtDocEmail.getText(), txtDocNome.getText(), txtDocCognome.getText());
+            onPulisciFormDocente();
+            aggiornaTutto();
+            DialogHelper.mostraInfo("Docente aggiunto", "Il docente è stato inserito in archivio.");
+        } 
+        catch (DiemSlotException e){
+            DialogHelper.mostraErrore("Errore inserimento docente", e.getMessage());
+        }
+    }
+
+    /**
+     * Aggiorna nome e cognome del docente selezionato nella scheda.
+     */
+    @FXML
+    private void onModificaDocente(){
+        try{
+            gestore.modificaDocente(txtDocEmail.getText(), txtDocNome.getText(), txtDocCognome.getText());
+            onPulisciFormDocente();
+            aggiornaTutto();
+            DialogHelper.mostraInfo("Docente aggiornato", "I dati del docente sono stati modificati correttamente.");
+        } catch (DiemSlotException e) {
+            DialogHelper.mostraErrore("Errore modifica docente!", e.getMessage());
+        }
+    }
+
+    /**
+     * Rimuove il docente selezionato dalla tabella previa conferma dell'utente.
+     */
+    @FXML
+    private void onEliminaDocente(){
+        Docente sel = tblDocenti.getSelectionModel().getSelectedItem();
+        if (sel == null) {
+            DialogHelper.mostraErrore("X Nessuna selezione", "Seleziona un docente dalla tabella.");
+            return;
+        }
+        if (!DialogHelper.conferma("Conferma eliminazione", "Vuoi rimuovere il docente " + sel.getMail() + "?")) {
+            return;
+        }
+        try {
+            gestore.rimuoviDocente(sel.getMail());
+            onPulisciFormDocente();
+            aggiornaTutto();
+        } catch (DiemSlotException e){
+            DialogHelper.mostraErrore("Impossibile eliminare", e.getMessage());
+        }
+    }
+
+    /**
+     * Azzera la selezione della tabella docenti e ripulisce i campi del modulo.
+     */
+    @FXML
+    private void onPulisciFormDocente(){
+        tblDocenti.getSelectionModel().clearSelection();
+        txtDocEmail.clear();
+        txtDocEmail.setEditable(true);
+        txtDocNome.clear();
+        txtDocCognome.clear();
+    }
+
+    // ==================== GESTIONE AULE ====================
+
+    /**
+     * Filtra dinamicamente la tabella delle aule per codice, nome e capienza minima.
+     */
+    @FXML
+    private void onCercaAule(){
+        if(gestore == null) return;
+        try{
+            Integer capMin = null;
+            String capTxt = txtCapienzaMin.getText();
+
+            if (capTxt != null && !capTxt.trim().isEmpty()) 
+                capMin = Integer.parseInt(capTxt.trim());
+            
+            tblAule.setItems(FXCollections.observableArrayList(
+                    gestore.cercaAule(txtCercaAulaCodice.getText(), txtCercaAulaNome.getText(), capMin)));
+        } catch (NumberFormatException e){
+            DialogHelper.mostraErrore("Capienza non valida", "Inserisci un numero intero per la capienza minima.");
+        }
+    }
+
+    /**
+     * Mostra nella tabella delle aule solo quelle libere nella data,
+     * fascia oraria e capienza minima inserite.
+     */
+    @FXML
+    private void onCercaAuleDisponibili(){
+        try{
+            LocalDate data = dpDispData.getValue();
+            LocalTime inizio = parseOra(txtDispInizio.getText(), "inizio");
+            LocalTime fine = parseOra(txtDispFine.getText(), "fine");
+
+            Integer capMin = null;
+            String capTxt = txtCapienzaMin.getText();
+            if (capTxt != null && !capTxt.trim().isEmpty()) 
+                capMin = Integer.parseInt(capTxt.trim());
+            
+
+            List<Aula> libere = gestore.cercaAuleDisponibili(data, inizio, fine, capMin);
+            tblAule.setItems(FXCollections.observableArrayList(libere));
+
+        }catch (NumberFormatException ex) {
+            DialogHelper.mostraErrore("Capienza non valida", "Inserisci un numero intero per la capienza minima.");
+        
+        }catch (DiemSlotException ex) {
+            DialogHelper.mostraErrore("Verifica disponibilità", ex.getMessage());
+        }
+    }
+
+    /**
+     * Inserisce una nuova aula in archivio validando i valori di piano e capienza.
+     */
+    @FXML
+    private void onInserisciAula(){
+        try{
+            int piano = Integer.parseInt(txtAulaPiano.getText().trim());
+            int capienza = Integer.parseInt(txtAulaCapienza.getText().trim());
+            gestore.inserisciAula(txtAulaCodice.getText(), txtAulaNome.getText(), txtAulaEdificio.getText(), piano, capienza);
+            onPulisciFormAula();
+            aggiornaTutto();
+            DialogHelper.mostraInfo("Aula aggiunta", "L'aula è stata inserita in archivio.");
+        }catch (NumberFormatException e) {
+            DialogHelper.mostraErrore("Valore numerico non valido", "Piano e capienza devono essere numeri interi.");
+        }catch (DiemSlotException e) {
+            DialogHelper.mostraErrore("Errore inserimento aula", e.getMessage());
+        }
+    }
+
+    /**
+     * Aggiorna i dati dell'aula selezionata validando i valori numerici di piano e capienza.
+     */
+    @FXML
+    private void onModificaAula(){
+        try{
+            int piano = Integer.parseInt(txtAulaPiano.getText().trim());
+            int capienza = Integer.parseInt(txtAulaCapienza.getText().trim());
+            gestore.modificaAula(txtAulaCodice.getText(), txtAulaNome.getText(), txtAulaEdificio.getText(), piano, capienza);
+            onPulisciFormAula();
+            aggiornaTutto();
+            DialogHelper.mostraInfo("Aula aggiornata", "I dati dell'aula sono stati modificati.");
+        }catch (NumberFormatException e) {
+            DialogHelper.mostraErrore("Valore numerico non valido", "Piano e capienza devono essere numeri interi.");
+        }catch (DiemSlotException e) {
+            DialogHelper.mostraErrore("Errore modifica aula", e.getMessage());
+        }
+    }
+
+    /**
+     * Rimuove l'aula selezionata dalla tabella previa conferma dell'utente.
+     */
+    @FXML
+    private void onEliminaAula(){
+        Aula sel = tblAule.getSelectionModel().getSelectedItem();
+        if(sel == null) {
+            DialogHelper.mostraErrore("Nessuna selezione", "Seleziona un'aula dalla tabella.");
+            return;
+        }
+        if(!DialogHelper.conferma("Conferma eliminazione", "Vuoi rimuovere l'aula " + sel.getCodice() + "?")) {
+            return;
+        }
+        try{
+            gestore.rimuoviAula(sel.getCodice());
+            onPulisciFormAula();
+            aggiornaTutto();
+        }
+        catch (DiemSlotException ex) {
+            DialogHelper.mostraErrore("Impossibile eliminare", ex.getMessage());
+        }
+    }
+
+    /**
+     * Azzera la selezione della tabella aule e ripulisce tutti i campi della scheda riabilitando il codice.
+     */
+    @FXML
+    private void onPulisciFormAula(){
+        tblAule.getSelectionModel().clearSelection();
+        txtAulaCodice.clear();
+        txtAulaCodice.setEditable(true);
+        txtAulaNome.clear();
+        txtAulaEdificio.clear();
+        txtAulaPiano.clear();
+        txtAulaCapienza.clear();
+    }
+
+    /**
+     * Converte una stringa in formato {@code HH:mm} in un oggetto {@link LocalTime}.
+     *
+     * @param testo     stringa inserita dall'utente
+     * @param etichetta descrizione del campo ("inizio" o "fine") usata nei messaggi d'errore
+     * @return oggetto {@link LocalTime} corrispondente
+     * @throws DiemSlotException se la stringa è vuota o non rispetta il formato {@code HH:mm}
+     */
+    private LocalTime parseOra(String testo, String etichetta){
+        if(testo ==null || testo.trim().isEmpty()) {
+            throw new DiemSlotException("Inserisci l'ora di " + etichetta + " (formato HH:mm - es. 09:30).");
+        }
+        try{
+            return LocalTime.parse(testo.trim(), FMT_ORA);
+        }catch (DateTimeParseException ex) {
+            throw new DiemSlotException("Formato ora di " + etichetta + " non é valido (usa HH:mm, es. 09:00).");
+        }
+    }
+}
