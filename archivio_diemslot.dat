@@ -1,0 +1,21 @@
+DIEMSLOT_ARCHIVE_V1
+AULE|6
+AULA|PT014|PT014|F4|0|85
+AULA|Ex-Cues|Ex-Cues|E|0|110
+AULA|B|B|E2|0|80
+AULA|A|A|E2|0|80
+AULA|102|Aula 102|E1|1|50
+AULA|Infografica|Aula Infografica|E1|2|160
+DOCENTI|3
+DOCENTE|m.violi@unisa.it|Mario|Violi
+DOCENTE|d.rossi2@unisa.it|Davide|Rossi
+DOCENTE|r.chiari10@unisa.it|Roberto|Chiari
+PRENOTAZIONI|8
+PRENOTAZIONE|d6afb7a1-bba6-4131-b4d9-ab1eb695d455||PT014|PT014|r.chiari10@unisa.it|Roberto|Chiari|LEZIONE|Programmazione ad Oggetti|2026-12-09|10:30|12:30
+PRENOTAZIONE|25ccd576-139d-4bd3-953e-c0866035c4c2||PT014|PT014|d.rossi2@unisa.it|Davide|Rossi|LEZIONE|Ingegneria del Software|2026-12-09|16:30|18:30
+PRENOTAZIONE|53e3d785-af46-45b3-8c03-4fdc4bf810b5||Infografica|Aula Infografica|m.violi@unisa.it|Mario|Violi|ESAME|Esame di Analisi II|2026-12-09|17:00|18:30
+PRENOTAZIONE|e06ddcc8-fafc-49ba-8ab6-c9bf85a8c593|a3a72119-225a-44ee-8b11-639642f53d79|Ex-Cues|Ex-Cues|d.rossi2@unisa.it|Davide|Rossi|LEZIONE|Programmazione Java Avanzata|2026-12-10|08:30|10:30
+PRENOTAZIONE|295010c3-b6fa-4cba-b223-0a513e28a851|a3a72119-225a-44ee-8b11-639642f53d79|Ex-Cues|Ex-Cues|d.rossi2@unisa.it|Davide|Rossi|LEZIONE|Programmazione Java Avanzata|2026-12-17|08:30|10:30
+PRENOTAZIONE|5463e03a-15f4-4710-a1f7-947145dcf048|a3a72119-225a-44ee-8b11-639642f53d79|Ex-Cues|Ex-Cues|d.rossi2@unisa.it|Davide|Rossi|LEZIONE|Programmazione Java Avanzata|2026-12-24|08:30|10:30
+PRENOTAZIONE|2a9869ed-44a1-4717-9f12-e96c05179d83|a3a72119-225a-44ee-8b11-639642f53d79|Ex-Cues|Ex-Cues|d.rossi2@unisa.it|Davide|Rossi|LEZIONE|Programmazione Java Avanzata|2026-12-31|08:30|10:30
+PRENOTAZIONE|6d966ef7-03d1-44b8-967e-ef15b21453fc|a3a72119-225a-44ee-8b11-639642f53d79|Ex-Cues|Ex-Cues|d.rossi2@unisa.it|Davide|Rossi|LEZIONE|Programmazione Java Avanzata|2027-01-07|08:30|10:30
