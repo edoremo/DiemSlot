@@ -63,25 +63,34 @@
                <Region VBox.vgrow="ALWAYS" />
    
                <!-- Pulsanti SOLO A ICONE sul fondo (Undo ed Esci) -->
-               <HBox alignment="CENTER_LEFT" spacing="16.0">
-                   <padding>
-                       <Insets left="28.0" right="20.0" top="10.0" />
-                   </padding>
-      <children>
-      
-                      <Button fx:id="btnEsci" onAction="#onEsci" prefHeight="38.0" prefWidth="38.0" style="-fx-background-color: transparent; -fx-border-color: #FFFFFF; -fx-border-width: 1.5; -fx-border-radius: 50; -fx-background-radius: 50; -fx-text-fill: #FFFFFF; -fx-font-size: 15px; -fx-padding: 0; -fx-cursor: hand;" text="⏻">
-                          <tooltip>
-                              <Tooltip text="Esci dal programma" />
-                          </tooltip>
-                      </Button>
-      
-                        <Button fx:id="btnUndo" onAction="#onAnnullaModifica" prefHeight="38.0" prefWidth="38.0" style="-fx-background-color: transparent; -fx-border-color: #FFFFFF; -fx-border-width: 1.5; -fx-border-radius: 50; -fx-background-radius: 50; -fx-text-fill: #FFFFFF; -fx-font-size: 16px; -fx-padding: 0; -fx-cursor: hand;" text="↶">
-                          <tooltip>
-                              <Tooltip text="Annulla ultima operazione" />
-                          </tooltip>
-                      </Button>
-      </children>
-               </HBox>
+               <!-- Pulsanti SOLO A ICONE + Orologio di sistema sul fondo -->
+<HBox alignment="CENTER_LEFT" spacing="14.0">
+    <padding>
+        <Insets left="28.0" right="24.0" top="10.0" />
+    </padding>
+    <children>
+        <Button fx:id="btnEsci" onAction="#onEsci" prefHeight="38.0" prefWidth="38.0" style="-fx-background-color: transparent; -fx-border-color: #FFFFFF; -fx-border-width: 1.5; -fx-border-radius: 50; -fx-background-radius: 50; -fx-text-fill: #FFFFFF; -fx-font-size: 15px; -fx-padding: 0; -fx-cursor: hand;" text="⏻">
+            <tooltip>
+                <Tooltip text="Esci dal programma" />
+            </tooltip>
+        </Button>
+
+        <Button fx:id="btnUndo" onAction="#onAnnullaModifica" prefHeight="38.0" prefWidth="38.0" style="-fx-background-color: transparent; -fx-border-color: #FFFFFF; -fx-border-width: 1.5; -fx-border-radius: 50; -fx-background-radius: 50; -fx-text-fill: #FFFFFF; -fx-font-size: 16px; -fx-padding: 0; -fx-cursor: hand;" text="↶">
+            <tooltip>
+                <Tooltip text="Annulla ultima operazione" />
+            </tooltip>
+        </Button>
+
+        <Region HBox.hgrow="ALWAYS" />
+
+        <VBox alignment="CENTER_RIGHT" spacing="1.0">
+            <children>
+                <Label fx:id="lblOrologio" style="-fx-font-family: 'Segoe UI'; -fx-font-size: 18px; -fx-font-weight: lighter; -fx-text-fill: #FFFFFF;" text="00:00" />
+                <Label fx:id="lblDataSistema" style="-fx-font-family: 'Segoe UI'; -fx-font-size: 11px; -fx-text-fill: #E2D9F3;" text="01/01/2026" />
+            </children>
+        </VBox>
+    </children>
+</HBox>
            </children>
         </VBox>
     </left>

@@ -20,6 +20,9 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
+import javafx.animation.Animation;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -573,6 +576,24 @@ public class MainController{
     private void onEsci(){
         Platform.exit();
     }
+    
+    @FXML private Label lblOrologio;
+    @FXML private Label lblDataSistema;
+    
+    /**
+ * Avvia un timer JavaFX che aggiorna ogni secondo l'ora e la data di sistema nella sidebar.
+ */
+private void avviaOrologio() {
+    Runnable aggiorna = () -> {
+        lblOrologio.setText(LocalTime.now().format(FMT_ORA));
+        lblDataSistema.setText(LocalDate.now().format(FMT_DATA));
+    };
+    aggiorna.run();
+
+    Timeline clock = new Timeline(new KeyFrame(Duration.seconds(1), e -> aggiorna.run()));
+    clock.setCycleCount(Animation.INDEFINITE);
+    clock.play();
+}
 /**
      * ****************************************************************************
      * @author antoferre917: gestione docenti, aule, disponibilità e parsing orari
