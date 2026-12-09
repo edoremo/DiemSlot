@@ -23,6 +23,8 @@ import javafx.util.Duration;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -145,6 +147,7 @@ public class MainController{
         configuraTabelle();
         configuraEffettiHover();
         configuraSelezioneTabelle();
+        avviaOrologio();
         cmbPrenTipo.setItems(FXCollections.observableArrayList(TipoAttivita.values()));
     }
 
@@ -583,16 +586,24 @@ public class MainController{
     /**
  * Avvia un timer JavaFX che aggiorna ogni secondo l'ora e la data di sistema nella sidebar.
  */
-private void avviaOrologio() {
-    Runnable aggiorna = () -> {
-        lblOrologio.setText(LocalTime.now().format(FMT_ORA));
-        lblDataSistema.setText(LocalDate.now().format(FMT_DATA));
-    };
-    aggiorna.run();
+/**
+ * Sincronizza le etichette di ora e data nella sidebar con l'orologio di sistema,
+ * aggiornandole automaticamente ogni secondo.
+ */
+    private void avviaOrologio() {
+        if (lblOrologio == null || lblDataSistema == null) return;
 
-    Timeline clock = new Timeline(new KeyFrame(Duration.seconds(1), e -> aggiorna.run()));
-    clock.setCycleCount(Animation.INDEFINITE);
-    clock.play();
+        Runnable aggiorna = () -> {
+            ZonedDateTime adesso = ZonedDateTime.now(ZoneId.systemDefault());
+            lblOrologio.setText(adesso.format(FMT_ORA));
+            lblDataSistema.setText(adesso.format(FMT_DATA));
+        };
+
+    aggiorna.run(); // Imposta subito l'ora reale all'apertura della finestra
+
+    Timeline timeline = new Timeline(new KeyFrame(Duration.seconds(1), e -> aggiorna.run()));
+    timeline.setCycleCount(Animation.INDEFINITE);
+    timeline.play();
 }
 /**
      * ****************************************************************************
