@@ -436,3 +436,140 @@ public class MainController{
             DialogHelper.mostraErrore("Errore eliminazione", ex.getMessage());
         }
     }
+    /**
+     * **********************
+     * @author karoldemaio (navigazione sidebar, transizioni e Undo/uscita)
+     * **********************
+     */
+
+    // ==================== NAVIGAZIONE SIDEBAR & ANIMAZIONE  ====================
+
+    /**
+     * Evidenzia il pulsante attivo nella barra di navigazione laterale (colore sfumato).
+     *
+     * @param attivo pulsante della sezione corrente
+     */
+    private void attivaVoceMenu(Button attivo){
+        String stileInattivo = "-fx-background-color: transparent; -fx-background-radius: 0; -fx-text-fill: #E2D9F3; -fx-font-family: 'Segoe UI'; -fx-font-size: 15px; -fx-cursor: hand;";
+        String stileAttivo = "-fx-background-color: #4617B4; -fx-background-radius: 0; -fx-text-fill: #FFFFFF; -fx-font-family: 'Segoe UI'; -fx-font-size: 15px; -fx-cursor: hand;";
+
+        for(Button b : List.of(btnNavOggi, btnNavAttive, btnNavStorico, btnNavDocenti, btnNavAule)){
+            b.setStyle(b == attivo ? stileAttivo : stileInattivo);
+        }
+    }
+
+    /**
+     * Rende visibile il pannello selezionato nascondendo gli altri e applica
+     * una transizione animata.
+     *
+     * @param target nodo da visualizzare nell'area centrale
+     */
+    private void mostraPannello(Node target){
+        for(Node n : List.of(panePrenotazioni, paneDocenti, paneAule)){
+            boolean vis = (n == target);
+            n.setVisible(vis);
+            n.setManaged(vis);
+        }
+
+        target.setOpacity(0);
+        target.setTranslateX(22);
+
+        FadeTransition fade = new FadeTransition(Duration.millis(200), target);
+        fade.setFromValue(0.0);
+        fade.setToValue(1.0);
+
+        TranslateTransition slide = new TranslateTransition(Duration.millis(200), target);
+        slide.setFromX(22);
+        slide.setToX(0);
+
+        new ParallelTransition(fade, slide).play();
+    }
+
+    /**
+     * Attiva la vista delle prenotazioni odierne nascondendo la barra dei filtri avanzati.
+     */
+    @FXML
+    private void onMostraOggi(){
+        modalitaCorrente = ModalitaPrenotazioni.OGGI;
+        lblTitoloPrenotazioni.setText("Oggi");
+        boxFiltriPrenotazioni.setVisible(false);
+        boxFiltriPrenotazioni.setManaged(false);
+
+        attivaVoceMenu(btnNavOggi);
+        mostraPannello(panePrenotazioni);
+        ricaricaTabellaPrenotazioni();
+    }
+
+    /**
+     * Attiva la vista delle prenotazioni attive (in corso o future) abilitando i filtri.
+     */
+    @FXML
+    private void onMostraAttive(){
+        modalitaCorrente = ModalitaPrenotazioni.ATTIVE;
+        lblTitoloPrenotazioni.setText("Prenotazioni attive");
+        boxFiltriPrenotazioni.setVisible(true);
+        boxFiltriPrenotazioni.setManaged(true);
+
+        attivaVoceMenu(btnNavAttive);
+        mostraPannello(panePrenotazioni);
+        ricaricaTabellaPrenotazioni();
+    }
+
+    /**
+     * Attiva la vista dello storico completo delle prenotazioni abilitando i filtri.
+     */
+    @FXML
+    private void onMostraStorico(){
+        modalitaCorrente = ModalitaPrenotazioni.STORICO;
+        lblTitoloPrenotazioni.setText("Storico");
+        boxFiltriPrenotazioni.setVisible(true);
+        boxFiltriPrenotazioni.setManaged(true);
+
+        attivaVoceMenu(btnNavStorico);
+        mostraPannello(panePrenotazioni);
+        ricaricaTabellaPrenotazioni();
+    }
+
+    /**
+     * Passa alla sezione di gestione dei docenti e aggiorna la tabella.
+     */
+    @FXML
+    private void onMostraDocenti(){
+        attivaVoceMenu(btnNavDocenti);
+        mostraPannello(paneDocenti);
+        onCercaDocenti();
+    }
+
+    /**
+     * Passa alla sezione di gestione e verifica disponibilità delle aule.
+     */
+    @FXML
+    private void onMostraAule(){
+        attivaVoceMenu(btnNavAule);
+        mostraPannello(paneAule);
+        onCercaAule();
+    }
+
+    /**
+     * Annulla l'ultima operazione di modifica effettuata sull'archivio (Undo)
+     * e aggiorna tutte le viste.
+     */
+    @FXML
+    private void onAnnullaModifica(){
+        try{
+            gestore.annullaUltimaOperazione();
+            aggiornaTutto();
+            DialogHelper.mostraInfo("Operazione annullata", "È stato ripristinato lo stato precedente.");
+        }
+        catch (DiemSlotException e){
+            DialogHelper.mostraErrore("Annulla", e.getMessage());
+        }
+    }
+
+    /**
+     * Termina l'app.
+     */
+    @FXML
+    private void onEsci(){
+        Platform.exit();
+    }
