@@ -7,6 +7,7 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.image.*?>
 
+<!-- UI realizzata con scene builder e alcuni fix da codice, autori: antoferre917, karoldemaio, edoremo, giof05 -->
 <BorderPane prefHeight="720.0" prefWidth="1180.0" style="-fx-background-color: #FFFFFF; -fx-font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unisa.diemslot.ui.MainController">
 
     <left>
@@ -67,8 +68,6 @@
                        <Insets left="28.0" right="20.0" top="10.0" />
                    </padding>
       <children>
-      
-                    
       
                       <Button fx:id="btnEsci" onAction="#onEsci" prefHeight="38.0" prefWidth="38.0" style="-fx-background-color: transparent; -fx-border-color: #FFFFFF; -fx-border-width: 1.5; -fx-border-radius: 50; -fx-background-radius: 50; -fx-text-fill: #FFFFFF; -fx-font-size: 15px; -fx-padding: 0; -fx-cursor: hand;" text="⏻">
                           <tooltip>
