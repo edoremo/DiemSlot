@@ -78,5 +78,56 @@ public final class DialogHelper{
         alert.showAndWait();
     }
 
+     /**
+      * @author edoremo
+     * Mostra una finestra di conferma con pulsanti "Sì" e "No" e attende la risposta dell'utente.
+     *
+     * @param titolo    titolo della finestra di dialogo
+     * @param messaggio domanda o messaggio di conferma da mostrare
+     * @return {@code true} se l'utente seleziona "Sì", {@code false} altrimenti
+     */
+    public static boolean conferma(String titolo, String messaggio){
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle(titolo);
+        alert.setHeaderText(null);
+        alert.setContentText(messaggio);
+
+        ButtonType btnSi = new ButtonType("Sì", ButtonBar.ButtonData.YES);
+        ButtonType btnNo = new ButtonType("No", ButtonBar.ButtonData.NO);
+        alert.getButtonTypes().setAll(btnSi, btnNo);
+
+        Optional<ButtonType> scelta = alert.showAndWait();
+        return scelta.isPresent() && scelta.get() == btnSi;
+    }
+
+    /**
+     * Mostra una finestra di dialogo per scegliere la modalità di eliminazione
+     * di una prenotazione appartenente a una serie ricorrente (usa classe enum).
+     *
+     * @return valore di {@link SceltaCancellazioneSerie} corrispondente all'opzione selezionata dall'utente
+     */
+    public static SceltaCancellazioneSerie chiediCancellazioneSerie(){
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle("Elimina prenotazione ricorrente");
+        alert.setHeaderText("Questa prenotazione fa parte di una serie ricorrente.");
+        alert.setContentText("Cosa vuoi eliminare?");
+
+        ButtonType btnSingola = new ButtonType("Solo questa occorrenza");
+        ButtonType btnSerie = new ButtonType("Questa e tutte le successive");
+        ButtonType btnAnnulla = new ButtonType("Annulla", ButtonBar.ButtonData.CANCEL_CLOSE);
+
+        alert.getButtonTypes().setAll(btnSingola, btnSerie, btnAnnulla);
+
+        Optional<ButtonType> scelta = alert.showAndWait();
+        if(scelta.isPresent())
+            if(scelta.get() == btnSingola)
+                return SceltaCancellazioneSerie.SOLO_OCCORRENZA; 
+            
+            else if(scelta.get() == btnSerie)
+                return SceltaCancellazioneSerie.OCCORRENZA_e_SUCCESSIVE; 
+                
+        return SceltaCancellazioneSerie.ANNULLA;
+    }
+}
 
 

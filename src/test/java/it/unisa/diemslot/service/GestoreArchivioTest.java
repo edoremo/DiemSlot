@@ -137,4 +137,44 @@ public class GestoreArchivioTest{
         gestore.rimuoviDocente("eneri@unisa.it");
         assertEquals(1, gestore.cercaDocenti(null).size());
     }
+    
+    /**
+     * ******************************************************************
+     * @author edoremo (test prenotazioni singole, ricorrenti e cancellazioni)
+     * ******************************************************************
+     */
+
+    @Test
+    // verifica prenotazioni singole, conflitti, serie ricorrenti e cancellazione singola o da data
+    public void testPrenotazioniSingoleRicorrentiECancellazione(){
+        gestore.inserisciAula("B", "Aula B", "Edificio E", 1, 95);
+        gestore.inserisciDocente("ggialli@unisa.it", "Giulio", "Gialli");
+
+        LocalDate inizioSerie = LocalDate.of(2026, 6, 15);
+        LocalDate fineSerie = LocalDate.of(2026, 6, 29); // 3 occorrenze settimanali: 15, 22, 29 giugno
+
+        gestore.inserisciPrenotazioneRicorrente("B", "ggialli@unisa.it", TipoAttivita.LEZIONE,
+                "Algoritmi", inizioSerie, fineSerie, LocalTime.of(9, 0), LocalTime.of(11, 0));
+
+        List<Prenotazione> serie = gestore.elencaPrenotazioni("B", "ggialli@unisa.it", null);
+        assertEquals(3, serie.size());
+
+        // tentativo di inserimento in conflitto con la prima lezione della serie
+        assertThrows(ConflittoPrenotazioneException.class, () ->
+                gestore.inserisciPrenotazione("B", "ggialli@unisa.it", TipoAttivita.ESAME,
+                        "Appello", inizioSerie, LocalTime.of(10, 0), LocalTime.of(12, 0))
+        );
+
+        // cancellaSerieDa sulla seconda occorrenza (22 giugno): restano solo quella del 15 giugno
+        gestore.cancellaSerieDa(serie.get(1).getId());
+        List<Prenotazione> rimaste = gestore.elencaPrenotazioni("B", null, null);
+        assertEquals(1, rimaste.size());
+        assertEquals(inizioSerie, rimaste.get(0).getData());
+
+        // cancellazione della singola prenotazione rimasta
+        gestore.cancellaPrenotazione(rimaste.get(0).getId());
+        assertTrue(gestore.elencaPrenotazioni(null, null, null).isEmpty());
+        assertThrows(DiemSlotException.class, () -> gestore.cancellaPrenotazione(rimaste.get(0).getId()));
+    }
+}
 
