@@ -23,13 +23,13 @@ I docenti sono entitá gestite dal sistema (non utenti che vi accedono) e non é
 ## Tecnologie
 |  | Strumento |
 |---|---|
-| Linguaggio | Java 1.8 |
+| Linguaggio | Java |
 | Interfaccia grafica | JavaFX |
 | Build | Maven |
 | Test | JUnit |
 | Documentazione del codice | Doxygen |
 | Versionamento | Git / GitHub |
-| Scrittura documenti | MarkDown / LaTex | 
+| Scrittura documenti | Markdown  | 
 
 
 ## Documentazione del progetto
