@@ -1,95 +1,89 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import java.lang.*?>
+<?import javafx.geometry.*?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.image.*?>
 
-<BorderPane prefHeight="720.0" prefWidth="1180.0"
-            style="-fx-background-color: #FFFFFF; -fx-font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;"
-            xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="it.unisa.diemslot.ui.MainController">
+<BorderPane prefHeight="720.0" prefWidth="1180.0" style="-fx-background-color: #FFFFFF; -fx-font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unisa.diemslot.ui.MainController">
 
     <left>
         <VBox prefWidth="280.0" spacing="2.0" style="-fx-background-color: #1D004C;">
             <padding>
                 <Insets bottom="22.0" left="0.0" right="0.0" top="28.0" />
             </padding>
-
-           <HBox alignment="CENTER_LEFT">
-                <padding>
-                    <Insets bottom="26.0" left="28.0" right="24.0" top="0.0" />
-                </padding>
-                 <ImageView fitHeight="52.0" fitWidth="210.0" pickOnBounds="true" preserveRatio="true">
-                    <image>
-                        <Image url="logoTopApp.png" />
-                    </image>
-                </ImageView>
-            </HBox>
-
-            <Button fx:id="btnNavOggi" alignment="CENTER_LEFT" maxWidth="Infinity"
-                    onAction="#onMostraOggi"
-                    style="-fx-background-color: #4617B4; -fx-background-radius: 0; -fx-text-fill: #FFFFFF; -fx-font-family: 'Segoe UI'; -fx-font-size: 15px; -fx-cursor: hand;"
-                    text="Oggi">
-                <padding><Insets bottom="11.0" left="28.0" right="20.0" top="11.0" /></padding>
-            </Button>
-
-            <Button fx:id="btnNavAttive" alignment="CENTER_LEFT" maxWidth="Infinity"
-                    onAction="#onMostraAttive"
-                    style="-fx-background-color: transparent; -fx-background-radius: 0; -fx-text-fill: #E2D9F3; -fx-font-family: 'Segoe UI'; -fx-font-size: 15px; -fx-cursor: hand;"
-                    text="Prenotazioni attive">
-                <padding><Insets bottom="11.0" left="28.0" right="20.0" top="11.0" /></padding>
-            </Button>
-
-            <Button fx:id="btnNavStorico" alignment="CENTER_LEFT" maxWidth="Infinity"
-                    onAction="#onMostraStorico"
-                    style="-fx-background-color: transparent; -fx-background-radius: 0; -fx-text-fill: #E2D9F3; -fx-font-family: 'Segoe UI'; -fx-font-size: 15px; -fx-cursor: hand;"
-                    text="Storico prenotazioni">
-                <padding><Insets bottom="11.0" left="28.0" right="20.0" top="11.0" /></padding>
-            </Button>
-
-            <Button fx:id="btnNavDocenti" alignment="CENTER_LEFT" maxWidth="Infinity"
-                    onAction="#onMostraDocenti"
-                    style="-fx-background-color: transparent; -fx-background-radius: 0; -fx-text-fill: #E2D9F3; -fx-font-family: 'Segoe UI'; -fx-font-size: 15px; -fx-cursor: hand;"
-                    text="Docenti">
-                <padding><Insets bottom="11.0" left="28.0" right="20.0" top="11.0" /></padding>
-            </Button>
-
-            <Button fx:id="btnNavAule" alignment="CENTER_LEFT" maxWidth="Infinity"
-                    onAction="#onMostraAule"
-                    style="-fx-background-color: transparent; -fx-background-radius: 0; -fx-text-fill: #E2D9F3; -fx-font-family: 'Segoe UI'; -fx-font-size: 15px; -fx-cursor: hand;"
-                    text="Aule">
-                <padding><Insets bottom="11.0" left="28.0" right="20.0" top="11.0" /></padding>
-            </Button>
-
-            <Region VBox.vgrow="ALWAYS" />
-
-            <!-- Pulsanti SOLO A ICONE sul fondo (Undo ed Esci) -->
-            <HBox alignment="CENTER_LEFT" spacing="16.0">
-                <padding>
-                    <Insets left="28.0" right="20.0" top="10.0" />
-                </padding>
-
-              
-
-                <Button fx:id="btnEsci" onAction="#onEsci"
-                        prefHeight="38.0" prefWidth="38.0"
-                        style="-fx-background-color: transparent; -fx-border-color: #FFFFFF; -fx-border-width: 1.5; -fx-border-radius: 50; -fx-background-radius: 50; -fx-text-fill: #FFFFFF; -fx-font-size: 15px; -fx-padding: 0; -fx-cursor: hand;"
-                        text="⏻">
-                    <tooltip>
-                        <Tooltip text="Esci dal programma" />
-                    </tooltip>
-                </Button>
-
-                  <Button fx:id="btnUndo" onAction="#onAnnullaModifica"
-                        prefHeight="38.0" prefWidth="38.0"
-                        style="-fx-background-color: transparent; -fx-border-color: #FFFFFF; -fx-border-width: 1.5; -fx-border-radius: 50; -fx-background-radius: 50; -fx-text-fill: #FFFFFF; -fx-font-size: 16px; -fx-padding: 0; -fx-cursor: hand;"
-                        text="↶">
-                    <tooltip>
-                        <Tooltip text="Annulla ultima operazione" />
-                    </tooltip>
-                </Button>
-            </HBox>
+           <children>
+   
+              <HBox alignment="CENTER_LEFT">
+                   <padding>
+                       <Insets bottom="26.0" left="28.0" right="24.0" top="0.0" />
+                   </padding>
+      <children>
+                       <ImageView fitHeight="52.0" fitWidth="210.0" pickOnBounds="true" preserveRatio="true">
+                          <image>
+                              <Image url="@logoTopApp.png" />
+                          </image>
+                      </ImageView>
+      </children>
+               </HBox>
+   
+               <Button fx:id="btnNavOggi" alignment="CENTER_LEFT" maxWidth="Infinity" onAction="#onMostraOggi" style="-fx-background-color: #4617B4; -fx-background-radius: 0; -fx-text-fill: #FFFFFF; -fx-font-family: 'Segoe UI'; -fx-font-size: 15px; -fx-cursor: hand;" text="Oggi">
+                   <padding>
+                  <Insets bottom="11.0" left="28.0" right="20.0" top="11.0" />
+               </padding>
+               </Button>
+   
+               <Button fx:id="btnNavAttive" alignment="CENTER_LEFT" maxWidth="Infinity" onAction="#onMostraAttive" style="-fx-background-color: transparent; -fx-background-radius: 0; -fx-text-fill: #E2D9F3; -fx-font-family: 'Segoe UI'; -fx-font-size: 15px; -fx-cursor: hand;" text="Prenotazioni attive">
+                   <padding>
+                  <Insets bottom="11.0" left="28.0" right="20.0" top="11.0" />
+               </padding>
+               </Button>
+   
+               <Button fx:id="btnNavStorico" alignment="CENTER_LEFT" maxWidth="Infinity" onAction="#onMostraStorico" style="-fx-background-color: transparent; -fx-background-radius: 0; -fx-text-fill: #E2D9F3; -fx-font-family: 'Segoe UI'; -fx-font-size: 15px; -fx-cursor: hand;" text="Storico prenotazioni">
+                   <padding>
+                  <Insets bottom="11.0" left="28.0" right="20.0" top="11.0" />
+               </padding>
+               </Button>
+   
+               <Button fx:id="btnNavDocenti" alignment="CENTER_LEFT" maxWidth="Infinity" onAction="#onMostraDocenti" style="-fx-background-color: transparent; -fx-background-radius: 0; -fx-text-fill: #E2D9F3; -fx-font-family: 'Segoe UI'; -fx-font-size: 15px; -fx-cursor: hand;" text="Docenti">
+                   <padding>
+                  <Insets bottom="11.0" left="28.0" right="20.0" top="11.0" />
+               </padding>
+               </Button>
+   
+               <Button fx:id="btnNavAule" alignment="CENTER_LEFT" maxWidth="Infinity" onAction="#onMostraAule" style="-fx-background-color: transparent; -fx-background-radius: 0; -fx-text-fill: #E2D9F3; -fx-font-family: 'Segoe UI'; -fx-font-size: 15px; -fx-cursor: hand;" text="Aule">
+                   <padding>
+                  <Insets bottom="11.0" left="28.0" right="20.0" top="11.0" />
+               </padding>
+               </Button>
+   
+               <Region VBox.vgrow="ALWAYS" />
+   
+               <!-- Pulsanti SOLO A ICONE sul fondo (Undo ed Esci) -->
+               <HBox alignment="CENTER_LEFT" spacing="16.0">
+                   <padding>
+                       <Insets left="28.0" right="20.0" top="10.0" />
+                   </padding>
+      <children>
+      
+                    
+      
+                      <Button fx:id="btnEsci" onAction="#onEsci" prefHeight="38.0" prefWidth="38.0" style="-fx-background-color: transparent; -fx-border-color: #FFFFFF; -fx-border-width: 1.5; -fx-border-radius: 50; -fx-background-radius: 50; -fx-text-fill: #FFFFFF; -fx-font-size: 15px; -fx-padding: 0; -fx-cursor: hand;" text="⏻">
+                          <tooltip>
+                              <Tooltip text="Esci dal programma" />
+                          </tooltip>
+                      </Button>
+      
+                        <Button fx:id="btnUndo" onAction="#onAnnullaModifica" prefHeight="38.0" prefWidth="38.0" style="-fx-background-color: transparent; -fx-border-color: #FFFFFF; -fx-border-width: 1.5; -fx-border-radius: 50; -fx-background-radius: 50; -fx-text-fill: #FFFFFF; -fx-font-size: 16px; -fx-padding: 0; -fx-cursor: hand;" text="↶">
+                          <tooltip>
+                              <Tooltip text="Annulla ultima operazione" />
+                          </tooltip>
+                      </Button>
+      </children>
+               </HBox>
+           </children>
         </VBox>
     </left>
 
@@ -99,252 +93,252 @@
             <padding>
                 <Insets bottom="32.0" left="44.0" right="44.0" top="26.0" />
             </padding>
-
-            <!-- .................... VISTA 1: PRENOTAZIONI (Oggi / Attive / Storico) .................... -->
-            <HBox fx:id="panePrenotazioni" spacing="28.0">
-                <VBox spacing="14.0" HBox.hgrow="ALWAYS">
-                    <Label fx:id="lblTitoloPrenotazioni" text="Oggi"
-                           style="-fx-font-family: 'Segoe UI'; -fx-font-size: 38px; -fx-font-weight: lighter; -fx-text-fill: #5133AB;" />
-
-                    <HBox alignment="CENTER_LEFT" spacing="6.0">
-                        <Button fx:id="btnAggiungiPren" onAction="#onApriFormPrenotazione"
-                                style="-fx-background-color: transparent; -fx-text-fill: #222222; -fx-font-family: 'Segoe UI'; -fx-font-size: 26px; -fx-font-weight: lighter; -fx-padding: 0 10 4 4; -fx-cursor: hand;"
-                                text="+">
-                            <tooltip><Tooltip text="Aggiungi prenotazione" /></tooltip>
-                        </Button>
-
-                        <Button fx:id="btnRimuoviPren" onAction="#onRimuoviPrenotazione"
-                                style="-fx-background-color: transparent; -fx-text-fill: #222222; -fx-font-family: 'Segoe UI'; -fx-font-size: 26px; -fx-font-weight: lighter; -fx-padding: 0 12 4 6; -fx-cursor: hand;"
-                                text="−">
-                            <tooltip><Tooltip text="Rimuovi prenotazione selezionata" /></tooltip>
-                        </Button>
-
-                        <Region prefWidth="12.0" />
-
-                        <HBox fx:id="boxFiltriPrenotazioni" alignment="CENTER_LEFT" spacing="8.0">
-                            <ComboBox fx:id="cmbFiltroAula" prefWidth="145.0" promptText="Tutte le aule"
-                                      style="-fx-background-radius: 0; -fx-border-color: #CCCCCC; -fx-background-color: #FFFFFF;" />
-                            <ComboBox fx:id="cmbFiltroDocente" prefWidth="185.0" promptText="Tutti i docenti"
-                                      style="-fx-background-radius: 0; -fx-border-color: #CCCCCC; -fx-background-color: #FFFFFF;" />
-                            <DatePicker fx:id="dpFiltroData" prefWidth="135.0" promptText="Data"
-                                        style="-fx-background-radius: 0;" />
-                            <Button onAction="#onApplicaFiltriPrenotazioni"
-                                    style="-fx-background-color: #4617B4; -fx-background-radius: 0; -fx-text-fill: #FFFFFF; -fx-font-size: 13px; -fx-cursor: hand;"
-                                    text="Filtra">
-                                <padding><Insets bottom="7.0" left="16.0" right="16.0" top="7.0" /></padding>
-                            </Button>
-                            <Button onAction="#onResetFiltriPrenotazioni"
-                                    style="-fx-background-color: #E5E5E5; -fx-background-radius: 0; -fx-text-fill: #111111; -fx-font-size: 13px; -fx-cursor: hand;"
-                                    text="Reset">
-                                <padding><Insets bottom="7.0" left="14.0" right="14.0" top="7.0" /></padding>
-                            </Button>
-                        </HBox>
-                    </HBox>
-
-                    <TableView fx:id="tblPrenotazioni"
-                               style="-fx-border-color: #E0E0E0; -fx-border-width: 1; -fx-font-size: 13px;"
-                               VBox.vgrow="ALWAYS">
-                        <columns>
-                            <TableColumn fx:id="colPrenAula" prefWidth="85.0" text="Aula" />
-                            <TableColumn fx:id="colPrenDocente" prefWidth="175.0" text="Docente" />
-                            <TableColumn fx:id="colPrenTipo" prefWidth="110.0" text="Tipo" />
-                            <TableColumn fx:id="colPrenAttivita" prefWidth="210.0" text="Attività" />
-                            <TableColumn fx:id="colPrenData" prefWidth="105.0" text="Data" />
-                            <TableColumn fx:id="colPrenInizio" prefWidth="75.0" text="Inizio" />
-                            <TableColumn fx:id="colPrenFine" prefWidth="75.0" text="Fine" />
-                        </columns>
-                    </TableView>
-                </VBox>
-
-                <!-- Pannello laterale Metro per Nuova Prenotazione -->
-                <VBox fx:id="boxNuovaPrenotazione" managed="false" prefWidth="320.0" spacing="12.0"
-                      style="-fx-background-color: #F6F6F6; -fx-border-color: #4617B4; -fx-border-width: 3 0 0 0;"
-                      visible="false">
-                    <padding><Insets bottom="20.0" left="20.0" right="20.0" top="18.0" /></padding>
-
-                    <HBox alignment="CENTER_LEFT">
-                        <Label text="Nuova Prenotazione"
-                               style="-fx-font-family: 'Segoe UI'; -fx-font-size: 22px; -fx-font-weight: lighter; -fx-text-fill: #4617B4;" />
-                        <Region HBox.hgrow="ALWAYS" />
-                        <Button onAction="#onChiudiFormPrenotazione"
-                                style="-fx-background-color: transparent; -fx-text-fill: #444444; -fx-font-size: 14px; -fx-cursor: hand;"
-                                text="✕" />
-                    </HBox>
-
-                    <ComboBox fx:id="cmbPrenAula" maxWidth="Infinity" promptText="Seleziona Aula"
-                              style="-fx-background-radius: 0; -fx-background-color: #FFFFFF; -fx-border-color: #CCCCCC;" />
-                    <ComboBox fx:id="cmbPrenDocente" maxWidth="Infinity" promptText="Seleziona Docente"
-                              style="-fx-background-radius: 0; -fx-background-color: #FFFFFF; -fx-border-color: #CCCCCC;" />
-                    <ComboBox fx:id="cmbPrenTipo" maxWidth="Infinity" promptText="Tipo Attività"
-                              style="-fx-background-radius: 0; -fx-background-color: #FFFFFF; -fx-border-color: #CCCCCC;" />
-                    <TextField fx:id="txtPrenDenominazione" promptText="Denominazione attività"
-                               style="-fx-background-radius: 0; -fx-border-color: #CCCCCC;" />
-                    <DatePicker fx:id="dpPrenData" maxWidth="Infinity" promptText="Data"
-                                style="-fx-background-radius: 0;" />
-
-                    <HBox spacing="8.0">
-                        <TextField fx:id="txtPrenInizio" promptText="Inizio (09:00)"
-                                   style="-fx-background-radius: 0; -fx-border-color: #CCCCCC;" HBox.hgrow="ALWAYS" />
-                        <TextField fx:id="txtPrenFine" promptText="Fine (11:00)"
-                                   style="-fx-background-radius: 0; -fx-border-color: #CCCCCC;" HBox.hgrow="ALWAYS" />
-                    </HBox>
-
-                    <CheckBox fx:id="chkPrenRicorrente" onAction="#onToggleRicorrente"
-                              style="-fx-font-size: 13px;"
-                              text="Ripeti settimanalmente fino a:" />
-                    <DatePicker fx:id="dpPrenDataFineSerie" disable="true" maxWidth="Infinity"
-                                promptText="Data fine serie" style="-fx-background-radius: 0;" />
-
-                    <Region VBox.vgrow="ALWAYS" />
-
-                    <Button maxWidth="Infinity" onAction="#onSalvaPrenotazione"
-                            style="-fx-background-color: #4617B4; -fx-background-radius: 0; -fx-text-fill: #FFFFFF; -fx-font-size: 14px; -fx-cursor: hand;"
-                            text="Conferma Prenotazione">
-                        <padding><Insets bottom="11.0" top="11.0" /></padding>
-                    </Button>
-                </VBox>
-            </HBox>
-
-            <!-- .................... VISTA 2: DOCENTI .................... -->
-            <HBox fx:id="paneDocenti" managed="false" spacing="28.0" visible="false">
-                <VBox spacing="14.0" HBox.hgrow="ALWAYS">
-                    <Label text="Docenti"
-                           style="-fx-font-family: 'Segoe UI'; -fx-font-size: 38px; -fx-font-weight: lighter; -fx-text-fill: #5133AB;" />
-
-                    <HBox alignment="CENTER_LEFT" spacing="10.0">
-                        <TextField fx:id="txtCercaDocente" onKeyReleased="#onCercaDocenti"
-                                   prefWidth="280.0" promptText="Cerca per nome, cognome o email..."
-                                   style="-fx-background-radius: 0; -fx-border-color: #CCCCCC;" />
-                        <Button fx:id="btnRimuoviDoc" onAction="#onEliminaDocente"
-                                style="-fx-background-color: transparent; -fx-text-fill: #222222; -fx-font-family: 'Segoe UI'; -fx-font-size: 26px; -fx-font-weight: lighter; -fx-padding: 0 10 4 6; -fx-cursor: hand;"
-                                text="−">
-                            <tooltip><Tooltip text="Rimuovi docente selezionato" /></tooltip>
-                        </Button>
-                    </HBox>
-
-                    <TableView fx:id="tblDocenti"
-                               style="-fx-border-color: #E0E0E0; -fx-border-width: 1; -fx-font-size: 13px;"
-                               VBox.vgrow="ALWAYS">
-                        <columns>
-                            <TableColumn fx:id="colDocEmail" prefWidth="250.0" text="Email" />
-                            <TableColumn fx:id="colDocNome" prefWidth="170.0" text="Nome" />
-                            <TableColumn fx:id="colDocCognome" prefWidth="180.0" text="Cognome" />
-                        </columns>
-                    </TableView>
-                </VBox>
-
-                <!-- Form Docente (mail, nome, cognome) -->
-                <VBox prefWidth="310.0" spacing="12.0"
-                      style="-fx-background-color: #F6F6F6; -fx-border-color: #4617B4; -fx-border-width: 3 0 0 0;">
-                    <padding><Insets bottom="20.0" left="20.0" right="20.0" top="18.0" /></padding>
-                    <Label text="Scheda Docente"
-                           style="-fx-font-family: 'Segoe UI'; -fx-font-size: 22px; -fx-font-weight: lighter; -fx-text-fill: #4617B4;" />
-                    <TextField fx:id="txtDocEmail" promptText="Email (es. mrossi@unisa.it)" style="-fx-background-radius: 0; -fx-border-color: #CCCCCC;" />
-                    <TextField fx:id="txtDocNome" promptText="Nome" style="-fx-background-radius: 0; -fx-border-color: #CCCCCC;" />
-                    <TextField fx:id="txtDocCognome" promptText="Cognome" style="-fx-background-radius: 0; -fx-border-color: #CCCCCC;" />
-
-                    <HBox spacing="8.0">
-                        <Button maxWidth="Infinity" onAction="#onInserisciDocente"
-                                style="-fx-background-color: #4617B4; -fx-background-radius: 0; -fx-text-fill: #FFFFFF; -fx-font-size: 13px; -fx-cursor: hand;"
-                                text="Aggiungi" HBox.hgrow="ALWAYS">
-                            <padding><Insets bottom="9.0" top="9.0" /></padding>
-                        </Button>
-                        <Button maxWidth="Infinity" onAction="#onModificaDocente"
-                                style="-fx-background-color: #008299; -fx-background-radius: 0; -fx-text-fill: #FFFFFF; -fx-font-size: 13px; -fx-cursor: hand;"
-                                text="Salva Modifica" HBox.hgrow="ALWAYS">
-                            <padding><Insets bottom="9.0" top="9.0" /></padding>
-                        </Button>
-                    </HBox>
-                    <Button maxWidth="Infinity" onAction="#onPulisciFormDocente"
-                            style="-fx-background-color: #E5E5E5; -fx-background-radius: 0; -fx-text-fill: #111111; -fx-font-size: 13px; -fx-cursor: hand;"
-                            text="Pulisci campi">
-                        <padding><Insets bottom="8.0" top="8.0" /></padding>
-                    </Button>
-                </VBox>
-            </HBox>
-
-            <!-- .................... VISTA 3: AULE (Gestione + Verifica Disponibilità) .................... -->
-            <HBox fx:id="paneAule" managed="false" spacing="28.0" visible="false">
-                <VBox spacing="14.0" HBox.hgrow="ALWAYS">
-                    <Label text="Aule"
-                           style="-fx-font-family: 'Segoe UI'; -fx-font-size: 38px; -fx-font-weight: lighter; -fx-text-fill: #5133AB;" />
-
-                    <HBox alignment="CENTER_LEFT" spacing="8.0">
-                        <TextField fx:id="txtCercaAulaCodice" onKeyReleased="#onCercaAule"
-                                   prefWidth="140.0" promptText="Codice..."
-                                   style="-fx-background-radius: 0; -fx-border-color: #CCCCCC;" />
-                        <TextField fx:id="txtCercaAulaNome" onKeyReleased="#onCercaAule"
-                                   prefWidth="160.0" promptText="Nome aula..."
-                                   style="-fx-background-radius: 0; -fx-border-color: #CCCCCC;" />
-                        <TextField fx:id="txtCapienzaMin" onKeyReleased="#onCercaAule"
-                                   prefWidth="110.0" promptText="Capienza min."
-                                   style="-fx-background-radius: 0; -fx-border-color: #CCCCCC;" />
-                        <Button fx:id="btnRimuoviAula" onAction="#onEliminaAula"
-                                style="-fx-background-color: transparent; -fx-text-fill: #222222; -fx-font-family: 'Segoe UI'; -fx-font-size: 26px; -fx-font-weight: lighter; -fx-padding: 0 10 4 6; -fx-cursor: hand;"
-                                text="−">
-                            <tooltip><Tooltip text="Rimuovi aula selezionata" /></tooltip>
-                        </Button>
-                    </HBox>
-
-                    <!-- Barra rapida Verifica Disponibilità Aule -->
-                    <HBox alignment="CENTER_LEFT" spacing="8.0"
-                          style="-fx-background-color: #F6F6F6; -fx-border-color: #4617B4; -fx-border-width: 0 0 0 4; -fx-padding: 10;">
-                        <Label text="Libere il:" style="-fx-font-size: 13px; -fx-text-fill: #111111;" />
-                        <DatePicker fx:id="dpDispData" prefWidth="125.0" style="-fx-background-radius: 0;" />
-                        <TextField fx:id="txtDispInizio" prefWidth="70.0" promptText="09:00" style="-fx-background-radius: 0;" />
-                        <TextField fx:id="txtDispFine" prefWidth="70.0" promptText="11:00" style="-fx-background-radius: 0;" />
-                        <Button onAction="#onCercaAuleDisponibili"
-                                style="-fx-background-color: #4617B4; -fx-background-radius: 0; -fx-text-fill: #FFFFFF; -fx-font-size: 13px; -fx-cursor: hand;"
-                                text="Verifica Libere" />
-                        <Button onAction="#onCercaAule"
-                                style="-fx-background-color: #E5E5E5; -fx-background-radius: 0; -fx-text-fill: #111111; -fx-font-size: 13px; -fx-cursor: hand;"
-                                text="Mostra Tutte" />
-                    </HBox>
-
-                    <TableView fx:id="tblAule"
-                               style="-fx-border-color: #E0E0E0; -fx-border-width: 1; -fx-font-size: 13px;"
-                               VBox.vgrow="ALWAYS">
-                        <columns>
-                            <TableColumn fx:id="colAulaCodice" prefWidth="95.0" text="Codice" />
-                            <TableColumn fx:id="colAulaNome" prefWidth="175.0" text="Nome" />
-                            <TableColumn fx:id="colAulaEdificio" prefWidth="140.0" text="Edificio" />
-                            <TableColumn fx:id="colAulaPiano" prefWidth="75.0" text="Piano" />
-                            <TableColumn fx:id="colAulaCapienza" prefWidth="95.0" text="Capienza" />
-                        </columns>
-                    </TableView>
-                </VBox>
-
-                <!-- Form Aula (codice, nome, edificio, piano, capienza) -->
-                <VBox prefWidth="310.0" spacing="12.0"
-                      style="-fx-background-color: #F6F6F6; -fx-border-color: #4617B4; -fx-border-width: 3 0 0 0;">
-                    <padding><Insets bottom="20.0" left="20.0" right="20.0" top="18.0" /></padding>
-                    <Label text="Scheda Aula"
-                           style="-fx-font-family: 'Segoe UI'; -fx-font-size: 22px; -fx-font-weight: lighter; -fx-text-fill: #4617B4;" />
-                    <TextField fx:id="txtAulaCodice" promptText="Codice (es. AS1)" style="-fx-background-radius: 0; -fx-border-color: #CCCCCC;" />
-                    <TextField fx:id="txtAulaNome" promptText="Nome aula" style="-fx-background-radius: 0; -fx-border-color: #CCCCCC;" />
-                    <TextField fx:id="txtAulaEdificio" promptText="Edificio (es. Stecca 7)" style="-fx-background-radius: 0; -fx-border-color: #CCCCCC;" />
-                    <TextField fx:id="txtAulaPiano" promptText="Piano (es. 0, 1, -1)" style="-fx-background-radius: 0; -fx-border-color: #CCCCCC;" />
-                    <TextField fx:id="txtAulaCapienza" promptText="Capienza (posti)" style="-fx-background-radius: 0; -fx-border-color: #CCCCCC;" />
-
-                    <HBox spacing="8.0">
-                        <Button maxWidth="Infinity" onAction="#onInserisciAula"
-                                style="-fx-background-color: #4617B4; -fx-background-radius: 0; -fx-text-fill: #FFFFFF; -fx-font-size: 13px; -fx-cursor: hand;"
-                                text="Aggiungi" HBox.hgrow="ALWAYS">
-                            <padding><Insets bottom="9.0" top="9.0" /></padding>
-                        </Button>
-                        <Button maxWidth="Infinity" onAction="#onModificaAula"
-                                style="-fx-background-color: #008299; -fx-background-radius: 0; -fx-text-fill: #FFFFFF; -fx-font-size: 13px; -fx-cursor: hand;"
-                                text="Salva Modifica" HBox.hgrow="ALWAYS">
-                            <padding><Insets bottom="9.0" top="9.0" /></padding>
-                        </Button>
-                    </HBox>
-                    <Button maxWidth="Infinity" onAction="#onPulisciFormAula"
-                            style="-fx-background-color: #E5E5E5; -fx-background-radius: 0; -fx-text-fill: #111111; -fx-font-size: 13px; -fx-cursor: hand;"
-                            text="Pulisci campi">
-                        <padding><Insets bottom="8.0" top="8.0" /></padding>
-                    </Button>
-                </VBox>
-            </HBox>
+           <children>
+   
+               <!-- .................... VISTA 1: PRENOTAZIONI (Oggi / Attive / Storico) .................... -->
+               <HBox fx:id="panePrenotazioni" spacing="28.0">
+      <children>
+                      <VBox spacing="14.0" HBox.hgrow="ALWAYS">
+                         <children>
+                             <Label fx:id="lblTitoloPrenotazioni" style="-fx-font-family: 'Segoe UI'; -fx-font-size: 38px; -fx-font-weight: lighter; -fx-text-fill: #5133AB;" text="Oggi" />
+         
+                             <HBox alignment="CENTER_LEFT" spacing="6.0">
+            <children>
+                                    <Button fx:id="btnAggiungiPren" onAction="#onApriFormPrenotazione" style="-fx-background-color: transparent; -fx-text-fill: #222222; -fx-font-family: 'Segoe UI'; -fx-font-size: 26px; -fx-font-weight: lighter; -fx-padding: 0 10 4 4; -fx-cursor: hand;" text="+">
+                                        <tooltip>
+                                    <Tooltip text="Aggiungi prenotazione" />
+                                 </tooltip>
+                                    </Button>
+            
+                                    <Button fx:id="btnRimuoviPren" onAction="#onRimuoviPrenotazione" style="-fx-background-color: transparent; -fx-text-fill: #222222; -fx-font-family: 'Segoe UI'; -fx-font-size: 26px; -fx-font-weight: lighter; -fx-padding: 0 12 4 6; -fx-cursor: hand;" text="−">
+                                        <tooltip>
+                                    <Tooltip text="Rimuovi prenotazione selezionata" />
+                                 </tooltip>
+                                    </Button>
+            
+                                    <Region prefWidth="12.0" />
+            
+                                    <HBox fx:id="boxFiltriPrenotazioni" alignment="CENTER_LEFT" spacing="8.0">
+               <children>
+                                           <ComboBox fx:id="cmbFiltroAula" prefWidth="145.0" promptText="Tutte le aule" style="-fx-background-radius: 0; -fx-border-color: #CCCCCC; -fx-background-color: #FFFFFF;" />
+                                           <ComboBox fx:id="cmbFiltroDocente" prefWidth="185.0" promptText="Tutti i docenti" style="-fx-background-radius: 0; -fx-border-color: #CCCCCC; -fx-background-color: #FFFFFF;" />
+                                           <DatePicker fx:id="dpFiltroData" prefWidth="135.0" promptText="Data" style="-fx-background-radius: 0;" />
+                                           <Button onAction="#onApplicaFiltriPrenotazioni" style="-fx-background-color: #4617B4; -fx-background-radius: 0; -fx-text-fill: #FFFFFF; -fx-font-size: 13px; -fx-cursor: hand;" text="Filtra">
+                                               <padding>
+                                          <Insets bottom="7.0" left="16.0" right="16.0" top="7.0" />
+                                       </padding>
+                                           </Button>
+                                           <Button onAction="#onResetFiltriPrenotazioni" style="-fx-background-color: #E5E5E5; -fx-background-radius: 0; -fx-text-fill: #111111; -fx-font-size: 13px; -fx-cursor: hand;" text="Reset">
+                                               <padding>
+                                          <Insets bottom="7.0" left="14.0" right="14.0" top="7.0" />
+                                       </padding>
+                                           </Button>
+               </children>
+                                    </HBox>
+            </children>
+                             </HBox>
+         
+                             <TableView fx:id="tblPrenotazioni" style="-fx-border-color: #E0E0E0; -fx-border-width: 1; -fx-font-size: 13px;" VBox.vgrow="ALWAYS">
+                                 <columns>
+                                     <TableColumn fx:id="colPrenAula" prefWidth="85.0" text="Aula" />
+                                     <TableColumn fx:id="colPrenDocente" prefWidth="175.0" text="Docente" />
+                                     <TableColumn fx:id="colPrenTipo" prefWidth="110.0" text="Tipo" />
+                                     <TableColumn fx:id="colPrenAttivita" prefWidth="210.0" text="Attività" />
+                                     <TableColumn fx:id="colPrenData" prefWidth="105.0" text="Data" />
+                                     <TableColumn fx:id="colPrenInizio" prefWidth="75.0" text="Inizio" />
+                                     <TableColumn fx:id="colPrenFine" prefWidth="75.0" text="Fine" />
+                                 </columns>
+                             </TableView>
+                         </children>
+                      </VBox>
+      
+                      <!-- Pannello laterale Metro per Nuova Prenotazione -->
+                      <VBox fx:id="boxNuovaPrenotazione" managed="false" prefWidth="320.0" spacing="12.0" style="-fx-background-color: #F6F6F6; -fx-border-color: #4617B4; -fx-border-width: 3 0 0 0;" visible="false">
+                          <padding>
+                        <Insets bottom="20.0" left="20.0" right="20.0" top="18.0" />
+                     </padding>
+         <children>
+         
+                             <HBox alignment="CENTER_LEFT">
+            <children>
+                                    <Label style="-fx-font-family: 'Segoe UI'; -fx-font-size: 22px; -fx-font-weight: lighter; -fx-text-fill: #4617B4;" text="Nuova Prenotazione" />
+                                    <Region HBox.hgrow="ALWAYS" />
+                                    <Button onAction="#onChiudiFormPrenotazione" style="-fx-background-color: transparent; -fx-text-fill: #444444; -fx-font-size: 14px; -fx-cursor: hand;" text="✕" />
+            </children>
+                             </HBox>
+         
+                             <ComboBox fx:id="cmbPrenAula" maxWidth="Infinity" promptText="Seleziona Aula" style="-fx-background-radius: 0; -fx-background-color: #FFFFFF; -fx-border-color: #CCCCCC;" />
+                             <ComboBox fx:id="cmbPrenDocente" maxWidth="Infinity" promptText="Seleziona Docente" style="-fx-background-radius: 0; -fx-background-color: #FFFFFF; -fx-border-color: #CCCCCC;" />
+                             <ComboBox fx:id="cmbPrenTipo" maxWidth="Infinity" promptText="Tipo Attività" style="-fx-background-radius: 0; -fx-background-color: #FFFFFF; -fx-border-color: #CCCCCC;" />
+                             <TextField fx:id="txtPrenDenominazione" promptText="Denominazione attività" style="-fx-background-radius: 0; -fx-border-color: #CCCCCC;" />
+                             <DatePicker fx:id="dpPrenData" maxWidth="Infinity" promptText="Data" style="-fx-background-radius: 0;" />
+         
+                             <HBox spacing="8.0">
+            <children>
+                                    <TextField fx:id="txtPrenInizio" promptText="Inizio (09:00)" style="-fx-background-radius: 0; -fx-border-color: #CCCCCC;" HBox.hgrow="ALWAYS" />
+                                    <TextField fx:id="txtPrenFine" promptText="Fine (11:00)" style="-fx-background-radius: 0; -fx-border-color: #CCCCCC;" HBox.hgrow="ALWAYS" />
+            </children>
+                             </HBox>
+         
+                             <CheckBox fx:id="chkPrenRicorrente" onAction="#onToggleRicorrente" style="-fx-font-size: 13px;" text="Ripeti settimanalmente fino a:" />
+                             <DatePicker fx:id="dpPrenDataFineSerie" disable="true" maxWidth="Infinity" promptText="Data fine serie" style="-fx-background-radius: 0;" />
+         
+                             <Region VBox.vgrow="ALWAYS" />
+         
+                             <Button maxWidth="Infinity" onAction="#onSalvaPrenotazione" style="-fx-background-color: #4617B4; -fx-background-radius: 0; -fx-text-fill: #FFFFFF; -fx-font-size: 14px; -fx-cursor: hand;" text="Conferma Prenotazione">
+                                 <padding>
+                              <Insets bottom="11.0" top="11.0" />
+                           </padding>
+                             </Button>
+         </children>
+                      </VBox>
+      </children>
+               </HBox>
+   
+               <!-- .................... VISTA 2: DOCENTI .................... -->
+               <HBox fx:id="paneDocenti" managed="false" spacing="28.0" visible="false">
+      <children>
+                      <VBox spacing="14.0" HBox.hgrow="ALWAYS">
+                         <children>
+                             <Label style="-fx-font-family: 'Segoe UI'; -fx-font-size: 38px; -fx-font-weight: lighter; -fx-text-fill: #5133AB;" text="Docenti" />
+         
+                             <HBox alignment="CENTER_LEFT" spacing="10.0">
+            <children>
+                                    <TextField fx:id="txtCercaDocente" onKeyReleased="#onCercaDocenti" prefWidth="280.0" promptText="Cerca per nome, cognome o email..." style="-fx-background-radius: 0; -fx-border-color: #CCCCCC;" />
+                                    <Button fx:id="btnRimuoviDoc" onAction="#onEliminaDocente" style="-fx-background-color: transparent; -fx-text-fill: #222222; -fx-font-family: 'Segoe UI'; -fx-font-size: 26px; -fx-font-weight: lighter; -fx-padding: 0 10 4 6; -fx-cursor: hand;" text="−">
+                                        <tooltip>
+                                    <Tooltip text="Rimuovi docente selezionato" />
+                                 </tooltip>
+                                    </Button>
+            </children>
+                             </HBox>
+         
+                             <TableView fx:id="tblDocenti" style="-fx-border-color: #E0E0E0; -fx-border-width: 1; -fx-font-size: 13px;" VBox.vgrow="ALWAYS">
+                                 <columns>
+                                     <TableColumn fx:id="colDocEmail" prefWidth="250.0" text="Email" />
+                                     <TableColumn fx:id="colDocNome" prefWidth="170.0" text="Nome" />
+                                     <TableColumn fx:id="colDocCognome" prefWidth="180.0" text="Cognome" />
+                                 </columns>
+                             </TableView>
+                         </children>
+                      </VBox>
+      
+                      <!-- Form Docente (mail, nome, cognome) -->
+                      <VBox prefWidth="310.0" spacing="12.0" style="-fx-background-color: #F6F6F6; -fx-border-color: #4617B4; -fx-border-width: 3 0 0 0;">
+                          <padding>
+                        <Insets bottom="20.0" left="20.0" right="20.0" top="18.0" />
+                     </padding>
+         <children>
+                             <Label style="-fx-font-family: 'Segoe UI'; -fx-font-size: 22px; -fx-font-weight: lighter; -fx-text-fill: #4617B4;" text="Scheda Docente" />
+                             <TextField fx:id="txtDocEmail" promptText="Email (es. mrossi@unisa.it)" style="-fx-background-radius: 0; -fx-border-color: #CCCCCC;" />
+                             <TextField fx:id="txtDocNome" promptText="Nome" style="-fx-background-radius: 0; -fx-border-color: #CCCCCC;" />
+                             <TextField fx:id="txtDocCognome" promptText="Cognome" style="-fx-background-radius: 0; -fx-border-color: #CCCCCC;" />
+         
+                             <HBox spacing="8.0">
+            <children>
+                                    <Button maxWidth="Infinity" onAction="#onInserisciDocente" style="-fx-background-color: #4617B4; -fx-background-radius: 0; -fx-text-fill: #FFFFFF; -fx-font-size: 13px; -fx-cursor: hand;" text="Aggiungi" HBox.hgrow="ALWAYS">
+                                        <padding>
+                                    <Insets bottom="9.0" top="9.0" />
+                                 </padding>
+                                    </Button>
+                                    <Button maxWidth="Infinity" onAction="#onModificaDocente" style="-fx-background-color: #008299; -fx-background-radius: 0; -fx-text-fill: #FFFFFF; -fx-font-size: 13px; -fx-cursor: hand;" text="Salva Modifica" HBox.hgrow="ALWAYS">
+                                        <padding>
+                                    <Insets bottom="9.0" top="9.0" />
+                                 </padding>
+                                    </Button>
+            </children>
+                             </HBox>
+                             <Button maxWidth="Infinity" onAction="#onPulisciFormDocente" style="-fx-background-color: #E5E5E5; -fx-background-radius: 0; -fx-text-fill: #111111; -fx-font-size: 13px; -fx-cursor: hand;" text="Pulisci campi">
+                                 <padding>
+                              <Insets bottom="8.0" top="8.0" />
+                           </padding>
+                             </Button>
+         </children>
+                      </VBox>
+      </children>
+               </HBox>
+   
+               <!-- .................... VISTA 3: AULE (Gestione + Verifica Disponibilità) .................... -->
+               <HBox fx:id="paneAule" managed="false" spacing="28.0" visible="false">
+      <children>
+                      <VBox spacing="14.0" HBox.hgrow="ALWAYS">
+                         <children>
+                             <Label style="-fx-font-family: 'Segoe UI'; -fx-font-size: 38px; -fx-font-weight: lighter; -fx-text-fill: #5133AB;" text="Aule" />
+         
+                             <HBox alignment="CENTER_LEFT" spacing="8.0">
+            <children>
+                                    <TextField fx:id="txtCercaAulaCodice" onKeyReleased="#onCercaAule" prefWidth="140.0" promptText="Codice..." style="-fx-background-radius: 0; -fx-border-color: #CCCCCC;" />
+                                    <TextField fx:id="txtCercaAulaNome" onKeyReleased="#onCercaAule" prefWidth="160.0" promptText="Nome aula..." style="-fx-background-radius: 0; -fx-border-color: #CCCCCC;" />
+                                    <TextField fx:id="txtCapienzaMin" onKeyReleased="#onCercaAule" prefWidth="110.0" promptText="Capienza min." style="-fx-background-radius: 0; -fx-border-color: #CCCCCC;" />
+                                    <Button fx:id="btnRimuoviAula" onAction="#onEliminaAula" style="-fx-background-color: transparent; -fx-text-fill: #222222; -fx-font-family: 'Segoe UI'; -fx-font-size: 26px; -fx-font-weight: lighter; -fx-padding: 0 10 4 6; -fx-cursor: hand;" text="−">
+                                        <tooltip>
+                                    <Tooltip text="Rimuovi aula selezionata" />
+                                 </tooltip>
+                                    </Button>
+            </children>
+                             </HBox>
+         
+                             <!-- Barra rapida Verifica Disponibilità Aule -->
+                             <HBox alignment="CENTER_LEFT" spacing="8.0" style="-fx-background-color: #F6F6F6; -fx-border-color: #4617B4; -fx-border-width: 0 0 0 4; -fx-padding: 10;">
+            <children>
+                                    <Label style="-fx-font-size: 13px; -fx-text-fill: #111111;" text="Libere il:" />
+                                    <DatePicker fx:id="dpDispData" prefWidth="125.0" style="-fx-background-radius: 0;" />
+                                    <TextField fx:id="txtDispInizio" prefWidth="70.0" promptText="09:00" style="-fx-background-radius: 0;" />
+                                    <TextField fx:id="txtDispFine" prefWidth="70.0" promptText="11:00" style="-fx-background-radius: 0;" />
+                                    <Button onAction="#onCercaAuleDisponibili" style="-fx-background-color: #4617B4; -fx-background-radius: 0; -fx-text-fill: #FFFFFF; -fx-font-size: 13px; -fx-cursor: hand;" text="Verifica Libere" />
+                                    <Button onAction="#onCercaAule" style="-fx-background-color: #E5E5E5; -fx-background-radius: 0; -fx-text-fill: #111111; -fx-font-size: 13px; -fx-cursor: hand;" text="Mostra Tutte" />
+            </children>
+                             </HBox>
+         
+                             <TableView fx:id="tblAule" style="-fx-border-color: #E0E0E0; -fx-border-width: 1; -fx-font-size: 13px;" VBox.vgrow="ALWAYS">
+                                 <columns>
+                                     <TableColumn fx:id="colAulaCodice" prefWidth="95.0" text="Codice" />
+                                     <TableColumn fx:id="colAulaNome" prefWidth="175.0" text="Nome" />
+                                     <TableColumn fx:id="colAulaEdificio" prefWidth="140.0" text="Edificio" />
+                                     <TableColumn fx:id="colAulaPiano" prefWidth="75.0" text="Piano" />
+                                     <TableColumn fx:id="colAulaCapienza" prefWidth="95.0" text="Capienza" />
+                                 </columns>
+                             </TableView>
+                         </children>
+                      </VBox>
+      
+                      <!-- Form Aula (codice, nome, edificio, piano, capienza) -->
+                      <VBox prefWidth="310.0" spacing="12.0" style="-fx-background-color: #F6F6F6; -fx-border-color: #4617B4; -fx-border-width: 3 0 0 0;">
+                          <padding>
+                        <Insets bottom="20.0" left="20.0" right="20.0" top="18.0" />
+                     </padding>
+         <children>
+                             <Label style="-fx-font-family: 'Segoe UI'; -fx-font-size: 22px; -fx-font-weight: lighter; -fx-text-fill: #4617B4;" text="Scheda Aula" />
+                             <TextField fx:id="txtAulaCodice" promptText="Codice (es. AS1)" style="-fx-background-radius: 0; -fx-border-color: #CCCCCC;" />
+                             <TextField fx:id="txtAulaNome" promptText="Nome aula" style="-fx-background-radius: 0; -fx-border-color: #CCCCCC;" />
+                             <TextField fx:id="txtAulaEdificio" promptText="Edificio (es. Stecca 7)" style="-fx-background-radius: 0; -fx-border-color: #CCCCCC;" />
+                             <TextField fx:id="txtAulaPiano" promptText="Piano (es. 0, 1, -1)" style="-fx-background-radius: 0; -fx-border-color: #CCCCCC;" />
+                             <TextField fx:id="txtAulaCapienza" promptText="Capienza (posti)" style="-fx-background-radius: 0; -fx-border-color: #CCCCCC;" />
+         
+                             <HBox spacing="8.0">
+            <children>
+                                    <Button maxWidth="Infinity" onAction="#onInserisciAula" style="-fx-background-color: #4617B4; -fx-background-radius: 0; -fx-text-fill: #FFFFFF; -fx-font-size: 13px; -fx-cursor: hand;" text="Aggiungi" HBox.hgrow="ALWAYS">
+                                        <padding>
+                                    <Insets bottom="9.0" top="9.0" />
+                                 </padding>
+                                    </Button>
+                                    <Button maxWidth="Infinity" onAction="#onModificaAula" style="-fx-background-color: #008299; -fx-background-radius: 0; -fx-text-fill: #FFFFFF; -fx-font-size: 13px; -fx-cursor: hand;" text="Salva Modifica" HBox.hgrow="ALWAYS">
+                                        <padding>
+                                    <Insets bottom="9.0" top="9.0" />
+                                 </padding>
+                                    </Button>
+            </children>
+                             </HBox>
+                             <Button maxWidth="Infinity" onAction="#onPulisciFormAula" style="-fx-background-color: #E5E5E5; -fx-background-radius: 0; -fx-text-fill: #111111; -fx-font-size: 13px; -fx-cursor: hand;" text="Pulisci campi">
+                                 <padding>
+                              <Insets bottom="8.0" top="8.0" />
+                           </padding>
+                             </Button>
+         </children>
+                      </VBox>
+      </children>
+               </HBox>
+           </children>
 
         </StackPane>
     </center>
