@@ -29,7 +29,7 @@ public final class Docente implements Serializable{
      * @throws DiemSlotException se l'indirizzo e-mail non rispetta il formato oppure se nome o cognome sono nulli o composti da soli spazi
      */
     public Docente(String mail, String nome, String cognome){
-        String emailPulita = (mail == null) ? "" : mail.trim();
+        String emailPulita = (mail == null) ? "" : mail.trim().toLowerCase();
         if (!emailPulita.matches(EMAIL_REGEX)) {
             throw new DiemSlotException("Formato e-mail istituzionale non valido (es. xxxx@unisa.it).");
         }
