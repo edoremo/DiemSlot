@@ -26,6 +26,30 @@
             <version>5.10.2</version>
             <scope>test</scope>
         </dependency>
+        <dependency>
+    <groupId>org.openjfx</groupId>
+    <artifactId>javafx-graphics</artifactId>
+    <version>17.0.12</version>
+    <classifier>win</classifier>
+</dependency>
+<dependency>
+    <groupId>org.openjfx</groupId>
+    <artifactId>javafx-graphics</artifactId>
+    <version>17.0.12</version>
+    <classifier>mac</classifier>
+</dependency>
+<dependency>
+    <groupId>org.openjfx</groupId>
+    <artifactId>javafx-graphics</artifactId>
+    <version>17.0.12</version>
+    <classifier>mac-aarch64</classifier>
+</dependency>
+<dependency>
+    <groupId>org.openjfx</groupId>
+    <artifactId>javafx-graphics</artifactId>
+    <version>17.0.12</version>
+    <classifier>linux</classifier>
+</dependency>
     </dependencies>
     <build>
         <plugins>
