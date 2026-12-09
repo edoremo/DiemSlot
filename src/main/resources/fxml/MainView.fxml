@@ -21,7 +21,7 @@
                        <Insets bottom="26.0" left="28.0" right="24.0" top="0.0" />
                    </padding>
       <children>
-                       <ImageView fitHeight="52.0" fitWidth="210.0" pickOnBounds="true" preserveRatio="true">
+                       <ImageView fitHeight="50.0" fitWidth="180.0" pickOnBounds="true" preserveRatio="true">
                           <image>
                               <Image url="@logoTopApp.png" />
                           </image>
