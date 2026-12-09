@@ -272,3 +272,167 @@ public class MainController{
         if(selezione == null || !selezione.contains(" - ")) return null;
         return selezione.substring(0, selezione.indexOf(" - ")).trim();
     }
+    /**
+     * **********************
+     * @author giof05 (visualizzazione, filtri, inserimento ed eliminazione prenotazioni)
+     * **********************
+     */
+
+    // ***** GESTIONE PRENOTAZIONI 
+
+    /**
+     * Ricarica la tabella delle prenotazioni in base alla modalità corrente
+     * ({@code OGGI}, {@code ATTIVE} o {@code STORICO}) e ai filtri impostati.
+     */
+    private void ricaricaTabellaPrenotazioni() {
+        if(gestore == null) return;
+
+        if(modalitaCorrente == ModalitaPrenotazioni.OGGI){
+            List<Prenotazione> oggi = gestore.elencaPrenotazioni(null, null, LocalDate.now());
+            tblPrenotazioni.setItems(FXCollections.observableArrayList(oggi));
+            return;
+        }
+
+        String codAula = estraiChiaveDaCombo(cmbFiltroAula.getValue());
+        String mailDoc = estraiChiaveDaCombo(cmbFiltroDocente.getValue());
+        LocalDate dataFiltro = dpFiltroData.getValue();
+
+        List<Prenotazione> lista = gestore.elencaPrenotazioni(codAula, mailDoc, dataFiltro);
+
+        if (modalitaCorrente == ModalitaPrenotazioni.ATTIVE){
+            LocalDate oggi = LocalDate.now();
+            LocalTime ora = LocalTime.now();
+            lista = lista.stream().filter(p -> p.getData().isAfter(oggi) || (p.getData().isEqual(oggi) && p.getOraFine().isAfter(ora))).collect(Collectors.toList());
+        }
+
+        tblPrenotazioni.setItems(FXCollections.observableArrayList(lista));
+    }
+
+    /**
+     * Applica i filtri selezionati (aula, docente, data) alla tabella delle prenotazioni.
+     */
+    @FXML
+    private void onApplicaFiltriPrenotazioni(){
+        ricaricaTabellaPrenotazioni();
+    }
+
+    /**
+     * Azzera tutti i filtri delle prenotazioni e ricarica l'elenco completo della vista.
+     */
+    @FXML
+    private void onResetFiltriPrenotazioni(){
+        cmbFiltroAula.setValue(null);
+        cmbFiltroDocente.setValue(null);
+        dpFiltroData.setValue(null);
+
+        ricaricaTabellaPrenotazioni();
+    }
+
+    /**
+     * Apre il pannello laterale per l'inserimento di una nuova prenotazione,
+     * preapplicando la data attuale se ci si trova nella vista "Oggi".
+     */
+    @FXML
+    private void onApriFormPrenotazione(){
+        if(modalitaCorrente == ModalitaPrenotazioni.OGGI && dpPrenData.getValue() == null) {
+            dpPrenData.setValue(LocalDate.now());
+        }
+        boxNuovaPrenotazione.setVisible(true);
+        boxNuovaPrenotazione.setManaged(true);
+    }
+
+    /**
+     * Chiude il pannello laterale di inserimento prenotazione.
+     */
+    @FXML
+    private void onChiudiFormPrenotazione(){
+        boxNuovaPrenotazione.setVisible(false);
+        boxNuovaPrenotazione.setManaged(false);
+    }
+
+    /**
+     * Abilita o disabilita il selettore della data di fine serie in base allo stato
+     * della casella di ricorrenza settimanale.
+     */
+    @FXML
+    private void onToggleRicorrente(){
+        dpPrenDataFineSerie.setDisable(!chkPrenRicorrente.isSelected());
+    }
+
+    /**
+     * Legge i dati inseriti nel modulo, valida gli orari e registra una prenotazione singola
+     * o una serie ricorrente, gestendo eventuali conflitti o errori di validazione.
+     */
+    @FXML
+    private void onSalvaPrenotazione(){
+        try{
+            String codiceAula = estraiChiaveDaCombo(cmbPrenAula.getValue());
+            String mailDoc = estraiChiaveDaCombo(cmbPrenDocente.getValue());
+            TipoAttivita tipo = cmbPrenTipo.getValue();
+            String denominazione = txtPrenDenominazione.getText();
+            LocalDate data = dpPrenData.getValue();
+            LocalTime inizio = parseOra(txtPrenInizio.getText(), "inizio");
+            LocalTime fine = parseOra(txtPrenFine.getText(), "fine");
+
+            if(chkPrenRicorrente.isSelected()) 
+                gestore.inserisciPrenotazioneRicorrente(codiceAula, mailDoc, tipo, denominazione, data, dpPrenDataFineSerie.getValue(), inizio, fine);
+            
+            else 
+                gestore.inserisciPrenotazione(codiceAula, mailDoc, tipo, denominazione, data, inizio, fine);
+            
+
+            txtPrenDenominazione.clear();
+            chkPrenRicorrente.setSelected(false);
+            dpPrenDataFineSerie.setDisable(true);
+            dpPrenDataFineSerie.setValue(null);
+            onChiudiFormPrenotazione();
+            aggiornaTutto();
+            DialogHelper.mostraInfo("Prenotazione confermata", "La prenotazione è stata registrata correttamente.");
+        } 
+        catch (ConflittoPrenotazioneException ex){
+            DialogHelper.mostraConflitti(ex);
+        } 
+        catch (DiemSlotException ex) {
+            DialogHelper.mostraErrore("Errore prenotazione", ex.getMessage());
+        }
+    }
+
+    /**
+     * Elimina la prenotazione selezionata in tabella, chiedendo conferma o la modalità
+     * di cancellazione (singola occorrenza o da occorrenza in poi) in caso di serie ricorrente.
+     */
+    @FXML
+    private void onRimuoviPrenotazione() {
+        Prenotazione selezionata = tblPrenotazioni.getSelectionModel().getSelectedItem();
+        if (selezionata == null) {
+            DialogHelper.mostraErrore("Nessuna selezione", "Seleziona prima una prenotazione dalla tabella.");
+            return;
+        }
+
+        try{
+            if(selezionata.getIdSerie() != null){
+                SceltaCancellazioneSerie scelta = DialogHelper.chiediCancellazioneSerie();
+
+                if(scelta == SceltaCancellazioneSerie.SOLO_OCCORRENZA){
+                    gestore.cancellaPrenotazione(selezionata.getId());
+                } 
+                else if (scelta == SceltaCancellazioneSerie.OCCORRENZA_e_SUCCESSIVE){
+                    gestore.cancellaSerieDa(selezionata.getId());
+                } 
+                else{
+                    return;
+                }
+            }
+            
+            else{
+                if(!DialogHelper.conferma("Conferma eliminazione", "Vuoi eliminare la prenotazione selezionata?")) {
+                    return;
+                }
+                gestore.cancellaPrenotazione(selezionata.getId());
+            }
+            aggiornaTutto();
+        } 
+        catch (DiemSlotException ex){
+            DialogHelper.mostraErrore("Errore eliminazione", ex.getMessage());
+        }
+    }
