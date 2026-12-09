@@ -116,12 +116,199 @@ public class GestoreArchivio{
         return precedente!=null;
     }
     
-
-
-
-////////GIOVANNI
+/** 
+    * **************************************************************************************************
+    * @author giof05 
+    * **************************************************************************************************
+    */
     
+    //AULE****************************************************************************************************************************************************************************
 
+    /**
+     * Crea e registra una nuova aula nell'archivio, salvando la modifica su disco.
+     *
+     * @param codice   codice identificativo univoco dell'aula
+     * @param nome     nome descrittivo dell'aula
+     * @param edificio edificio in cui si trova l'aula
+     * @param piano    piano dell'edificio
+     * @param capienza numero massimo di posti disponibili
+     * @throws DiemSlotException se i dati dell'aula non sono validi o esiste già un'aula con lo stesso codice
+     */
+    public void inserisciAula(String codice, String nome, String edificio, int piano, int capienza) {
+        Archivio backup = corrente.copia();
+        try{
+            Aula nuovaAula = new Aula(codice, nome, edificio, piano, capienza);
+            corrente.aggiungiAula(nuovaAula);
+            repository.salva(corrente);
+            precedente = backup;
+        }catch (RuntimeException e){
+            corrente = backup;
+            throw e;
+        }
+    }
+    
+    /**
+     * Aggiorna i dati di un'aula già esistente individuata tramite il suo codice.
+     *
+     * @param codice   codice identificativo dell'aula da modificare
+     * @param nome     nuovo nome dell'aula
+     * @param edificio nuovo edificio dell'aula
+     * @param piano    nuovo piano dell'aula
+     * @param capienza nuova capienza massima dell'aula
+     * @throws DiemSlotException se l'aula non esiste in archivio o i nuovi dati non sono validi
+     */
+    public void modificaAula(String codice, String nome, String edificio, int piano, int capienza){
+        Aula esistente=corrente.trovaAula(codice);
+        if(esistente==null){
+            throw new DiemSlotException("Aula da modificare assente in archivio (" + codice + ").");
+        }
+        
+        Aula aggiornata = esistente.conDati(nome, edificio, piano, capienza);
+        Archivio backup = corrente.copia();
+        
+        try{
+            corrente.sostituisciAula(aggiornata);
+            repository.salva(corrente);
+            precedente = backup;
+        }catch(RuntimeException e){
+            corrente = backup;
+            throw e;
+        }
+    }  
+    
+    /**
+     * Rimuove un'aula dall'archivio se non ha prenotazioni in corso o future.
+     *
+     * @param codice codice identificativo dell'aula da eliminare
+     * @throws DiemSlotException se l'aula non esiste in archivio o possiede prenotazioni attive/future
+     */
+    public void rimuoviAula(String codice){
+        Aula esistente=corrente.trovaAula(codice);
+        if(esistente==null){
+            throw new DiemSlotException("Aula da rimuovere assente in archivio (" + codice + ").");
+        }
+        if(haPrenotazioniAttiveAula(codice)) {
+            throw new DiemSlotException("Impossibile rimuovere l'aula " + codice + ": sono presenti prenotazioni attive o future.");
+        }
+        
+        Archivio backup = corrente.copia();
+        
+        try{
+            corrente.rimuoviAula(codice);
+            repository.salva(corrente);
+            precedente = backup;
+        }catch(RuntimeException e){
+            corrente = backup;
+            throw e;
+        }
+    }
+    
+    /**
+     * Verifica se l'aula identificata da {@code codice} ha almeno una prenotazione
+     * futura oppure attualmente in corso rispetto all'orologio di sistema.
+     *
+     * @param codice codice dell'aula da verificare
+     * @return {@code true} se esistono prenotazioni attive o future per l'aula, {@code false} altrimenti
+     * @throws DiemSlotException se {@code codice} è {@code null} o vuoto
+     */
+    public boolean haPrenotazioniAttiveAula(String codice){
+        if(codice==null || codice.trim().isEmpty()){
+            throw new DiemSlotException("Aula inesistente");
+        }
+        
+        String codiceTrim = codice.trim();
+        LocalDate oggi = LocalDate.now(clk);
+        LocalTime adesso = LocalTime.now(clk);
+        
+        for(Prenotazione p : corrente.getPrenotazioni()){
+            if(p.getCodiceAula().equalsIgnoreCase(codiceTrim)){
+                boolean futura = p.getData().isAfter(oggi);
+                boolean inCorso = p.getData().isEqual(oggi) && p.getOraFine().isAfter(adesso);
+                
+                if(futura || inCorso) return true;
+            }    
+        }
+        return false;
+    }
+    
+    /**
+     * Ricerca le aule presenti in archivio applicando filtri opzionali su codice,
+     * nome (ricerca parziale case-insensitive) e capienza minima.
+     *
+     * @param codice         sottostringa del codice aula (ignorata se {@code null} o vuota)
+     * @param nome           sottostringa del nome aula (ignorata se {@code null} o vuota)
+     * @param capienzaMinima capienza minima richiesta (ignorata se {@code null})
+     * @return lista delle {@link Aula} che soddisfano tutti i criteri impostati
+     */
+    public List<Aula> cercaAule(String codice, String nome, Integer capienzaMinima){ //integer per gestire null
+        String filtroCodice=(codice == null) ? "" : codice.trim().toLowerCase();
+        String filtroNome=(nome == null) ? "" : nome.trim().toLowerCase();
+
+        List<Aula> risultati = new ArrayList<>();
+        for(Aula a : corrente.getAule()){
+            if(!filtroCodice.isEmpty() && !a.getCodice().toLowerCase().contains(filtroCodice)){
+                continue;
+            }
+            if(!filtroNome.isEmpty() && !a.getNome().toLowerCase().contains(filtroNome)){
+                continue;
+            }
+            if(capienzaMinima != null && a.getCapienza() < capienzaMinima){
+                continue;
+            }
+            risultati.add(a);
+        }
+        return risultati;
+    }
+    
+    /**
+     * Restituisce una mappa ordinata delle aule registrate utile per popolare componenti di filtro dell'interfaccia.
+     *
+     * @return mappa con chiave il codice aula e valore la stringa formattata {@code "<codice> - <nome>"}
+     */
+    public Map<String, String> getAuleFiltro(){
+        Map<String, String> mappa = new LinkedHashMap<>();
+        for(Aula a : corrente.getAule()){
+            mappa.put(a.getCodice(), a.getCodice() + " - " + a.getNome());
+        }
+        return mappa;
+    }
+    
+    /**
+     * Ricerca tutte le aule libere (prive di prenotazioni sovrapposte) nella data e fascia oraria indicate,
+     * con capienza almeno pari a {@code capMinima} se specificata.
+     *
+     * @param data      data da verificare (non nulla)
+     * @param oraInizio orario di inizio dell'intervallo (non nullo e precedente a {@code oraFine})
+     * @param oraFine   orario di fine dell'intervallo (non nullo)
+     * @param capMinima capienza minima richiesta, oppure {@code null} se non vincolante
+     * @return lista delle {@link Aula} disponibili nell'intervallo richiesto
+     * @throws DiemSlotException se data/orari sono nulli, se {@code oraInizio} non precede {@code oraFine},
+     *                           o se {@code capMinima} è minore o uguale a zero
+     */
+    public List<Aula> cercaAuleDisponibili(LocalDate data, LocalTime oraInizio, LocalTime oraFine, Integer capMinima){
+        if(data==null || oraInizio==null || oraFine==null){
+            throw new DiemSlotException("Ora di inizio e fine NON possono essere nulli");
+        }
+        if(capMinima!=null && capMinima<=0){
+            throw new DiemSlotException("La capienza minima deve essere positiva");
+        }
+        if(!oraInizio.isBefore(oraFine)){
+            throw new DiemSlotException("L'ora di inizio non puó essere successiva all'ora di fine");
+        }
+        
+        List<Aula> risultati = new ArrayList<>();
+        
+        loop:
+        for(Aula a: corrente.getAule()){
+            if(capMinima != null && a.getCapienza() < capMinima) continue;
+            
+            for(Prenotazione p: corrente.getPrenotazioni()){
+                if(p.getCodiceAula().equalsIgnoreCase(a.getCodice()) && p.siSovrappone(data, oraInizio, oraFine)) continue loop;
+            }
+            risultati.add(a);
+        }
+        return risultati;
+    }
 
     /** 
     * **************************************************************************************************
