@@ -1,3 +1,80 @@
+package it.unisa.diemslot.service;
+
+import it.unisa.diemslot.exception.ConflittoPrenotazioneException;
+import it.unisa.diemslot.exception.DiemSlotException;
+import it.unisa.diemslot.model.Aula;
+import it.unisa.diemslot.model.Docente;
+import it.unisa.diemslot.model.Prenotazione;
+import it.unisa.diemslot.model.TipoAttivita;
+import it.unisa.diemslot.persistence.FileArchivioRepository;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * Test di integrazione per la classe GestoreArchivio (pkg Service).
+ *
+ * @author giof05, karoldemaio, antoferre917, edoremo
+ */
+public class GestoreArchivioTest{
+    @TempDir
+    Path cartellaTemp;
+
+    private Path fileArchivio;
+    private FileArchivioRepository repository;
+    private Clock clockFisso;
+    private GestoreArchivio gestore;
+
+    @BeforeEach
+    // inizializza repository su cartella temporanea e orologio fisso al 10/06/2026 ore 12:00
+    public void setUp(){
+        fileArchivio = cartellaTemp.resolve("archivio.txt");
+        repository = new FileArchivioRepository(fileArchivio);
+        clockFisso = Clock.fixed(Instant.parse("2026-06-10T10:00:00Z"), ZoneId.of("Europe/Rome"));
+        gestore = new GestoreArchivio(repository, clockFisso);
+    }
+
+    /**
+     * **********************
+     * @author giof05 (test ciclo di vita, inizializzazione e Undo)
+     * **********************
+     */
+
+    @Test
+    // verifica validazione costruttore, inizializza() su file valido/corrotto e annullaUltimaOperazione()
+    public void testInizializzaEUndo() throws IOException{
+        assertThrows(DiemSlotException.class, () -> new GestoreArchivio(null, clockFisso));
+        assertThrows(DiemSlotException.class, () -> new GestoreArchivio(repository, null));
+
+        // inizializzazione su file non ancora esistente -> false (nessuna corruzione)
+        assertFalse(gestore.inizializza());
+        assertFalse(gestore.isUndoDisponibile());
+        assertThrows(DiemSlotException.class, () -> gestore.annullaUltimaOperazione());
+
+        // inserimento aula + undo
+        gestore.inserisciAula("B", "Aula B", "Edificio E", 1, 95);
+        assertTrue(gestore.isUndoDisponibile());
+        gestore.annullaUltimaOperazione();
+        assertFalse(gestore.isUndoDisponibile());
+        assertTrue(gestore.cercaAule(null, null, null).isEmpty());
+
+        // inizializzazione su file corrotto -> true (archivio re-inizializzato vuoto)
+        Files.write(fileArchivio, "INTESTAZIONE_ERRATA".getBytes(StandardCharsets.UTF_8));
+        assertTrue(gestore.inizializza());
+        assertTrue(gestore.cercaAule(null, null, null).isEmpty());
+    }
+
 /**
      * **********************
      * @author karoldemaio (test gestione, ricerca e disponibilità aule)
