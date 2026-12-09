@@ -87,7 +87,7 @@
         </VBox>
     </left>
 
-    <!-- ==================== AREA CENTRALE ==================== -->
+    <!-- AREA CENTRALE -->
     <center>
         <StackPane fx:id="contentStack" style="-fx-background-color: #FFFFFF;">
             <padding>
@@ -95,7 +95,7 @@
             </padding>
            <children>
    
-               <!-- .................... VISTA 1: PRENOTAZIONI (Oggi / Attive / Storico) .................... -->
+               <!-- PRENOTAZIONI Oggi Attive Storico -->
                <HBox fx:id="panePrenotazioni" spacing="28.0">
       <children>
                       <VBox spacing="14.0" HBox.hgrow="ALWAYS">
@@ -195,7 +195,7 @@
       </children>
                </HBox>
    
-               <!-- .................... VISTA 2: DOCENTI .................... -->
+               <!--  DOCENTI -->
                <HBox fx:id="paneDocenti" managed="false" spacing="28.0" visible="false">
       <children>
                       <VBox spacing="14.0" HBox.hgrow="ALWAYS">
@@ -223,7 +223,7 @@
                          </children>
                       </VBox>
       
-                      <!-- Form Docente (mail, nome, cognome) -->
+                      <!-- Form Docente  -->
                       <VBox prefWidth="310.0" spacing="12.0" style="-fx-background-color: #F6F6F6; -fx-border-color: #4617B4; -fx-border-width: 3 0 0 0;">
                           <padding>
                         <Insets bottom="20.0" left="20.0" right="20.0" top="18.0" />
@@ -258,7 +258,7 @@
       </children>
                </HBox>
    
-               <!-- .................... VISTA 3: AULE (Gestione + Verifica Disponibilità) .................... -->
+               <!-- AULE  -->
                <HBox fx:id="paneAule" managed="false" spacing="28.0" visible="false">
       <children>
                       <VBox spacing="14.0" HBox.hgrow="ALWAYS">
@@ -302,7 +302,7 @@
                          </children>
                       </VBox>
       
-                      <!-- Form Aula (codice, nome, edificio, piano, capienza) -->
+                      <!-- Form Aula-->
                       <VBox prefWidth="310.0" spacing="12.0" style="-fx-background-color: #F6F6F6; -fx-border-color: #4617B4; -fx-border-width: 3 0 0 0;">
                           <padding>
                         <Insets bottom="20.0" left="20.0" right="20.0" top="18.0" />
