@@ -136,12 +136,12 @@ classDiagram
     }
 
     class Docente {
-        -String email
+        -String mail
         -String nome
         -String cognome
-        +Docente(email, nome, cognome)
+        +Docente(mail, nome, cognome)
         +conNome(nome, cognome) Docente
-        +getEmail() String
+        +getMail() String
         +getNome() String
         +getCognome() String
         +equals(o) boolean
@@ -154,7 +154,7 @@ classDiagram
         ESAME
         SEMINARIO
         ALTRO
-        +getEtichetta() String
+        +getEtichetta() TipoAttivita
     }
 
     class Prenotazione {
@@ -162,7 +162,7 @@ classDiagram
         -UUID idSerie
         -String codiceAula
         -String nomeAula
-        -String emailDocente
+        -String mailDocente
         -String nomeDocente
         -String cognomeDocente
         -TipoAttivita tipoAttivita
@@ -173,14 +173,16 @@ classDiagram
         +Prenotazione(...)
         +siSovrappone(data, inizio, fine) boolean
         +siSovrapponeA(altra) boolean
-        +isAttiva(adesso) boolean
-        +appartieneASerie() boolean
+        +isAttiva(data, ora) boolean
+        +appartieneASerie(idSerie) boolean
         +compareTo(altra) int
+        +equals(o) boolean
+        +hashCode() int
         +getId() UUID
         +getIdSerie() UUID
         +getCodiceAula() String
         +getNomeAula() String
-        +getEmailDocente() String
+        +getMailDocente() String
         +getNomeDocente() String
         +getCognomeDocente() String
         +getTipoAttivita() TipoAttivita
@@ -198,9 +200,9 @@ classDiagram
         +getAule() List
         +getDocenti() List
         +getPrenotazioni() List
-        +trovaAula(codice) Optional
-        +trovaDocente(email) Optional
-        +trovaPrenotazione(id) Optional
+        +trovaAula(codice) Aula
+        +trovaDocente(email) Docente
+        +trovaPrenotazione(id) Prenotazione
         +aggiungiAula(aula) void
         +sostituisciAula(aula) void
         +rimuoviAula(codice) void
@@ -216,11 +218,12 @@ classDiagram
         -LocalDate dataOccorrenza
         -boolean conflittoAula
         -boolean conflittoDocente
-        +ConflittoPrenotazione(dataOccorrenza, esistente, conflittoAula, conflittoDocente)
+        +ConflittoPrenotazione(dataOccorrenza, prenotazioneEsistente, conflittoAula, conflittoDocente)
         +getDataOccorrenza() LocalDate
         +getPrenotazioneEsistente() Prenotazione
         +isConflittoAula() boolean
         +isConflittoDocente() boolean
+        +toString() String
     }
 
     Archivio "1" *-- "0..*" Aula : aule
@@ -402,7 +405,7 @@ classDiagram
 
 #### 2.2.1 Package `it.unisa.diemslot.model`
 
-- **`Aula` (Immutabile)**
+- **`Aula` (Immutabile, `Serializable`)**
   - **Responsabilità:** Rappresenta un'aula universitaria e ne verifica i dati al momento della creazione (`RD-01`, `RD-03`, `RD-04`, `RD-05`).
   - **Attributi:** `codice` (`String`), `nome` (`String`), `edificio` (`String`), `piano` (`int`), `capienza` (`int`).
   - **Metodi principali:**
@@ -410,33 +413,36 @@ classDiagram
     - `conDati(nome, edificio, piano, capienza)`: restituisce una nuova istanza di `Aula` mantenendo invariato il `codice` (`A01`, `RF-AUL-02`).
     - `equals` / `hashCode`: confrontano il `codice` senza distinzione tra maiuscole e minuscole (`RD-02`).
 
-- **`Docente` (Immutabile)**
+- **`Docente` (Immutabile, `Serializable`)**
   - **Responsabilità:** Rappresenta un docente dell'Ateneo e ne controlla nome, cognome e formato dell'indirizzo e-mail istituzionale (`RD-07`, `RD-09`).
-  - **Attributi:** `email` (`String`), `nome` (`String`), `cognome` (`String`).
+  - **Attributi:** `mail` (`String`), `nome` (`String`), `cognome` (`String`).
   - **Metodi principali:**
-    - `Docente(email, nome, cognome)`: rimuove spazi iniziali e finali. *Precondizione:* `nome` e `cognome` non vuoti; `email` priva di spazi interni, con un solo `@`, parte locale non vuota e dominio pari a `unisa.it` oppure `<sottodominio>.unisa.it` (senza punti iniziali, finali o consecutivi). Se violato, solleva `DiemSlotException`.
-    - `conNome(nome, cognome)`: restituisce un nuovo `Docente` con la stessa `email` (`A01`, `RF-DOC-02`).
-    - `equals` / `hashCode`: confrontano l'`email` senza distinzione tra maiuscole e minuscole (`RD-08`).
+    - `Docente(mail, nome, cognome)`: rimuove spazi iniziali e finali e normalizza `mail` in minuscolo (`trim().toLowerCase()`). *Precondizione:* `nome` e `cognome` non vuoti; `mail` conforme all'espressione regolare istituzionale (parte locale non vuota, singolo `@` e dominio `unisa.it` oppure `<sottodominio>.unisa.it`). Se violato, solleva `DiemSlotException`.
+    - `conNome(nome, cognome)`: restituisce un nuovo `Docente` con la stessa `mail` (`A01`, `RF-DOC-02`).
+    - `equals` / `hashCode`: confrontano `mail` senza distinzione tra maiuscole e minuscole (`RD-08`).
 
 - **`TipoAttivita` (Enumerazione)**
-  - **Responsabilità:** Definisce le tipologie di attività prenotabili (`A08`, `RD-10`): `LEZIONE`, `ESAME`, `SEMINARIO`, `ALTRO`.
+  - **Responsabilità:** Definisce le tipologie di attività prenotabili (`A08`, `RD-10`): `LEZIONE`, `ESAME`, `SEMINARIO`, `ALTRO`. Espone il metodo `getEtichetta()` che restituisce il valore enumerato corrente.
 
-- **`Prenotazione` (Immutabile, `Comparable<Prenotazione>`)**
-  - **Responsabilità:** Rappresenta una singola prenotazione (singola se `idSerie == null`, parte di una serie ricorrente se `idSerie != null`). Controlla denominazione e fascia oraria (`RD-10`, `RD-11`, `RD-12`, `RD-15`), calcola le sovrapposizioni (`A03`) e stabilisce se la prenotazione è ancora attiva (`A02`).
-  - **Attributi:** `id` (`UUID`), `idSerie` (`UUID` nullable), `codiceAula`, `nomeAula`, `emailDocente`, `nomeDocente`, `cognomeDocente`, `tipoAttivita` (`TipoAttivita`), `denominazione`, `data` (`LocalDate`), `oraInizio` (`LocalTime`), `oraFine` (`LocalTime`).
+- **`Prenotazione` (Immutabile, `Comparable<Prenotazione>`, `Serializable`)**
+  - **Responsabilità:** Rappresenta una singola prenotazione (singola se `idSerie == null`, parte di una serie ricorrente se `idSerie != null`). Controlla i campi obbligatori e la coerenza degli orari (`RD-10`, `RD-11`, `RD-12`), calcola le sovrapposizioni (`A03`) e verifica se la prenotazione è in corso in un determinato istante (`A02`).
+  - **Attributi:** `id` (`UUID`), `idSerie` (`UUID` nullable), `codiceAula`, `nomeAula`, `mailDocente`, `nomeDocente`, `cognomeDocente`, `tipoAttivita` (`TipoAttivita`), `denominazione`, `data` (`LocalDate`), `oraInizio` (`LocalTime`), `oraFine` (`LocalTime`).
   - **Metodi principali:**
-    - `Prenotazione(...)`: applica `.trim()` a `denominazione`. *Precondizione:* campi obbligatori non nulli, `denominazione` non vuota, `oraInizio.isBefore(oraFine)`, entrambi gli orari compresi in `[08:00, 20:00]`. Il costruttore non controlla che la data sia futura, così da permettere il caricamento delle prenotazioni passate dal file (`A07`). Se violato, solleva `DiemSlotException`.
+    - `Prenotazione(...)`: applica `.trim()` ai campi testuali. *Precondizione:* campi obbligatori non nulli e non vuoti, `oraInizio.isBefore(oraFine)`. Il costruttore non impone vincoli su date passate o fascia oraria massima, così da consentire il caricamento dello storico da file (`A07`). Se violato, solleva `DiemSlotException`.
     - I campi `nomeAula`, `nomeDocente` e `cognomeDocente` salvano i dati dell'aula e del docente al momento in cui viene creata la prenotazione: eventuali modifiche o cancellazioni successive nell'anagrafica non alterano lo storico (`A02`).
     - `siSovrappone(data, inizio, fine)`: restituisce `true` se `this.data.equals(data) && this.oraInizio.isBefore(fine) && inizio.isBefore(this.oraFine)` (`A03`: due prenotazioni consecutive sullo stesso orario non vanno in conflitto).
-    - `isAttiva(LocalDateTime adesso)`: restituisce `true` se la data è futura oppure se la prenotazione è oggi e termina dopo l'ora corrente (`A02`).
-    - `compareTo(Prenotazione altra)`: ordina per `data` crescente, poi `oraInizio`, poi `oraFine` e infine `codiceAula` (`RF-PRE-07`).
+    - `siSovrapponeA(altra)`: delega a `siSovrappone` confrontando data e fascia oraria con un'altra `Prenotazione`.
+    - `isAttiva(LocalDate data, LocalTime ora)`: restituisce `true` se la data coincide e `ora` ricade nell'intervallo semi-aperto `[oraInizio, oraFine)` (`!ora.isBefore(oraInizio) && ora.isBefore(oraFine)`).
+    - `appartieneASerie(UUID idSerie)`: restituisce `true` se la prenotazione appartiene alla serie identificata da `idSerie`.
+    - `compareTo(Prenotazione altra)`: ordina per `data` crescente, poi `oraInizio`, poi `oraFine` e infine `codiceAula` *case-insensitive* (`RF-PRE-07`).
+    - `equals` / `hashCode`: confrontano l'identificativo univoco `id`.
 
-- **`Archivio`**
-  - **Responsabilità:** Contiene le collezioni in memoria di aule, docenti e prenotazioni. Espone copie non modificabili delle collezioni (`List.copyOf`) e mette a disposizione il metodo `copia()` per creare una copia su cui lavorare prima di confermare una modifica.
-  - **Metodi principali:** `trovaAula`, `trovaDocente`, `trovaPrenotazione`, `aggiungi*`, `sostituisci*`, `rimuovi*`, `copia()`. È utilizzato internamente da `GestoreArchivio` e non viene mai passato ai controller dell'interfaccia grafica.
+- **`Archivio` (`Serializable`)**
+  - **Responsabilità:** Contiene le collezioni in memoria di aule (`LinkedHashMap<String, Aula>`), docenti (`LinkedHashMap<String, Docente>`) e prenotazioni (`ArrayList<Prenotazione>`). Espone copie non modificabili delle collezioni (`Collections.unmodifiableList`) e mette a disposizione il metodo `copia()` per creare una copia su cui lavorare prima di confermare una modifica.
+  - **Metodi principali:** `trovaAula` (ritorna `Aula` o `null`), `trovaDocente` (ritorna `Docente` o `null`), `trovaPrenotazione` (ritorna `Prenotazione` o `null`), `aggiungi*`, `sostituisci*`, `rimuovi*`, `copia()`. È utilizzato internamente da `GestoreArchivio` e non viene mai passato ai controller dell'interfaccia grafica.
 
 - **`ConflittoPrenotazione`**
-  - **Responsabilità:** Contiene i dettagli di un conflitto rilevato in `UC-16`: `dataOccorrenza`, `prenotazioneEsistente`, `conflittoAula` (`boolean`) e `conflittoDocente` (`boolean`).
+  - **Responsabilità:** Contiene i dettagli di un conflitto rilevato in `UC-16`: `dataOccorrenza`, `prenotazioneEsistente`, `conflittoAula` (`boolean`) e `conflittoDocente` (`boolean`). Il costruttore verifica che `dataOccorrenza` e `prenotazioneEsistente` non siano nulli e che almeno uno tra `conflittoAula` e `conflittoDocente` sia `true` (altrimenti solleva `DiemSlotException`). Ridefinisce `toString()` per la formattazione sintetica del conflitto.
 
 #### 2.2.2 Package `it.unisa.diemslot.exception`
 
