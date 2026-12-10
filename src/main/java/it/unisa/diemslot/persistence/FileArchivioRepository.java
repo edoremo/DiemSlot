@@ -9,15 +9,12 @@ import it.unisa.diemslot.model.Prenotazione;
 import it.unisa.diemslot.model.TipoAttivita;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.OutputStreamWriter;
-import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -27,23 +24,27 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * @author edoremo & antoferre917
  * Implementazione su file testuale dell'interfaccia {@link ArchivioRepository}.
  * <p>
  * Serializza e deserializza l'intero stato di un {@link Archivio} (aule, docenti e prenotazioni)
  * in formato strutturato delimitato da pipe ({@code |}) con codifica UTF-8 e sequenze di escape
- * per i caratteri speciali. In caso di file corrotto durante la lettura, rinomina automaticamente
- * il file danneggiato aggiungendo un timestamp e solleva {@link PersistenzaException}.
+ * per i caratteri speciali. Utilizza scrittura su file temporaneo e sostituzione atomica per
+ * evitare corruzioni in caso di interruzione improvvisa, e in caso di file corrotto durante
+ * la lettura rinomina automaticamente il file danneggiato aggiungendo un timestamp e solleva
+ * {@link PersistenzaException}.
  * </p>
+ *
+ * @author edoremo & antoferre917
  */
 public class FileArchivioRepository implements ArchivioRepository {
 
-    /** Percorso predefinito del file di archivio su disco. */
-    public static final Path PERCORSO_DEFAULT = Path.of("data", "archivio.txt");
+    /** Percorso predefinito del file di archivio nella cartella home dell'utente. */
+    public static final Path PERCORSO_DEFAULT =
+            Path.of(System.getProperty("user.home"), ".diemslot", "archivio.txt");
     /** Intestazione di controllo della prima riga per verificare formato e versione dell'archivio. */
     private static final String INTESTAZIONE = "DIEMSLOT_ARCHIVE_V1";
-    /** Formattatore timestamp utilizzato per rinominare i file corrotti. */
-    private static final DateTimeFormatter FORMATO_TS = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss");
+    /** Formattatore timestamp utilizzato per rinominare i file corrotti senza collisioni. */
+    private static final DateTimeFormatter FORMATO_TS = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss_SSS");
 
     /** Percorso del file gestito da questa istanza del repository. */
     private final Path percorsoFile;
@@ -72,9 +73,10 @@ public class FileArchivioRepository implements ArchivioRepository {
      * Carica e ricostruisce l'{@link Archivio} dal file configurato.
      * <p>
      * Se il file non esiste ancora su disco, restituisce un nuovo {@link Archivio} vuoto.
-     * Se il contenuto non rispetta il formato atteso o contiene dati non validi, il file
-     * viene rinominato con suffisso {@code _corrotto_<timestamp>} e viene sollevata
-     * un'eccezione {@link PersistenzaException} con flag {@code archivioCorrotto = true}.
+     * Eventuali righe vuote in coda al file vengono ignorate. Se il contenuto non rispetta
+     * il formato atteso o contiene dati non validi, il file viene rinominato con suffisso
+     * {@code _corrotto_<timestamp>} e viene sollevata un'eccezione {@link PersistenzaException}
+     * con flag {@code archivioCorrotto = true}.
      * </p>
      *
      * @return l'istanza di {@link Archivio} caricata dal file, oppure vuota se il file non esiste
@@ -83,14 +85,12 @@ public class FileArchivioRepository implements ArchivioRepository {
      */
     @Override
     public Archivio carica() {
-        File file = percorsoFile.toFile();
-        if (!file.exists()) {
+        if (!Files.exists(percorsoFile)) {
             return new Archivio();
         }
 
         boolean fileCorrotto = false;
-        try (BufferedReader in = new BufferedReader(
-                new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
+        try (BufferedReader in = Files.newBufferedReader(percorsoFile, StandardCharsets.UTF_8)) {
 
             if (!INTESTAZIONE.equals(in.readLine())) {
                 fileCorrotto = true;
@@ -131,8 +131,12 @@ public class FileArchivioRepository implements ArchivioRepository {
             }
             archivio.aggiungiPrenotazioni(lista);
 
-            if (in.readLine() != null) {
-                throw new IllegalArgumentException("Righe extra in fondo al file.");
+            // Ignora eventuali righe vuote finali; segnala corruzione solo se c'è contenuto extra
+            String extra;
+            while ((extra = in.readLine()) != null) {
+                if (!extra.trim().isEmpty()) {
+                    throw new IllegalArgumentException("Righe extra in fondo al file.");
+                }
             }
             return archivio;
 
@@ -144,16 +148,15 @@ public class FileArchivioRepository implements ArchivioRepository {
         } finally {
             // Il try-with-resources ha già chiuso 'in' prima di entrare nel finally: ora posso rinominare
             if (fileCorrotto) {
-                String ts = LocalDateTime.now().format(FORMATO_TS);
-                File nuovoFile = new File(file.getParent(), file.getName() + "_corrotto_" + ts);
-                file.renameTo(nuovoFile);
+                rinominaFileCorrotto();
             }
         }
     }
 
     /**
      * Salva su file lo stato completo dell'{@link Archivio} passato come parametro,
-     * creando eventuali directory padre mancanti.
+     * scrivendo prima su un file temporaneo nella stessa cartella e sostituendo
+     * poi il file definitivo in modo atomico.
      *
      * @param archivio l'istanza di {@link Archivio} da serializzare su disco
      * @throws DiemSlotException    se {@code archivio} è {@code null}
@@ -165,49 +168,94 @@ public class FileArchivioRepository implements ArchivioRepository {
             throw new DiemSlotException("Impossibile salvare un archivio nullo.");
         }
 
-        File file = percorsoFile.toFile();
-        if (file.getParentFile() != null) {
-            file.getParentFile().mkdirs();
-        }
-
         List<Aula> aule = archivio.getAule();
         List<Docente> docenti = archivio.getDocenti();
         List<Prenotazione> prenotazioni = archivio.getPrenotazioni();
 
-        try (PrintWriter out = new PrintWriter(new BufferedWriter(
-                new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8)))) {
+        Path parent = percorsoFile.toAbsolutePath().getParent();
+        Path tempFile = null;
 
-            out.println(INTESTAZIONE);
+        try {
+            if (parent != null) {
+                Files.createDirectories(parent);
+            }
+            tempFile = Files.createTempFile(parent, "diemslot_", ".tmp");
 
-            out.println("AULE|" + aule.size());
-            for (Aula a : aule) {
-                out.println("AULA|" + escape(a.getCodice()) + "|" + escape(a.getNome()) + "|"
-                        + escape(a.getEdificio()) + "|" + a.getPiano() + "|" + a.getCapienza());
+            try (BufferedWriter out = Files.newBufferedWriter(tempFile, StandardCharsets.UTF_8)) {
+                scriviRiga(out, INTESTAZIONE);
+
+                scriviRiga(out, "AULE|" + aule.size());
+                for (Aula a : aule) {
+                    scriviRiga(out, "AULA|" + escape(a.getCodice()) + "|" + escape(a.getNome()) + "|"
+                            + escape(a.getEdificio()) + "|" + a.getPiano() + "|" + a.getCapienza());
+                }
+
+                scriviRiga(out, "DOCENTI|" + docenti.size());
+                for (Docente d : docenti) {
+                    scriviRiga(out, "DOCENTE|" + escape(d.getMail()) + "|" + escape(d.getNome()) + "|"
+                            + escape(d.getCognome()));
+                }
+
+                scriviRiga(out, "PRENOTAZIONI|" + prenotazioni.size());
+                for (Prenotazione p : prenotazioni) {
+                    String idSerie = (p.getIdSerie() == null) ? "" : p.getIdSerie().toString();
+                    scriviRiga(out, "PRENOTAZIONE|" + p.getId() + "|" + idSerie + "|"
+                            + escape(p.getCodiceAula()) + "|" + escape(p.getNomeAula()) + "|"
+                            + escape(p.getMailDocente()) + "|" + escape(p.getNomeDocente()) + "|"
+                            + escape(p.getCognomeDocente()) + "|" + p.getTipoAttivita().name() + "|"
+                            + escape(p.getDenominazione()) + "|" + p.getData() + "|"
+                            + p.getOraInizio() + "|" + p.getOraFine());
+                }
+                out.flush();
             }
 
-            out.println("DOCENTI|" + docenti.size());
-            for (Docente d : docenti) {
-                out.println("DOCENTE|" + escape(d.getMail()) + "|" + escape(d.getNome()) + "|"
-                        + escape(d.getCognome()));
-            }
-
-            out.println("PRENOTAZIONI|" + prenotazioni.size());
-            for (Prenotazione p : prenotazioni) {
-                String idSerie = (p.getIdSerie() == null) ? "" : p.getIdSerie().toString();
-                out.println("PRENOTAZIONE|" + p.getId() + "|" + idSerie + "|"
-                        + escape(p.getCodiceAula()) + "|" + escape(p.getNomeAula()) + "|"
-                        + escape(p.getMailDocente()) + "|" + escape(p.getNomeDocente()) + "|"
-                        + escape(p.getCognomeDocente()) + "|" + p.getTipoAttivita().name() + "|"
-                        + escape(p.getDenominazione()) + "|" + p.getData() + "|"
-                        + p.getOraInizio() + "|" + p.getOraFine());
+            try {
+                Files.move(tempFile, percorsoFile,
+                        StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException e) {
+                Files.move(tempFile, percorsoFile, StandardCopyOption.REPLACE_EXISTING);
             }
 
         } catch (IOException e) {
+            if (tempFile != null) {
+                try {
+                    Files.deleteIfExists(tempFile);
+                } catch (IOException ignored) {
+                    // Ignorato: priorità all'errore principale di salvataggio
+                }
+            }
             throw new PersistenzaException("Errore durante il salvataggio dell'archivio.", false, e);
         }
     }
 
     // --- METODI DI SUPPORTO ---
+
+    /**
+     * Scrive una singola riga sul writer seguita dal separatore di linea di sistema.
+     *
+     * @param out  writer di destinazione
+     * @param riga testo da scrivere
+     * @throws IOException se si verifica un errore durante la scrittura
+     */
+    private void scriviRiga(BufferedWriter out, String riga) throws IOException {
+        out.write(riga);
+        out.newLine();
+    }
+
+    /**
+     * Rinomina il file dell'archivio corrotto aggiungendo il suffisso {@code _corrotto_<timestamp>}
+     * nella stessa cartella, evitando sovrascritture.
+     */
+    private void rinominaFileCorrotto() {
+        try {
+            String ts = LocalDateTime.now().format(FORMATO_TS);
+            Path target = percorsoFile.resolveSibling(
+                    percorsoFile.getFileName().toString() + "_corrotto_" + ts);
+            Files.move(percorsoFile, target, StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException ignored) {
+            // Se il file non è spostabile per lock di sistema, non sovrascriviamo nulla
+        }
+    }
 
     /**
      * Legge e valida una riga di intestazione sezione nel formato {@code SEZIONE|contatore}.
