@@ -30,6 +30,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -42,7 +43,7 @@ import java.util.stream.Collectors;
  * e le chiamate delle operazioni sul {@link GestoreArchivio}.
  * </p>
  *
- * @author antoferre917, karoldemaio, edoremo, giof05, 
+ * @author antoferre917, karoldemaio, edoremo, giof05
  */
 public class MainController{
 
@@ -57,13 +58,53 @@ public class MainController{
         OGGI, ATTIVE, STORICO
     }
 
+    /**
+     * Voce tipizzata per i {@link ComboBox} di filtro e selezione:
+     * conserva la chiave reale separata dall'etichetta mostrata a video,
+     * evitando errori su codici contenenti {@code " - "}.
+     */
+    private static final class VoceFiltro{
+        private final String chiave;
+        private final String etichetta;
+
+        private VoceFiltro(String chiave, String etichetta){
+            this.chiave = chiave;
+            this.etichetta = etichetta;
+        }
+
+        public String getChiave(){
+            return chiave;
+        }
+
+        @Override
+        public String toString(){
+            return etichetta;
+        }
+
+        @Override
+        public boolean equals(Object o){
+            if(this == o) return true;
+            if(!(o instanceof VoceFiltro)) return false;
+            VoceFiltro that = (VoceFiltro) o;
+            return chiave.equalsIgnoreCase(that.chiave);
+        }
+
+        @Override
+        public int hashCode(){
+            return chiave.toLowerCase().hashCode();
+        }
+    }
+
     private GestoreArchivio gestore;
     /** Modalità corrente selezionata nella sezione prenotazioni. */
     private ModalitaPrenotazioni modalitaCorrente = ModalitaPrenotazioni.OGGI;
     /** Formattatore per la visualizzazione delle date in tabella. */
     private static final DateTimeFormatter FMT_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-    /** Formattatore per la visualizzazione e il parsing degli orari. */
+    /** Formattatore per la visualizzazione degli orari in tabella. */
     private static final DateTimeFormatter FMT_ORA = DateTimeFormatter.ofPattern("HH:mm");
+    /** Formattatore rigoroso per il parsing degli orari inseriti dall'utente (es. 9:30 o 09:30, rifiuta 24:00). */
+    private static final DateTimeFormatter FMT_ORA_INPUT =
+            DateTimeFormatter.ofPattern("H:mm").withResolverStyle(ResolverStyle.STRICT);
 
     // --- SIDEBAR ---
     @FXML private Button btnNavOggi;
@@ -84,8 +125,8 @@ public class MainController{
     @FXML private Button btnAggiungiPren;
     @FXML private Button btnRimuoviPren;
     @FXML private HBox boxFiltriPrenotazioni;
-    @FXML private ComboBox<String> cmbFiltroAula;
-    @FXML private ComboBox<String> cmbFiltroDocente;
+    @FXML private ComboBox<VoceFiltro> cmbFiltroAula;
+    @FXML private ComboBox<VoceFiltro> cmbFiltroDocente;
     @FXML private DatePicker dpFiltroData;
     @FXML private TableView<Prenotazione> tblPrenotazioni;
     @FXML private TableColumn<Prenotazione, String> colPrenAula;
@@ -98,8 +139,8 @@ public class MainController{
 
     // --- FORM PER NUOVA PRENOTAZIONE ---
     @FXML private VBox boxNuovaPrenotazione;
-    @FXML private ComboBox<String> cmbPrenAula;
-    @FXML private ComboBox<String> cmbPrenDocente;
+    @FXML private ComboBox<VoceFiltro> cmbPrenAula;
+    @FXML private ComboBox<VoceFiltro> cmbPrenDocente;
     @FXML private ComboBox<TipoAttivita> cmbPrenTipo;
     @FXML private TextField txtPrenDenominazione;
     @FXML private DatePicker dpPrenData;
@@ -140,7 +181,7 @@ public class MainController{
     @FXML private TextField txtAulaCapienza;
 
     /**
-     * Metodo di inizializzazione invocato automaticamente da JavaFX al caricamento dell'FXML
+     * Metodo di inizializzazione invocato automaticamente da JavaFX al caricamento dell'FXML.
      */
     @FXML
     public void initialize(){
@@ -253,31 +294,52 @@ public class MainController{
     }
 
     /**
-     * Aggiorna gli elenchi selezionabili nei {@link ComboBox} di filtro e inserimento per aule e docenti.
+     * Aggiorna gli elenchi selezionabili nei {@link ComboBox} di filtro e inserimento per aule e docenti,
+     * preservando le eventuali selezioni già impostate dall'utente.
      */
     private void aggiornaTendineAuleEDocenti(){
-        Map<String, String> auleMap = gestore.getAuleFiltro();
-        List<String> vociAule = auleMap.values().stream().collect(Collectors.toList());
-        cmbFiltroAula.setItems(FXCollections.observableArrayList(vociAule));
-        cmbPrenAula.setItems(FXCollections.observableArrayList(vociAule));
+        VoceFiltro selFiltroAula = cmbFiltroAula.getValue();
+        VoceFiltro selPrenAula = cmbPrenAula.getValue();
+        VoceFiltro selFiltroDoc = cmbFiltroDocente.getValue();
+        VoceFiltro selPrenDoc = cmbPrenDocente.getValue();
 
-        Map<String, String> docMap = gestore.getDocentiFiltro();
-        List<String> vociDoc = docMap.values().stream().collect(Collectors.toList());
-        cmbFiltroDocente.setItems(FXCollections.observableArrayList(vociDoc));
-        cmbPrenDocente.setItems(FXCollections.observableArrayList(vociDoc));
+        List<VoceFiltro> auleAttive = toVociFiltro(gestore.getAuleFiltro());
+        List<VoceFiltro> auleTutte = toVociFiltro(gestore.getAuleFiltroCompleto());
+        cmbFiltroAula.setItems(FXCollections.observableArrayList(auleTutte));
+        cmbPrenAula.setItems(FXCollections.observableArrayList(auleAttive));
+
+        if(selFiltroAula != null && auleTutte.contains(selFiltroAula)){
+            cmbFiltroAula.setValue(selFiltroAula);
+        }
+        if(selPrenAula != null && auleAttive.contains(selPrenAula)){
+            cmbPrenAula.setValue(selPrenAula);
+        }
+
+        List<VoceFiltro> docAttivi = toVociFiltro(gestore.getDocentiFiltro());
+        List<VoceFiltro> docTutti = toVociFiltro(gestore.getDocentiFiltroCompleto());
+        cmbFiltroDocente.setItems(FXCollections.observableArrayList(docTutti));
+        cmbPrenDocente.setItems(FXCollections.observableArrayList(docAttivi));
+
+        if(selFiltroDoc != null && docTutti.contains(selFiltroDoc)){
+            cmbFiltroDocente.setValue(selFiltroDoc);
+        }
+        if(selPrenDoc != null && docAttivi.contains(selPrenDoc)){
+            cmbPrenDocente.setValue(selPrenDoc);
+        }
     }
 
     /**
-     * Estrae la chiave identificativa (codice aula o e-mail docente) da una voce formattata
-     * {@code "<chiave> - <descrizione>"} selezionata in un {@link ComboBox}.
+     * Converte una mappa chiave-descrizione in una lista di {@link VoceFiltro}.
      *
-     * @param selezione stringa selezionata nella tendina
-     * @return chiave estratta oppure {@code null} se la selezione non è valida
+     * @param mappa mappa ordinata chiave -> descrizione
+     * @return lista di voci tipizzate per i {@link ComboBox}
      */
-    private String estraiChiaveDaCombo(String selezione) {
-        if(selezione == null || !selezione.contains(" - ")) return null;
-        return selezione.substring(0, selezione.indexOf(" - ")).trim();
+    private List<VoceFiltro> toVociFiltro(Map<String, String> mappa){
+        return mappa.entrySet().stream()
+                .map(e -> new VoceFiltro(e.getKey(), e.getValue()))
+                .collect(Collectors.toList());
     }
+
     /**
      * **********************
      * @author giof05 (visualizzazione, filtri, inserimento ed eliminazione prenotazioni)
@@ -299,8 +361,10 @@ public class MainController{
             return;
         }
 
-        String codAula = estraiChiaveDaCombo(cmbFiltroAula.getValue());
-        String mailDoc = estraiChiaveDaCombo(cmbFiltroDocente.getValue());
+        VoceFiltro aulaSel = cmbFiltroAula.getValue();
+        VoceFiltro docSel = cmbFiltroDocente.getValue();
+        String codAula = (aulaSel == null) ? null : aulaSel.getChiave();
+        String mailDoc = (docSel == null) ? null : docSel.getChiave();
         LocalDate dataFiltro = dpFiltroData.getValue();
 
         List<Prenotazione> lista = gestore.elencaPrenotazioni(codAula, mailDoc, dataFiltro);
@@ -372,8 +436,10 @@ public class MainController{
     @FXML
     private void onSalvaPrenotazione(){
         try{
-            String codiceAula = estraiChiaveDaCombo(cmbPrenAula.getValue());
-            String mailDoc = estraiChiaveDaCombo(cmbPrenDocente.getValue());
+            VoceFiltro aulaSel = cmbPrenAula.getValue();
+            VoceFiltro docSel = cmbPrenDocente.getValue();
+            String codiceAula = (aulaSel == null) ? null : aulaSel.getChiave();
+            String mailDoc = (docSel == null) ? null : docSel.getChiave();
             TipoAttivita tipo = cmbPrenTipo.getValue();
             String denominazione = txtPrenDenominazione.getText();
             LocalDate data = dpPrenData.getValue();
@@ -584,12 +650,9 @@ public class MainController{
     @FXML private Label lblDataSistema;
     
     /**
- * Avvia un timer JavaFX che aggiorna ogni secondo l'ora e la data di sistema nella sidebar.
- */
-/**
- * Sincronizza le etichette di ora e data nella sidebar con l'orologio di sistema,
- * aggiornandole automaticamente ogni secondo.
- */
+     * Sincronizza le etichette di ora e data nella sidebar con l'orologio di sistema,
+     * aggiornandole automaticamente ogni secondo.
+     */
     private void avviaOrologio() {
         if (lblOrologio == null || lblDataSistema == null) return;
 
@@ -599,13 +662,14 @@ public class MainController{
             lblDataSistema.setText(adesso.format(FMT_DATA));
         };
 
-    aggiorna.run(); // Imposta subito l'ora reale all'apertura della finestra
+        aggiorna.run(); // Imposta subito l'ora reale all'apertura della finestra
 
-    Timeline timeline = new Timeline(new KeyFrame(Duration.seconds(1), e -> aggiorna.run()));
-    timeline.setCycleCount(Animation.INDEFINITE);
-    timeline.play();
-}
-/**
+        Timeline timeline = new Timeline(new KeyFrame(Duration.seconds(1), e -> aggiorna.run()));
+        timeline.setCycleCount(Animation.INDEFINITE);
+        timeline.play();
+    }
+
+    /**
      * ****************************************************************************
      * @author antoferre917: gestione docenti, aule, disponibilità e parsing orari
      * ****************************************************************************
@@ -707,6 +771,8 @@ public class MainController{
                     gestore.cercaAule(txtCercaAulaCodice.getText(), txtCercaAulaNome.getText(), capMin)));
         } catch (NumberFormatException e){
             DialogHelper.mostraErrore("Capienza non valida", "Inserisci un numero intero per la capienza minima.");
+        } catch (DiemSlotException e){
+            DialogHelper.mostraErrore("Filtro aule non valido", e.getMessage());
         }
     }
 
@@ -814,21 +880,26 @@ public class MainController{
     }
 
     /**
-     * Converte una stringa in formato {@code HH:mm} in un oggetto {@link LocalTime}.
+     * Converte una stringa in formato {@code H:mm} o {@code HH:mm} in un oggetto {@link LocalTime}
+     * con controllo rigoroso ({@link ResolverStyle#STRICT}), rifiutando valori fuori intervallo come {@code 24:00}.
      *
      * @param testo     stringa inserita dall'utente
      * @param etichetta descrizione del campo ("inizio" o "fine") usata nei messaggi d'errore
      * @return oggetto {@link LocalTime} corrispondente
-     * @throws DiemSlotException se la stringa è vuota o non rispetta il formato {@code HH:mm}
+     * @throws DiemSlotException se la stringa è vuota, malformata o fuori dall'intervallo {@code 00:00 - 23:59}
      */
     private LocalTime parseOra(String testo, String etichetta){
-        if(testo ==null || testo.trim().isEmpty()) {
+        if(testo == null || testo.trim().isEmpty()) {
             throw new DiemSlotException("Inserisci l'ora di " + etichetta + " (formato HH:mm - es. 09:30).");
         }
+        String trimmed = testo.trim();
+        if(!trimmed.matches("^\\d{1,2}:[0-5]\\d$")){
+            throw new DiemSlotException("Formato ora di " + etichetta + " non valido (usa HH:mm, es. 09:30).");
+        }
         try{
-            return LocalTime.parse(testo.trim(), FMT_ORA);
+            return LocalTime.parse(trimmed, FMT_ORA_INPUT);
         }catch (DateTimeParseException ex) {
-            throw new DiemSlotException("Formato ora di " + etichetta + " non é valido (usa HH:mm, es. 09:00).");
+            throw new DiemSlotException("Ora di " + etichetta + " fuori intervallo (ammesso 00:00 - 23:59).");
         }
     }
 }
