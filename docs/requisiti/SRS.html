@@ -1,0 +1,2401 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>SRS.md</title>
+<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
+
+<style>
+/* https://github.com/microsoft/vscode/blob/master/extensions/markdown-language-features/media/markdown.css */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+body {
+	font-family: var(--vscode-markdown-font-family, -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif);
+	font-size: var(--vscode-markdown-font-size, 14px);
+	padding: 0 26px;
+	line-height: var(--vscode-markdown-line-height, 22px);
+	word-wrap: break-word;
+}
+
+#code-csp-warning {
+	position: fixed;
+	top: 0;
+	right: 0;
+	color: white;
+	margin: 16px;
+	text-align: center;
+	font-size: 12px;
+	font-family: sans-serif;
+	background-color:#444444;
+	cursor: pointer;
+	padding: 6px;
+	box-shadow: 1px 1px 1px rgba(0,0,0,.25);
+}
+
+#code-csp-warning:hover {
+	text-decoration: none;
+	background-color:#007acc;
+	box-shadow: 2px 2px 2px rgba(0,0,0,.25);
+}
+
+body.scrollBeyondLastLine {
+	margin-bottom: calc(100vh - 22px);
+}
+
+body.showEditorSelection .code-line {
+	position: relative;
+}
+
+body.showEditorSelection .code-active-line:before,
+body.showEditorSelection .code-line:hover:before {
+	content: "";
+	display: block;
+	position: absolute;
+	top: 0;
+	left: -12px;
+	height: 100%;
+}
+
+body.showEditorSelection li.code-active-line:before,
+body.showEditorSelection li.code-line:hover:before {
+	left: -30px;
+}
+
+.vscode-light.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.15);
+}
+
+.vscode-light.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.40);
+}
+
+.vscode-light.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-dark.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.4);
+}
+
+.vscode-dark.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.60);
+}
+
+.vscode-dark.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-high-contrast.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 160, 0, 0.7);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 160, 0, 1);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+img {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+a {
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+a:focus,
+input:focus,
+select:focus,
+textarea:focus {
+	outline: 1px solid -webkit-focus-ring-color;
+	outline-offset: -1px;
+}
+
+hr {
+	border: 0;
+	height: 2px;
+	border-bottom: 2px solid;
+}
+
+h1 {
+	padding-bottom: 0.3em;
+	line-height: 1.2;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+}
+
+h1, h2, h3 {
+	font-weight: normal;
+}
+
+table {
+	border-collapse: collapse;
+}
+
+table > thead > tr > th {
+	text-align: left;
+	border-bottom: 1px solid;
+}
+
+table > thead > tr > th,
+table > thead > tr > td,
+table > tbody > tr > th,
+table > tbody > tr > td {
+	padding: 5px 10px;
+}
+
+table > tbody > tr + tr > td {
+	border-top: 1px solid;
+}
+
+blockquote {
+	margin: 0 7px 0 5px;
+	padding: 0 16px 0 10px;
+	border-left-width: 5px;
+	border-left-style: solid;
+}
+
+code {
+	font-family: Menlo, Monaco, Consolas, "Droid Sans Mono", "Courier New", monospace, "Droid Sans Fallback";
+	font-size: 1em;
+	line-height: 1.357em;
+}
+
+body.wordWrap pre {
+	white-space: pre-wrap;
+}
+
+pre:not(.hljs),
+pre.hljs code > div {
+	padding: 16px;
+	border-radius: 3px;
+	overflow: auto;
+}
+
+pre code {
+	color: var(--vscode-editor-foreground);
+	tab-size: 4;
+}
+
+/** Theming */
+
+.vscode-light pre {
+	background-color: rgba(220, 220, 220, 0.4);
+}
+
+.vscode-dark pre {
+	background-color: rgba(10, 10, 10, 0.4);
+}
+
+.vscode-high-contrast pre {
+	background-color: rgb(0, 0, 0);
+}
+
+.vscode-high-contrast h1 {
+	border-color: rgb(0, 0, 0);
+}
+
+.vscode-light table > thead > tr > th {
+	border-color: rgba(0, 0, 0, 0.69);
+}
+
+.vscode-dark table > thead > tr > th {
+	border-color: rgba(255, 255, 255, 0.69);
+}
+
+.vscode-light h1,
+.vscode-light hr,
+.vscode-light table > tbody > tr + tr > td {
+	border-color: rgba(0, 0, 0, 0.18);
+}
+
+.vscode-dark h1,
+.vscode-dark hr,
+.vscode-dark table > tbody > tr + tr > td {
+	border-color: rgba(255, 255, 255, 0.18);
+}
+
+</style>
+
+<style>
+/* Tomorrow Theme */
+/* http://jmblog.github.com/color-themes-for-google-code-highlightjs */
+/* Original theme - https://github.com/chriskempson/tomorrow-theme */
+
+/* Tomorrow Comment */
+.hljs-comment,
+.hljs-quote {
+	color: #8e908c;
+}
+
+/* Tomorrow Red */
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-regexp,
+.hljs-deletion {
+	color: #c82829;
+}
+
+/* Tomorrow Orange */
+.hljs-number,
+.hljs-built_in,
+.hljs-builtin-name,
+.hljs-literal,
+.hljs-type,
+.hljs-params,
+.hljs-meta,
+.hljs-link {
+	color: #f5871f;
+}
+
+/* Tomorrow Yellow */
+.hljs-attribute {
+	color: #eab700;
+}
+
+/* Tomorrow Green */
+.hljs-string,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-addition {
+	color: #718c00;
+}
+
+/* Tomorrow Blue */
+.hljs-title,
+.hljs-section {
+	color: #4271ae;
+}
+
+/* Tomorrow Purple */
+.hljs-keyword,
+.hljs-selector-tag {
+	color: #8959a8;
+}
+
+.hljs {
+	display: block;
+	overflow-x: auto;
+	color: #4d4d4c;
+	padding: 0.5em;
+}
+
+.hljs-emphasis {
+	font-style: italic;
+}
+
+.hljs-strong {
+	font-weight: bold;
+}
+</style>
+
+<style>
+/*
+ * Markdown PDF CSS
+ */
+
+ body {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif, "Meiryo";
+	padding: 0 12px;
+}
+
+pre {
+	background-color: #f8f8f8;
+	border: 1px solid #cccccc;
+	border-radius: 3px;
+	overflow-x: auto;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+pre:not(.hljs) {
+	padding: 23px;
+	line-height: 19px;
+}
+
+blockquote {
+	background: rgba(127, 127, 127, 0.1);
+	border-color: rgba(0, 122, 204, 0.5);
+}
+
+.emoji {
+	height: 1.4em;
+}
+
+code {
+	font-size: 14px;
+	line-height: 19px;
+}
+
+/* for inline code */
+:not(pre):not(.hljs) > code {
+	color: #C9AE75; /* Change the old color so it seems less like an error */
+	font-size: inherit;
+}
+
+/* Page Break : use <div class="page"/> or <div class="page"></div> to insert page break
+-------------------------------------------------------- */
+.page {
+	page-break-after: always;
+}
+
+</style>
+
+<script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: document.body.classList.contains('vscode-dark') || document.body.classList.contains('vscode-high-contrast')
+          ? 'dark'
+          : 'default'
+    });
+  </script>
+<h1 id="diemslot--documento-di-specifica-dei-requisiti-srs">DIEMSlot — Documento di Specifica dei Requisiti (SRS)</h1>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Metadati Documento</th>
+<th style="text-align:left">Dettagli</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Progetto</strong></td>
+<td style="text-align:left">DIEMSlot — Sistema di Gestione e Prenotazione di Aule Universitarie</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Corso</strong></td>
+<td style="text-align:left">Ingegneria del Software — DIEM, Università degli Studi di Salerno</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Versione</strong></td>
+<td style="text-align:left">1.5</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Stato</strong></td>
+<td style="text-align:left">Definitivo</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="indice">Indice</h2>
+<ol>
+<li><a href="#1-descrizione-dellapplicazione">Descrizione dell'applicazione</a></li>
+</ol>
+<ul>
+<li><a href="#11-scopo">1.1 Scopo</a></li>
+<li><a href="#12-attori-coinvolti">1.2 Attori coinvolti</a></li>
+<li><a href="#13-entit%C3%A0-del-dominio">1.3 Entità del dominio</a></li>
+<li><a href="#14-funzionalit%C3%A0-principali">1.4 Funzionalità principali</a></li>
+<li><a href="#15-assunzioni-sulla-specifica">1.5 Assunzioni sulla specifica</a></li>
+<li><a href="#16-fuori-ambito">1.6 Fuori ambito</a></li>
+</ul>
+<ol start="2">
+<li><a href="#2-requisiti-funzionali">Requisiti funzionali</a></li>
+</ol>
+<ul>
+<li><a href="#21-business-flow-principali">2.1 Business Flow principali</a></li>
+<li><a href="#22-funzionalit%C3%A0-individuali-requisiti-funzionali">2.2 Funzionalità individuali (Requisiti Funzionali)</a></li>
+<li><a href="#23-requisiti-relativi-ai-dati">2.3 Requisiti relativi ai Dati</a></li>
+<li><a href="#24-requisiti-dellinterfaccia-utente">2.4 Requisiti dell'Interfaccia Utente</a></li>
+</ul>
+<ol start="3">
+<li><a href="#3-requisiti-non-funzionali-e-vincoli">Requisiti non funzionali e vincoli</a></li>
+</ol>
+<ul>
+<li><a href="#31-requisiti-non-funzionali">3.1 Requisiti Non Funzionali</a></li>
+<li><a href="#32-vincoli-di-progetto-e-tecnologici">3.2 Vincoli di Progetto e Tecnologici</a></li>
+</ul>
+<ol start="4">
+<li><a href="#4-casi-duso">Casi d'uso</a></li>
+</ol>
+<ul>
+<li><a href="#41-diagramma-dei-casi-duso">4.1 Diagramma dei Casi d'Uso</a></li>
+<li><a href="#42-dettaglio-dei-casi-duso">4.2 Dettaglio dei Casi d'Uso</a></li>
+</ul>
+<ol start="5">
+<li><a href="#5-matrice-di-tracciabilit%C3%A0">Matrice di tracciabilità</a></li>
+</ol>
+<hr>
+<h2 id="1-descrizione-dellapplicazione">1. Descrizione dell'applicazione</h2>
+<h3 id="11-scopo">1.1 Scopo</h3>
+<p><strong>DIEMSlot</strong> è un'applicazione desktop dotata di interfaccia grafica, progettata per gestire i <strong>docenti</strong>, le <strong>aule</strong> e le <strong>prenotazioni delle aule</strong> di un dipartimento universitario. Il sistema è pensato per un singolo dipartimento (l'estensione a più dipartimenti è lasciata a eventuali sviluppi futuri).</p>
+<p>Il sistema, utilizzato dall'addetto di segreteria, automatizza la gestione manuale delle richieste di prenotazione. Verifica la disponibilità delle aule, impedisce le sovrapposizioni temporali (sia per aula sia per docente) e permette di consultare in modo rapido e ordinato l'occupazione degli spazi.</p>
+<h3 id="12-attori-coinvolti">1.2 Attori coinvolti</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Attore</th>
+<th style="text-align:left">Descrizione</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Addetto di segreteria</strong></td>
+<td style="text-align:left">Unico attore umano che interagisce direttamente con il sistema. Gestisce l'anagrafica delle aule e dei docenti, consulta le disponibilità e registra o cancella le prenotazioni per conto dei docenti, i quali inoltrano le richieste tramite canali esterni (di persona, via mail o telefonicamente).</td>
+</tr>
+</tbody>
+</table>
+<p>I <strong>docenti</strong> non accedono direttamente all'applicazione. Costituiscono entità del dominio registrate nel sistema e associate alle prenotazioni. Di conseguenza, non sono previsti al momento meccanismi di autenticazione e gestione ruoli.</p>
+<h3 id="13-entità-del-dominio">1.3 Entità del dominio</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Entità</th>
+<th style="text-align:left">Attributi</th>
+<th style="text-align:left">Note e Vincoli</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Aula</strong></td>
+<td style="text-align:left"><code>codice</code>, <code>nome</code>, <code>edificio</code>, <code>piano</code>, <code>capienza</code></td>
+<td style="text-align:left"><code>codice</code> è l'identificativo univoco dell'aula; <code>piano</code> è un numero intero; <code>capienza</code> è un numero intero strettamente positivo.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Docente</strong></td>
+<td style="text-align:left"><code>email</code>, <code>nome</code>, <code>cognome</code></td>
+<td style="text-align:left"><code>email</code> (indirizzo e-mail istituzionale) è univoca e funge da codice identificativo del docente.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Prenotazione</strong></td>
+<td style="text-align:left"><code>id</code>, <code>aula</code>, <code>docente</code>, <code>tipoAttivita</code>, <code>denominazione</code>, <code>data</code>, <code>oraInizio</code>, <code>oraFine</code>, <code>idSerie</code> (opzionale)</td>
+<td style="text-align:left"><code>id</code> è l'identificativo univoco UUID della prenotazione. <code>docente</code> è il docente responsabile. <code>tipoAttivita</code> assume valori predefiniti (vedi <code>A08</code>). <code>denominazione</code> indica il nome dell'attività (es. <em>Ingegneria del Software</em>, <em>Seminario di orientamento</em>, ...). Le prenotazioni appartenenti a una serie ricorrente condividono uno stesso identificativo <code>idSerie</code> (assente per le prenotazioni singole). Ogni prenotazione conserva i dati identificativi e descrittivi di <code>aula</code> (<code>codice</code>, <code>nome</code>) e <code>docente</code> (<code>email</code>, <code>nome</code>, <code>cognome</code>) al momento della registrazione (vedi <code>A02</code>).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="14-funzionalità-principali">1.4 Funzionalità principali</h3>
+<ul>
+<li><strong>Gestione delle aule:</strong> inserimento, modifica, cancellazione, visualizzazione dell'elenco completo e ricerca per codice, nome o capienza minima.</li>
+<li><strong>Gestione dei docenti:</strong> inserimento, modifica, cancellazione, visualizzazione dell'elenco e ricerca per nome, cognome o indirizzo mail istituzionale.</li>
+<li><strong>Ricerca delle disponibilità:</strong> individuazione e visualizzazione delle aule libere in una specifica data e fascia oraria.</li>
+<li><strong>Gestione delle prenotazioni:</strong> inserimento di prenotazioni singole o ricorrenti (con cadenza settimanale fino a una certa data di termine), visualizzazione ordinata cronologicamente con possibilità di filtro per aula, docente o data, cancellazione di una singola prenotazione oppure di un'occorrenza selezionata di una serie, da sola o insieme a tutte le successive.</li>
+<li><strong>Controllo automatico delle sovrapposizioni:</strong> un'aula non può essere occupata contemporaneamente da più docenti e un docente non può risultare assegnato contemporaneamente a più aule. Il sistema blocca ogni inserimento che viola questa regola.</li>
+<li><strong>Persistenza su file:</strong> salvataggio automatico dell'archivio (aule, docenti e prenotazioni) su file locale e ripristino all'avvio dell'applicazione.</li>
+<li><strong>Annullamento dell'ultima operazione (UNDO):</strong> possibilità di tornare indietro annullando l'ultima operazione di modifica effettuata sull'archivio, ripristinando lo stato immediatamente precedente.</li>
+</ul>
+<h3 id="15-assunzioni-sulla-specifica">1.5 Assunzioni sulla specifica</h3>
+<p>Le informazioni da registrare per docenti, aule e prenotazioni, le funzionalità richieste, il divieto di sovrapposizioni e il salvataggio su file sono fissati dalla specifica del progetto. Le assunzioni seguenti definiscono le scelte adottate dal gruppo per risolvere i punti lasciati aperti dalla traccia:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Codice</th>
+<th style="text-align:left">Categoria</th>
+<th style="text-align:center">Priorità</th>
+<th style="text-align:left">Assunzione</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>A01</strong></td>
+<td style="text-align:left">Anagrafiche</td>
+<td style="text-align:center"><strong>Media</strong></td>
+<td style="text-align:left">Gli identificativi delle varie entità (<code>codice</code> per l'aula ed <code>email</code> per il docente) non sono modificabili dopo l'inserimento. Per modificare i loro valori è necessario eliminare l'entità (se consentito da <code>A02</code>) e reinserirla.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>A02</strong></td>
+<td style="text-align:left">Integrità</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:left">Un'aula o un docente possono essere cancellati solo se non sono associati ad alcuna <strong>prenotazione attiva</strong> in archivio. Una prenotazione si considera attiva (non ancora conclusa) se ha <code>data</code> successiva alla data attuale di sistema oppure se coincide con la data attuale e ha <code>oraFine</code> successiva all'ora corrente. Le prenotazioni già concluse conservano i dati di <code>aula</code> (<code>codice</code>, <code>nome</code>) e <code>docente</code> (<code>email</code>, <code>nome</code>, <code>cognome</code>) registrati all'atto della creazione: non bloccano la cancellazione dell'anagrafica e restano consultabili nello storico senza creare collisioni in caso di successivo reinserimento di un'aula con lo stesso codice.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>A03</strong></td>
+<td style="text-align:left">Intervallo temporale</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:left">Ogni prenotazione si svolge entro una singola giornata solare (<code>00:00</code>–<code>23:59</code>). Due prenotazioni nella stessa data si sovrappongono se e solo se <code>inizio1 &lt; fine2</code> e <code>inizio2 &lt; fine1</code>. Due prenotazioni adiacenti (<code>oraFine</code> della prima coincide con <code>oraInizio</code> della seconda) <strong>non</strong> risultano in un conflitto.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>A04</strong></td>
+<td style="text-align:left">Ricorrenza</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:left">Una prenotazione ricorrente genera un'occorrenza ogni 7 giorni nello stesso giorno della settimana e nella stessa fascia oraria a partire dalla <code>data</code> iniziale fino alla <code>dataFineRicorrenza</code> inclusa, entro una durata massima di 1 anno dalla data iniziale.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>A05</strong></td>
+<td style="text-align:left">Integrità serie</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:left">L'inserimento di una serie ricorrente è atomico. Se anche una sola occorrenza mostra una sovrapposizione (aula o docente), l'intera serie viene rifiutata. Allo stesso modo, l'annullamento (undo) di un'operazione su una serie (inserimento o cancellazione di più occorrenze) ripristina o rimuove tutte le occorrenze coinvolte in un'unica azione.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>A06</strong></td>
+<td style="text-align:left">Cancellazione serie</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:left">Selezionando una specifica occorrenza in elenco, l'operatore può eliminare esclusivamente quell'occorrenza oppure l'occorrenza selezionata insieme a tutte le successive della stessa serie (per annullare l'intera serie si seleziona la prima occorrenza).</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>A07</strong></td>
+<td style="text-align:left">Dominio temporale</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:left">Gli orari hanno specifica al minuto e sono espressi nell'orologio di sistema. I vincoli temporali sull'inserimento (<code>RD-13</code>) non invalidano prenotazioni storiche già presenti in archivio al caricamento.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>A08</strong></td>
+<td style="text-align:left">Dominio</td>
+<td style="text-align:center"><strong>Media</strong></td>
+<td style="text-align:left">Il tipo di attività (<code>tipoAttivita</code>) ammette esclusivamente i seguenti valori predefiniti: <em>Lezione</em>, <em>Esame</em>, <em>Seminario</em>, <em>Altro</em>.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>A09</strong></td>
+<td style="text-align:left">Ricerca e filtri</td>
+<td style="text-align:center"><strong>Media</strong></td>
+<td style="text-align:left">Il filtro per data delle prenotazioni (<code>RF-PRE-08</code>) lavora su una singola data (non intervalli) e i filtri per aula e per docente lavorano per corrispondenza esatta sull'entità.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>A10</strong></td>
+<td style="text-align:left">Persistenza</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:left">Se all'avvio il file di archivio esiste ma è corrotto, l'applicazione segnala l'anomalia all'operatore, rinomina il file esistente aggiungendo il suffisso <code>_corrotto_</code> seguito da timestamp (<code>_corrotto_&lt;timestamp&gt;</code>) e si avvia con un nuovo archivio vuoto pronto per le nuove operazioni.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="16-fuori-ambito">1.6 Fuori ambito</h3>
+<p>La versione attuale del sistema non include al momento:</p>
+<ul>
+<li>accesso al sistema da parte di docenti o altri utenti esterni;</li>
+<li>autenticazione e gestione ruoli;</li>
+<li>architettura strutturata e accesso da più postazioni contemporaneamente;</li>
+<li>ricorrenze diverse da quella settimanale;</li>
+<li>modifica diretta di una prenotazione esistente (per cambiarla si cancella e si reinserisce);</li>
+<li>ripristino di un'operazione annullata (redo);</li>
+<li>notifiche ai docenti.</li>
+</ul>
+<p>Alcuni di questi punti potrebbero essere inclusi grazie a sviluppi futuri.</p>
+<hr>
+<h2 id="2-requisiti-funzionali">2. Requisiti funzionali</h2>
+<p>In questa sezione sono elencati i requisiti funzionali del sistema, suddivisi per categoria, e viene indicata la corrispondente priorità:</p>
+<h3 id="21-business-flow-principali">2.1 Business Flow principali</h3>
+<h4 id="bf-01-configurazione-e-manutenzione-delle-anagrafiche">BF-01: Configurazione e manutenzione delle anagrafiche</h4>
+<ol>
+<li>All'avvio dell'applicazione, il sistema carica automaticamente l'archivio esistente da file locale (oppure inizializza un archivio vuoto al primo avvio).</li>
+<li>L'addetto di segreteria censisce le aule del dipartimento inserendone codice, nome, edificio, piano e capienza, e registra i docenti inserendone e-mail istituzionale, nome e cognome.</li>
+<li>All'occorrenza, l'operatore aggiorna i dati anagrafici modificabili oppure elimina aule/docenti non più utilizzati, previa verifica automatica dell'assenza di prenotazioni attive associate (<code>A02</code>).</li>
+<li>Al termine di ciascuna modifica, il sistema aggiorna immediatamente il file di archivio locale.</li>
+</ol>
+<h4 id="bf-02-gestione-di-una-richiesta-di-prenotazione">BF-02: Gestione di una richiesta di prenotazione</h4>
+<ol>
+<li>Un docente richiede fuori sistema all'addetto di segreteria la prenotazione di un'aula per un'attività in una data e fascia oraria (singola o con ricorrenza settimanale).</li>
+<li>L'operatore interroga il sistema per trovare le aule libere nella data e fascia oraria richieste (filtrando eventualmente per capienza minima).</li>
+<li>Scelta l'aula disponibile, l'operatore inserisce la prenotazione selezionando aula, docente, tipologia, denominazione e intervallo temporale (oltre alla data di fine in caso di ricorrenza).</li>
+<li>Il sistema verifica l'assenza di sovrapposizioni sull'aula e sul docente (su tutte le occorrenze previste). In assenza di conflitti registra la prenotazione e aggiorna il file locale; in caso di conflitto segnala il dettaglio delle sovrapposizioni senza alterare l'archivio.</li>
+<li>Qualora l'operatore rilevi un errore subito dopo la conferma (così come dopo qualsiasi operazione di modifica delle anagrafiche in <code>BF-01</code> o di cancellazione in <code>BF-03</code>), può utilizzare il comando di annullamento (<em>Undo</em>) per ripristinare lo stato precedente dell'archivio.</li>
+</ol>
+<h4 id="bf-03-consultazione-e-annullamento-delle-prenotazioni">BF-03: Consultazione e annullamento delle prenotazioni</h4>
+<ol>
+<li>L'addetto di segreteria consulta l'elenco cronologico delle prenotazioni, applicando eventuali filtri per aula, per docente e/o per data.</li>
+<li>Su richiesta di annullamento, l'operatore seleziona la prenotazione interessata; se appartiene a una serie ricorrente, sceglie se eliminare la singola occorrenza oppure l'occorrenza selezionata e tutte le successive.</li>
+<li>Il sistema rimuove le prenotazioni interessate e aggiorna automaticamente il file di archivio.</li>
+</ol>
+<hr>
+<h3 id="22-funzionalità-individuali-requisiti-funzionali">2.2 Funzionalità individuali (Requisiti Funzionali)</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Codice</th>
+<th style="text-align:left">Categoria</th>
+<th style="text-align:left">Descrizione del Requisito</th>
+<th style="text-align:center">Priorità</th>
+<th style="text-align:center">Casi d'Uso Correlati</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>RF-AUL-01</strong></td>
+<td style="text-align:left">Gestione Aule</td>
+<td style="text-align:left">Il sistema deve consentire l'inserimento di una nuova aula nell'archivio rifiutando l'inserimento se i dati inseriti violano <code>RD-01</code>…<code>RD-05</code>.</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center"><code>UC-01</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-AUL-02</strong></td>
+<td style="text-align:left">Gestione Aule</td>
+<td style="text-align:left">Il sistema deve consentire la modifica degli attributi (<code>nome</code>, <code>edificio</code>, <code>piano</code>, <code>capienza</code>) di un'aula esistente lasciando invariato il <code>codice</code> (<code>A01</code>).</td>
+<td style="text-align:center"><strong>Media</strong></td>
+<td style="text-align:center"><code>UC-02</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-AUL-03</strong></td>
+<td style="text-align:left">Gestione Aule</td>
+<td style="text-align:left">Il sistema deve consentire la cancellazione di un'aula esistente priva di prenotazioni attive (<code>A02</code>).</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center"><code>UC-03</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-AUL-04</strong></td>
+<td style="text-align:left">Gestione Aule</td>
+<td style="text-align:left">Il sistema deve mostrare l'elenco completo delle aule registrate in archivio quando nessun criterio di ricerca è attivo.</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center"><code>UC-04</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-AUL-05</strong></td>
+<td style="text-align:left">Gestione Aule</td>
+<td style="text-align:left">Il sistema deve consentire la ricerca di aule per sottostringa su <code>codice</code> e/o <code>nome</code>, con comparazione case insensitive.</td>
+<td style="text-align:center"><strong>Media</strong></td>
+<td style="text-align:center"><code>UC-04</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-AUL-06</strong></td>
+<td style="text-align:left">Gestione Aule</td>
+<td style="text-align:left">Il sistema deve consentire il filtraggio delle aule per capienza minima (inserita dall'operatore).</td>
+<td style="text-align:center"><strong>Media</strong></td>
+<td style="text-align:center"><code>UC-04</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-AUL-07</strong></td>
+<td style="text-align:left">Gestione Aule</td>
+<td style="text-align:left">Quando più criteri di ricerca sulle aule sono impostati contemporaneamente, il sistema deve combinarli in congiunzione logica AND.</td>
+<td style="text-align:center"><strong>Media</strong></td>
+<td style="text-align:center"><code>UC-04</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-DOC-01</strong></td>
+<td style="text-align:left">Gestione Docenti</td>
+<td style="text-align:left">Il sistema deve consentire l'inserimento di un nuovo docente nell'archivio, rifiutando l'operazione se i dati violano <code>RD-07</code>…<code>RD-09</code>.</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center"><code>UC-05</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-DOC-02</strong></td>
+<td style="text-align:left">Gestione Docenti</td>
+<td style="text-align:left">Il sistema deve consentire la modifica dei dati anagrafici (<code>nome</code>, <code>cognome</code>) di un docente esistente lasciando invariata l'<code>email</code> (<code>A01</code>).</td>
+<td style="text-align:center"><strong>Media</strong></td>
+<td style="text-align:center"><code>UC-06</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-DOC-03</strong></td>
+<td style="text-align:left">Gestione Docenti</td>
+<td style="text-align:left">Il sistema deve consentire la cancellazione di un docente privo di prenotazioni attive in archivio (<code>A02</code>).</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center"><code>UC-07</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-DOC-04</strong></td>
+<td style="text-align:left">Gestione Docenti</td>
+<td style="text-align:left">Il sistema deve visualizzare l'elenco dei docenti registrati in archivio secondo l'ordine di inserimento.</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center"><code>UC-08</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-DOC-05</strong></td>
+<td style="text-align:left">Gestione Docenti</td>
+<td style="text-align:left">Il sistema deve consentire la ricerca di docenti per sottostringa, case insensitive, sul <code>nome</code>, sul <code>cognome</code> oppure sull'<code>email</code>.</td>
+<td style="text-align:center"><strong>Media</strong></td>
+<td style="text-align:center"><code>UC-08</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-PRE-01</strong></td>
+<td style="text-align:left">Gestione Prenotazioni</td>
+<td style="text-align:left">Il sistema deve consentire di ricercare e visualizzare le aule libere in una specifica data e fascia oraria, con eventuale soglia minima di capienza.</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center"><code>UC-09</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-PRE-02</strong></td>
+<td style="text-align:left">Gestione Prenotazioni</td>
+<td style="text-align:left">Il sistema deve consentire l'inserimento di una prenotazione singola associando aula, docente, tipo di attività, denominazione, data, ora di inizio e ora di fine.</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center"><code>UC-10</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-PRE-03</strong></td>
+<td style="text-align:left">Gestione Prenotazioni</td>
+<td style="text-align:left">Il sistema deve consentire l'inserimento di una prenotazione ricorrente a cadenza settimanale fino a una certa data di termine scelta (<code>A04</code>).</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center"><code>UC-11</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-PRE-04</strong></td>
+<td style="text-align:left">Gestione Prenotazioni</td>
+<td style="text-align:left">Prima di confermare una prenotazione singola o ricorrente, il sistema deve verificare per ogni occorrenza l'assenza di sovrapposizioni (<code>A03</code>) con prenotazioni già esistenti che abbiano la stessa aula <strong>oppure</strong> lo stesso docente.</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center"><code>UC-16</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-PRE-05</strong></td>
+<td style="text-align:left">Gestione Prenotazioni</td>
+<td style="text-align:left">Se la verifica di <code>RF-PRE-04</code> rileva un conflitto su almeno un'occorrenza, il sistema deve rifiutare l'inserimento lasciando invariato l'archivio (<code>A05</code>).</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center"><code>UC-16</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-PRE-06</strong></td>
+<td style="text-align:left">Gestione Prenotazioni</td>
+<td style="text-align:left">Se la verifica di <code>RF-PRE-04</code> rileva un conflitto, il sistema deve segnalare all'operatore ciascuna prenotazione in conflitto e, per le serie, la data dell'occorrenza interessata.</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center"><code>UC-16</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-PRE-07</strong></td>
+<td style="text-align:left">Gestione Prenotazioni</td>
+<td style="text-align:left">Il sistema deve visualizzare l'elenco delle prenotazioni ordinato cronologicamente per <code>data</code>, poi <code>oraInizio</code>, poi <code>oraFine</code> e infine codice aula, tutti in ordine crescente.</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center"><code>UC-12</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-PRE-08</strong></td>
+<td style="text-align:left">Gestione Prenotazioni</td>
+<td style="text-align:left">Il sistema deve consentire di filtrare l'elenco delle prenotazioni per aula, per docente e/o per data, combinando i filtri impostati in congiunzione logica AND (<code>A09</code>).</td>
+<td style="text-align:center"><strong>Media</strong></td>
+<td style="text-align:center"><code>UC-12</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-PRE-09</strong></td>
+<td style="text-align:left">Gestione Prenotazioni</td>
+<td style="text-align:left">Il sistema deve consentire la cancellazione di una prenotazione singola.</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center"><code>UC-13</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-PRE-10</strong></td>
+<td style="text-align:left">Gestione Prenotazioni</td>
+<td style="text-align:left">Per una prenotazione appartenente a una serie ricorrente, il sistema deve consentire la cancellazione della sola occorrenza selezionata (<code>A06</code>).</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center"><code>UC-14</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-PRE-11</strong></td>
+<td style="text-align:left">Gestione Prenotazioni</td>
+<td style="text-align:left">Per una prenotazione appartenente a una serie ricorrente, il sistema deve consentire la cancellazione dell'occorrenza selezionata e di tutte le occorrenze successive della serie (<code>A06</code>).</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center"><code>UC-14</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-PER-01</strong></td>
+<td style="text-align:left">Persistenza</td>
+<td style="text-align:left">All'avvio dell'applicazione, il sistema deve caricare automaticamente lo stato di aule, docenti e prenotazioni dal file locale.</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">— <em>(Trasversale: avvio)</em></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-PER-02</strong></td>
+<td style="text-align:left">Persistenza</td>
+<td style="text-align:left">Al termine di ogni operazione di inserimento, modifica, cancellazione o annullamento (<code>RF-ARC-01</code>) che altera l'archivio, il sistema deve salvare automaticamente lo stato aggiornato sul file di archivio locale.</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">— <em>(Trasversale: modifiche archivio)</em></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-ARC-01</strong></td>
+<td style="text-align:left">Gestione Archivio</td>
+<td style="text-align:left">Il sistema deve consentire di annullare l'ultima operazione di modifica, ripristinando lo stato immediatamente precedente. Un'operazione su più occorrenze di una serie viene annullata per intero (<code>A05</code>).</td>
+<td style="text-align:center"><strong>Media</strong></td>
+<td style="text-align:center"><code>UC-15</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-ARC-02</strong></td>
+<td style="text-align:left">Gestione Archivio</td>
+<td style="text-align:left">Il sistema deve limitare l'annullamento a un livello solo (undo singolo), impedendo ulteriori annullamenti consecutivi fino alla prossima operazione di modifica dell'archivio.</td>
+<td style="text-align:center"><strong>Media</strong></td>
+<td style="text-align:center"><code>UC-15</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3 id="23-requisiti-relativi-ai-dati">2.3 Requisiti relativi ai Dati</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Codice</th>
+<th style="text-align:left">Categoria</th>
+<th style="text-align:left">Descrizione del Requisito</th>
+<th style="text-align:center">Priorità</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>RD-01</strong></td>
+<td style="text-align:left">Validazione dati</td>
+<td style="text-align:left">Il <code>codice</code> dell'aula non può essere nullo, vuoto o composto da soli spazi. Gli eventuali spazi iniziali e finali sono rimossi (trimming) prima della validazione.</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RD-02</strong></td>
+<td style="text-align:left">Integrità e unicità</td>
+<td style="text-align:left">Il <code>codice</code> dell'aula deve essere univoco nell'archivio attivo (confronto case insensitive).</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RD-03</strong></td>
+<td style="text-align:left">Validazione dati</td>
+<td style="text-align:left">Gli attributi <code>nome</code> ed <code>edificio</code> dell'aula non possono essere nulli, vuoti o composti da soli spazi; gli eventuali spazi iniziali e finali sono rimossi (trimming) prima della validazione.</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RD-04</strong></td>
+<td style="text-align:left">Validazione dati</td>
+<td style="text-align:left">La <code>capienza</code> di un'aula deve essere un numero intero maggiore di zero.</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RD-05</strong></td>
+<td style="text-align:left">Validazione dati</td>
+<td style="text-align:left">Il <code>piano</code> di un'aula deve essere un numero intero (sono ammessi anche valori negativi per i piani interrati).</td>
+<td style="text-align:center"><strong>Media</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RD-06</strong></td>
+<td style="text-align:left">Validazione dati</td>
+<td style="text-align:left">La capienza minima usata come criterio di ricerca anagrafico (<code>RF-AUL-06</code>) deve essere un numero intero maggiore o uguale a zero; quella usata nella ricerca disponibilità (<code>RF-PRE-01</code>) deve essere un numero intero strettamente positivo (<code>&gt; 0</code>).</td>
+<td style="text-align:center"><strong>Media</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RD-07</strong></td>
+<td style="text-align:left">Validazione dati</td>
+<td style="text-align:left">L'<code>email</code> istituzionale del docente, previo trimming e conversione in minuscolo, deve avere il formato <code>&lt;xxx&gt;@&lt;dominio&gt;</code>, priva di spazi bianchi interni, con esattamente un carattere <code>@</code>, una <code>&lt;xxx&gt;</code> non vuota (almeno un carattere) e <code>&lt;dominio&gt;</code> pari a <code>unisa.it</code> oppure <code>&lt;sottodominio&gt;.unisa.it</code> con <code>&lt;sottodominio&gt;</code> non vuoto e privo di punti iniziali, finali o consecutivi (es. <code>docenti.unisa.it</code>).</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RD-08</strong></td>
+<td style="text-align:left">Integrità e unicità</td>
+<td style="text-align:left">L'<code>email</code> del docente deve essere unica nell'archivio attivo (confronto case insensitive).</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RD-09</strong></td>
+<td style="text-align:left">Validazione dati</td>
+<td style="text-align:left">Gli attributi <code>nome</code> e <code>cognome</code> del docente non possono essere nulli, vuoti o composti da soli spazi. Eventuali spazi iniziali e finali sono rimossi (trimming) prima della validazione.</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RD-10</strong></td>
+<td style="text-align:left">Validazione dati</td>
+<td style="text-align:left">Il <code>tipoAttivita</code> di una prenotazione deve appartenere all'elenco predefinito definito in <code>A08</code>.</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RD-11</strong></td>
+<td style="text-align:left">Validazione dati</td>
+<td style="text-align:left">La <code>denominazione</code> di una prenotazione non può essere nulla, vuota o composta da soli spazi; gli eventuali spazi iniziali e finali sono rimossi (trimming) prima della validazione.</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RD-12</strong></td>
+<td style="text-align:left">Validazione temporale</td>
+<td style="text-align:left">In ogni intervallo temporale richiesto (<code>UC-09</code>, <code>UC-10</code>, <code>UC-11</code>), <code>oraInizio</code> deve essere strettamente precedente a <code>oraFine</code>.</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RD-13</strong></td>
+<td style="text-align:left">Validazione temporale</td>
+<td style="text-align:left">Al momento dell'inserimento di una prenotazione (<code>UC-10</code>, <code>UC-11</code>) la <code>data</code> non può essere precedente alla data attuale di sistema e se coincide con la data attuale, <code>oraInizio</code> non può essere precedente all'ora corrente (<code>oraInizio</code> uguale all'ora corrente è ammessa; <code>A07</code>).</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RD-14</strong></td>
+<td style="text-align:left">Validazione ricorrenza</td>
+<td style="text-align:left">Nelle prenotazioni ricorrenti, la <code>dataFineRicorrenza</code> deve essere maggiore o uguale alla <code>data</code> della prima occorrenza e non superiore a 1 anno dalla <code>data</code> iniziale (<code>A04</code>).</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RD-15</strong></td>
+<td style="text-align:left">Validazione temporale</td>
+<td style="text-align:left">In ogni intervallo temporale richiesto (<code>UC-09</code>, <code>UC-10</code>, <code>UC-11</code>), <code>oraInizio</code> e <code>oraFine</code> devono essere orari validi della giornata solare (<code>00:00</code>–<code>23:59</code>; <code>A03</code>).</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3 id="24-requisiti-dellinterfaccia-utente">2.4 Requisiti dell'Interfaccia Utente</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Codice</th>
+<th style="text-align:left">Categoria</th>
+<th style="text-align:left">Descrizione del Requisito</th>
+<th style="text-align:center">Priorità</th>
+<th style="text-align:left">Criterio di Verifica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>IU-01</strong></td>
+<td style="text-align:left">Schema navigazione</td>
+<td style="text-align:left">L'interfaccia grafica deve rendere facilmente raggiungibili dall'operatore le sezioni di gestione delle prenotazioni, ricerca delle disponibilità, gestione delle aule e dei docenti.</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:left">Dalla schermata principale ognuna delle 4 sezioni si raggiunge con un solo click.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>IU-02</strong></td>
+<td style="text-align:left">Visualizzazione</td>
+<td style="text-align:left">Gli elenchi di aule, docenti e prenotazioni devono essere presentati in forma tabellare con titoli per ciascun attributo. Nella tabella prenotazioni, l'eventuale appartenenza a una serie ricorrente è indicata tramite una colonna di tipologia (<em>Singola</em> / <em>Ricorrente</em>), senza esporre identificativi interni.</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:left">Per ciascuna delle 3 tabelle tutti i campi di dominio hanno una colonna con intestazione e la colonna tipologia distingue prenotazioni singole e ricorrenti.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>IU-03</strong></td>
+<td style="text-align:left">Feedback validazione</td>
+<td style="text-align:left">Ogni operazione non valida deve mostrare un alert che indica chiaramente il campo/vincolo violato senza causare chiusure anomale dell'app.</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:left">Per ogni flusso alternativo di <code>UC-01</code>…<code>UC-11</code> si provoca l'errore e si verifica che compaia l'alert e che l'applicazione resti operativa.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>IU-04</strong></td>
+<td style="text-align:left">Feedback conflitti</td>
+<td style="text-align:left">In caso di conflitto su una prenotazione singola o ricorrente, l'alert di errore deve riportare per ogni prenotazione in conflitto, data, fascia oraria, aula, docente e denominazione.</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:left">Se si provoca un conflitto su prenotazione singola e su serie ricorrente (<code>UC-10</code>, <code>UC-11</code>), l'alert riporta tutti i 5 campi per ciascuna occorrenza in conflitto.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>IU-05</strong></td>
+<td style="text-align:left">Conferma azioni critiche</td>
+<td style="text-align:left">Prima di eseguire qualsiasi operazione di cancellazione, l'interfaccia deve richiedere conferma all'operatore per una questione di sicurezza aggiuntiva.</td>
+<td style="text-align:center"><strong>Media</strong></td>
+<td style="text-align:left">Per ciascuno dei 4 tipi di cancellazione (aula, docente, prenotazione singola, occorrenze di serie) compare la richiesta di conferma e la scelta <em>Annulla</em> lascia intatto l'archivio.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>IU-06</strong></td>
+<td style="text-align:left">Integrità selezione</td>
+<td style="text-align:left">Nei moduli di inserimento delle prenotazioni, l'interfaccia deve consentire la selezione di aule e docenti esclusivamente tra quelli attualmente registrati in archivio (disabilitando o bloccando con avviso l'inserimento se l'anagrafica aule o docenti è vuota). Nei moduli di filtraggio consente di selezionare tra le entità attive o presenti nello storico. Data e ora vanno impostate tramite appositi selettori per ridurre al minimo gli errori umani di digitazione.</td>
+<td style="text-align:center"><strong>Media</strong></td>
+<td style="text-align:left">Nei moduli di inserimento non deve essere possibile digitare un'aula o un docente non registrato. Data e ora si impostano solo tramite selettori dedicati.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>IU-07</strong></td>
+<td style="text-align:left">Annullamento operazione</td>
+<td style="text-align:left">L'interfaccia grafica deve mettere a disposizione un comando dedicato e riconoscibile per annullare l'ultima operazione eseguita sull'archivio, abilitato solo nel caso in cui sia disponibile un'operazione annullabile.</td>
+<td style="text-align:center"><strong>Media</strong></td>
+<td style="text-align:left">Il comando è disabilitato all'avvio e dopo un annullamento, ed è abilitato dopo ogni operazione di modifica dell'archivio.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="3-requisiti-non-funzionali-e-vincoli">3. Requisiti non funzionali e vincoli</h2>
+<h3 id="31-requisiti-non-funzionali">3.1 Requisiti Non Funzionali</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Codice</th>
+<th style="text-align:left">Categoria</th>
+<th style="text-align:left">Descrizione del Requisito</th>
+<th style="text-align:center">Priorità</th>
+<th style="text-align:left">Criterio di Verifica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>RNF-01</strong></td>
+<td style="text-align:left">Persistenza e codifica</td>
+<td style="text-align:left">Il sistema di lettura e scrittura su file locale deve utilizzare la codifica <strong>UTF-8</strong> e inizializzare un archivio vuoto nel caso in cui il file non esiste al primo avvio.</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:left">Test automatizzati su file assente e su salvataggio/caricamento di attributi di prova.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RNF-02</strong></td>
+<td style="text-align:left">Tolleranza falle I/O</td>
+<td style="text-align:left">In caso di file esistente ma corrotto all'avvio, il sistema deve segnalare l'anomalia e deve preservare il suo contenuto rinominandolo con suffisso <code>_corrotto_</code> secondo <code>A10</code> (semplicemente rinominarlo rendendolo un file di backup non caricato più in automatico). In caso di altri errori di I/O deve segnalare l'anomalia senza alterare né sovrascrivere il file presente su disco.</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:left">Test automatizzati con simulazione di file corrotto (verifica di rinomina in <code>_corrotto_&lt;timestamp&gt;</code> senza sovrascrittura).</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RNF-03</strong></td>
+<td style="text-align:left">Manutenibilità</td>
+<td style="text-align:left">Il sistema deve isolare il modello, la logica e la persistenza dal motore grafico, evitando qualsiasi dipendenza dalle librerie della UI.</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:left">Ispezione del codice sorgente -&gt; assenza di import di librerie grafiche (JavaFX) nei package di modello, logica e persistenza.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RNF-04</strong></td>
+<td style="text-align:left">Testabilità</td>
+<td style="text-align:left">Tutte le classi contenenti logica, validazione, ricerca e persistenza devono essere verificabili con test automatizzati senza avviare l'interfaccia grafica.</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:left">Build con esito positivo tramite Maven con il comando <code>mvn test</code> da terminale.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RNF-05</strong></td>
+<td style="text-align:left">Prestazioni</td>
+<td style="text-align:left">Le operazioni di ricerca disponibilità, filtraggio e verifica dei conflitti su un archivio di circa 100 aule, 500 docenti e 20.000 prenotazioni devono completarsi in meno di 1sec su un computer desktop base (processore dual-core o superiore, almeno 4 GB di RAM).</td>
+<td style="text-align:center"><strong>Media</strong></td>
+<td style="text-align:left">Test automatizzato JUnit su un archivio di prova. Ogni operazione deve richiedere meno di 1sec.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RNF-06</strong></td>
+<td style="text-align:left">Portabilità</td>
+<td style="text-align:left">L'applicazione deve essere compilabile ed eseguibile senza modifiche al codice sorgente sui principali sistemi operativi (Windows, Linux e macOS) dotati di JRE versione 17 o superiore.</td>
+<td style="text-align:center"><strong>Media</strong></td>
+<td style="text-align:left">Compilazione (<code>mvn package</code>), esecuzione dei test (<code>mvn test</code>) e avvio dell'applicazione su un ambiente per ciascuna delle tre famiglie (Windows, Linux e macOS).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="32-vincoli-di-progetto-e-tecnologici">3.2 Vincoli di Progetto e Tecnologici</h3>
+<p><em>(Per specifica di progetto imposta, tutti questi vincoli hanno priorità <strong>Massima</strong>.)</em></p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Codice</th>
+<th style="text-align:left">Categoria</th>
+<th style="text-align:left">Descrizione del Vincolo</th>
+<th style="text-align:center">Priorità</th>
+<th style="text-align:left">Criterio di Verifica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>VIN-01</strong></td>
+<td style="text-align:left">Linguaggio</td>
+<td style="text-align:left">L'applicazione deve essere sviluppata in linguaggio <strong>Java</strong>.</td>
+<td style="text-align:center"><strong>Massima</strong></td>
+<td style="text-align:left">Verifica della configurazione del compilatore nel file <code>pom.xml</code> e dei sorgenti <code>.java</code>.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>VIN-02</strong></td>
+<td style="text-align:left">Motore GUI</td>
+<td style="text-align:left">L'interfaccia grafica desktop deve essere realizzata utilizzando <strong>JavaFX</strong>.</td>
+<td style="text-align:center"><strong>Massima</strong></td>
+<td style="text-align:left">Verifica delle dipendenze JavaFX nel <code>pom.xml</code> e delle classi della parte grafica.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>VIN-03</strong></td>
+<td style="text-align:left">Build Automation</td>
+<td style="text-align:left">La struttura del progetto, le dipendenze e la compilazione devono essere gestite tramite <strong>Apache Maven</strong>.</td>
+<td style="text-align:center"><strong>Massima</strong></td>
+<td style="text-align:left">Compilazione pulita tramite comando <code>mvn clean compile</code>.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>VIN-04</strong></td>
+<td style="text-align:left">Testing</td>
+<td style="text-align:left">I test unitari automatizzati devono essere implementati con <strong>JUnit</strong> ed essere eseguibili da terminale tramite comando <code>mvn test</code>.</td>
+<td style="text-align:center"><strong>Massima</strong></td>
+<td style="text-align:left">Esecuzione del comando <code>mvn test</code> con generazione di report.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>VIN-05</strong></td>
+<td style="text-align:left">Persistenza dati</td>
+<td style="text-align:left">La memorizzazione permanente dei dati deve avvenire esclusivamente su <strong>file locale</strong>.</td>
+<td style="text-align:center"><strong>Massima</strong></td>
+<td style="text-align:left">Verifica della creazione e operatività del file locale.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>VIN-06</strong></td>
+<td style="text-align:left">Documentazione</td>
+<td style="text-align:left">Tutte le classi e i metodi pubblici devono essere documentati mediante commenti strutturati <strong>Doxygen</strong>.</td>
+<td style="text-align:center"><strong>Massima</strong></td>
+<td style="text-align:left">Generazione della documentazione con <code>doxygen</code> senza avvisi su classi o metodi pubblici non documentati.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>VIN-07</strong></td>
+<td style="text-align:left">Controllo versione</td>
+<td style="text-align:left">Il codice sorgente e la documentazione del progetto devono essere hostati su un repository pubblico <strong>GitHub</strong> gestito da ogni membro tramite <strong>Git</strong>.</td>
+<td style="text-align:center"><strong>Massima</strong></td>
+<td style="text-align:left">Repository remoto pubblico attivo su GitHub con documentazioni.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="4-casi-duso">4. Casi d'uso</h2>
+<h3 id="41-diagramma-dei-casi-duso">4.1 Diagramma dei Casi d'Uso</h3>
+<pre><code class="language-mermaid"><div class="mermaid">flowchart LR
+    Attore(["Addetto di segreteria"])
+
+    subgraph DIEMSlot ["Sistema DIEMSlot"]
+        direction TB
+        subgraph AreaArchivio ["Gestione Archivio"]
+            UC15(["UC-15: Annullamento ultima operazione"])
+        end
+
+        subgraph AreaAule ["Gestione Aule"]
+            UC01(["UC-01: Inserimento nuova aula"])
+            UC02(["UC-02: Modifica dati aula"])
+            UC03(["UC-03: Cancellazione aula"])
+            UC04(["UC-04: Visualizzazione e ricerca aule"])
+        end
+
+        subgraph AreaDocenti ["Gestione Docenti"]
+            UC05(["UC-05: Inserimento nuovo docente"])
+            UC06(["UC-06: Modifica dati docente"])
+            UC07(["UC-07: Cancellazione docente"])
+            UC08(["UC-08: Visualizzazione e ricerca docenti"])
+        end
+
+        subgraph AreaPrenotazioni ["Gestione Prenotazioni e Disponibilità"]
+            UC09(["UC-09: Ricerca aule disponibili"])
+            UC10(["UC-10: Inserimento prenotazione singola"])
+            UC11(["UC-11: Inserimento prenotazione ricorrente"])
+            UC12(["UC-12: Visualizzazione e filtraggio prenotazioni"])
+            UC13(["UC-13: Cancellazione prenotazione singola"])
+            UC14(["UC-14: Cancellazione occorrenze serie ricorrente"])
+            UC16(["UC-16: Verifica assenza sovrapposizioni"])
+        end
+    end
+
+    Attore --> UC15
+    Attore --> UC01
+    Attore --> UC02
+    Attore --> UC03
+    Attore --> UC04
+    Attore --> UC05
+    Attore --> UC06
+    Attore --> UC07
+    Attore --> UC08
+    Attore --> UC09
+    Attore --> UC10
+    Attore --> UC11
+    Attore --> UC12
+    Attore --> UC13
+    Attore --> UC14
+
+    UC10 -.->|"include"| UC16
+    UC11 -.->|"include"| UC16
+</div></code></pre>
+<hr>
+<h3 id="42-dettaglio-dei-casi-duso">4.2 Dettaglio dei Casi d'Uso</h3>
+<h4 id="uc-01-inserimento-di-una-nuova-aula">UC-01: Inserimento di una nuova aula</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Campo</th>
+<th style="text-align:left">Descrizione</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Attore</strong></td>
+<td style="text-align:left">Addetto di segreteria</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Requisiti correlati</strong></td>
+<td style="text-align:left"><code>RF-AUL-01</code>, <code>RD-01</code>, <code>RD-02</code>, <code>RD-03</code>, <code>RD-04</code>, <code>RD-05</code>, <code>IU-03</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Precondizioni</strong></td>
+<td style="text-align:left">L'applicazione è avviata e l'operatore si trova nella sezione <em>Gestione Aule</em>.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Postcondizioni</strong></td>
+<td style="text-align:left">La nuova aula è stata registrata in archivio e salvata sul file locale.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Flusso principale</strong></td>
+<td style="text-align:left">1. L'operatore avvia l'inserimento di una nuova aula.<br>2. L'operatore inserisce <code>codice</code>, <code>nome</code>, <code>edificio</code>, <code>piano</code> e <code>capienza</code>.<br>3. L'operatore conferma l'operazione.<br>4. Il sistema normalizza i campi di testo, valida i dati inseriti e verifica che il codice non sia già presente.<br>5. Il sistema aggiunge l'aula all'archivio, salva su file e aggiorna la tabella a schermo.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Flussi alternativi</strong></td>
+<td style="text-align:left"><strong>4a. Campi vuoti o non validi</strong> (es. capienza &lt;= 0 o testo composto da soli spazi): il sistema segnala il vincolo violato (<code>IU-03</code>) e annulla l'inserimento.<br><strong>4b. Codice aula duplicato</strong>: il sistema segnala che esiste già un'aula con lo stesso codice (<code>IU-03</code>) e blocca l'inserimento.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h4 id="uc-02-modifica-dati-aula">UC-02: Modifica dati aula</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Campo</th>
+<th style="text-align:left">Descrizione</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Attore</strong></td>
+<td style="text-align:left">Addetto di segreteria</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Requisiti correlati</strong></td>
+<td style="text-align:left"><code>RF-AUL-02</code>, <code>RD-03</code>, <code>RD-04</code>, <code>RD-05</code>, <code>IU-03</code>, <code>A01</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Precondizioni</strong></td>
+<td style="text-align:left">Esiste almeno un'aula in archivio e l'operatore l'ha selezionata nella sezione <em>Gestione Aule</em>.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Postcondizioni</strong></td>
+<td style="text-align:left">I dati dell'aula selezionata vengono aggiornati in archivio e salvati su file.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Flusso principale</strong></td>
+<td style="text-align:left">1. L'operatore seleziona un'aula dall'elenco e attiva la modalità di modifica.<br>2. Il sistema mostra i dati correnti dell'aula mantenendo il <code>codice</code> non modificabile.<br>3. L'operatore modifica uno o più campi consentiti (<code>nome</code>, <code>edificio</code>, <code>piano</code>, <code>capienza</code>) e conferma.<br>4. Il sistema normalizza i campi testuali, valida i nuovi valori, aggiorna l'aula, salva su file e aggiorna la vista.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Flussi alternativi</strong></td>
+<td style="text-align:left"><strong>4a. Valori non validi</strong> (es. capienza &lt;= 0 o campo obbligatorio svuotato): il sistema segnala il vincolo violato (<code>IU-03</code>) e mantiene i dati precedenti.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h4 id="uc-03-cancellazione-di-unaula">UC-03: Cancellazione di un'aula</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Campo</th>
+<th style="text-align:left">Descrizione</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Attore</strong></td>
+<td style="text-align:left">Addetto di segreteria</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Requisiti correlati</strong></td>
+<td style="text-align:left"><code>RF-AUL-03</code>, <code>IU-03</code>, <code>IU-05</code>, <code>A02</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Precondizioni</strong></td>
+<td style="text-align:left">Esiste almeno un'aula in archivio e l'operatore ha selezionato quella da eliminare.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Postcondizioni</strong></td>
+<td style="text-align:left">L'aula selezionata è rimossa dall'archivio e il file locale è stato aggiornato.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Flusso principale</strong></td>
+<td style="text-align:left">1. L'operatore seleziona un'aula e richiede la cancellazione.<br>2. Il sistema verifica che l'aula non sia associata ad alcuna prenotazione attiva in archivio (<code>A02</code>).<br>3. Il sistema chiede conferma (<code>IU-05</code>).<br>4. L'operatore conferma. Il sistema rimuove l'aula, aggiorna il file locale e aggiorna la vista a schermo.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Flussi alternativi</strong></td>
+<td style="text-align:left"><strong>2a. Aula associata a prenotazioni attive</strong>: il sistema blocca la cancellazione e avvisa l'operatore che l'aula ha prenotazioni attive in archivio (<code>IU-03</code>).<br><strong>4a. L'operatore annulla la conferma</strong>: l'operazione è interrotta senza modifiche.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h4 id="uc-04-visualizzazione-e-ricerca-aule">UC-04: Visualizzazione e ricerca aule</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Campo</th>
+<th style="text-align:left">Descrizione</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Attore</strong></td>
+<td style="text-align:left">Addetto di segreteria</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Requisiti correlati</strong></td>
+<td style="text-align:left"><code>RF-AUL-04</code>, <code>RF-AUL-05</code>, <code>RF-AUL-06</code>, <code>RF-AUL-07</code>, <code>RD-06</code>, <code>IU-02</code>, <code>IU-03</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Precondizioni</strong></td>
+<td style="text-align:left">L'applicazione è avviata.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Postcondizioni</strong></td>
+<td style="text-align:left">L'elenco completo o filtrato delle aule è visualizzato nella tabella.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Flusso principale</strong></td>
+<td style="text-align:left">1. L'operatore accede alla sezione <em>Gestione Aule</em>.<br>2. Il sistema mostra la tabella con tutte le aule presenti in archivio.<br>3. L'operatore inserisce uno o più criteri di ricerca (per <code>codice</code>, per <code>nome</code> e/o soglia di <code>capienza</code> minima).<br>4. Il sistema filtra le aule che soddisfano contemporaneamente tutti i criteri scelti e le mostra in tabella.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Flussi alternativi</strong></td>
+<td style="text-align:left"><strong>3a. Capienza minima non valida</strong> (non intera o negativa): il sistema segnala il vincolo violato (<code>IU-03</code>) e non aggiorna la tabella.<br><strong>4a. Nessuna aula corrisponde ai criteri</strong>: il sistema mostra la tabella vuota.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h4 id="uc-05-inserimento-di-un-nuovo-docente">UC-05: Inserimento di un nuovo docente</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Campo</th>
+<th style="text-align:left">Descrizione</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Attore</strong></td>
+<td style="text-align:left">Addetto di segreteria</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Requisiti correlati</strong></td>
+<td style="text-align:left"><code>RF-DOC-01</code>, <code>RD-07</code>, <code>RD-08</code>, <code>RD-09</code>, <code>IU-03</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Precondizioni</strong></td>
+<td style="text-align:left">L'operatore si trova nella sezione <em>Gestione Docenti</em>.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Postcondizioni</strong></td>
+<td style="text-align:left">Il nuovo docente è registrato in archivio e salvato sul file locale.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Flusso principale</strong></td>
+<td style="text-align:left">1. L'operatore avvia l'inserimento di un nuovo docente.<br>2. L'operatore inserisce <code>email</code>, <code>nome</code> e <code>cognome</code> e conferma.<br>3. Il sistema normalizza i campi, verifica la validità sintattica e che la mail sia unica, oltre all'obbligatorietà dei campi.<br>4. Il sistema salva il docente in archivio, aggiorna il file e aggiorna la tabella.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Flussi alternativi</strong></td>
+<td style="text-align:left"><strong>3a. Indirizzo e-mail non valido o campi vuoti</strong>: il sistema segnala il vincolo violato (<code>IU-03</code>).<br><strong>3b. E-mail già presente</strong>: il sistema segnala la duplicazione (<code>IU-03</code>) e blocca l'inserimento.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h4 id="uc-06-modifica-dati-docente">UC-06: Modifica dati docente</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Campo</th>
+<th style="text-align:left">Descrizione</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Attore</strong></td>
+<td style="text-align:left">Addetto di segreteria</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Requisiti correlati</strong></td>
+<td style="text-align:left"><code>RF-DOC-02</code>, <code>RD-09</code>, <code>IU-03</code>, <code>A01</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Precondizioni</strong></td>
+<td style="text-align:left">Esiste almeno un docente in archivio e l'operatore lo ha selezionato.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Postcondizioni</strong></td>
+<td style="text-align:left">I dati anagrafici del docente sono aggiornati in archivio e salvati su file.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Flusso principale</strong></td>
+<td style="text-align:left">1. L'operatore seleziona un docente e avvia la modifica.<br>2. Il sistema mostra i dati correnti mantenendo l'<code>email</code> non modificabile.<br>3. L'operatore aggiorna <code>nome</code> e/o <code>cognome</code> e conferma.<br>4. Il sistema normalizza e valida i campi, aggiorna il docente, salva su file e aggiorna la tabella.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Flussi alternativi</strong></td>
+<td style="text-align:left"><strong>4a. Campi lasciati vuoti</strong>: il sistema segnala la violazione (<code>IU-03</code>) e mantiene i dati precedenti.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h4 id="uc-07-cancellazione-di-un-docente">UC-07: Cancellazione di un docente</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Campo</th>
+<th style="text-align:left">Descrizione</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Attore</strong></td>
+<td style="text-align:left">Addetto di segreteria</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Requisiti correlati</strong></td>
+<td style="text-align:left"><code>RF-DOC-03</code>, <code>IU-03</code>, <code>IU-05</code>, <code>A02</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Precondizioni</strong></td>
+<td style="text-align:left">Esiste almeno un docente in archivio e l'operatore lo ha selezionato.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Postcondizioni</strong></td>
+<td style="text-align:left">Il docente selezionato è rimosso dall'archivio e dal file locale.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Flusso principale</strong></td>
+<td style="text-align:left">1. L'operatore seleziona un docente e richiede la cancellazione.<br>2. Il sistema verifica che il docente non sia associato a nessuna prenotazione attiva in archivio (<code>A02</code>).<br>3. Il sistema richiede conferma all'operatore (<code>IU-05</code>).<br>4. L'operatore conferma; il sistema rimuove il docente, salva su file e aggiorna la tabella.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Flussi alternativi</strong></td>
+<td style="text-align:left"><strong>2a. Docente associato a prenotazioni attive</strong>: il sistema impedisce l'eliminazione e avvisa l'operatore (<code>IU-03</code>).<br><strong>4a. Annullamento della conferma</strong>: nessuna modifica viene applicata.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h4 id="uc-08-visualizzazione-e-ricerca-docenti">UC-08: Visualizzazione e ricerca docenti</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Campo</th>
+<th style="text-align:left">Descrizione</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Attore</strong></td>
+<td style="text-align:left">Addetto di segreteria</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Requisiti correlati</strong></td>
+<td style="text-align:left"><code>RF-DOC-04</code>, <code>RF-DOC-05</code>, <code>IU-02</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Precondizioni</strong></td>
+<td style="text-align:left">L'applicazione è avviata.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Postcondizioni</strong></td>
+<td style="text-align:left">L'elenco dei docenti è visualizzato, eventualmente filtrato.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Flusso principale</strong></td>
+<td style="text-align:left">1. L'operatore accede alla sezione <em>Gestione Docenti</em>.<br>2. Il sistema mostra tutti i docenti registrati in archivio.<br>3. L'operatore inserisce una chiave di ricerca.<br>4. Il sistema visualizza i docenti il cui <code>nome</code>, il cui <code>cognome</code> oppure la cui <code>email</code> contiene la chiave (sottostringa, insensibile alle maiuscole/minuscole).</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Flussi alternativi</strong></td>
+<td style="text-align:left"><strong>4a. Nessun risultato</strong>: il sistema mostra la tabella vuota.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h4 id="uc-09-ricerca-aule-disponibili">UC-09: Ricerca aule disponibili</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Campo</th>
+<th style="text-align:left">Descrizione</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Attore</strong></td>
+<td style="text-align:left">Addetto di segreteria</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Requisiti correlati</strong></td>
+<td style="text-align:left"><code>RF-PRE-01</code>, <code>RD-06</code>, <code>RD-12</code>, <code>RD-15</code>, <code>IU-02</code>, <code>IU-03</code>, <code>A03</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Precondizioni</strong></td>
+<td style="text-align:left">L'applicazione è avviata.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Postcondizioni</strong></td>
+<td style="text-align:left">Viene mostrato l'elenco delle aule libere nell'intervallo temporale richiesto.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Flusso principale</strong></td>
+<td style="text-align:left">1. L'operatore seleziona una <code>data</code>, un'<code>oraInizio</code> e un'<code>oraFine</code> (e opzionalmente una capienza minima).<br>2. L'operatore avvia la ricerca delle disponibilità.<br>3. Il sistema verifica la validità dell'intervallo e della capienza minima.<br>4. Il sistema individua tutte le aule senza sovrapposizioni nella data e fascia oraria indicate e le mostra in tabella.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Flussi alternativi</strong></td>
+<td style="text-align:left"><strong>3a. Intervallo orario non valido</strong> (<code>oraInizio &gt;= oraFine</code>) <strong>o capienza minima non valida</strong> (<code>&lt;= 0</code>): il sistema segnala il vincolo violato (<code>IU-03</code>).<br><strong>4a. Nessuna aula censita o tutte le aule risultano occupate</strong>: il sistema mostra la tabella vuota.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h4 id="uc-10-inserimento-di-una-prenotazione-singola">UC-10: Inserimento di una prenotazione singola</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Campo</th>
+<th style="text-align:left">Descrizione</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Attore</strong></td>
+<td style="text-align:left">Addetto di segreteria</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Requisiti correlati</strong></td>
+<td style="text-align:left"><code>RF-PRE-02</code>, <code>RD-10</code>, <code>RD-11</code>, <code>RD-12</code>, <code>RD-13</code>, <code>RD-15</code>, <code>IU-03</code>, <code>IU-04</code>, <code>IU-06</code>, <code>A07</code>, <code>A08</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Precondizioni</strong></td>
+<td style="text-align:left">L'applicazione è avviata (per completare l'inserimento devono esistere almeno un'aula e almeno un docente in archivio).</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Postcondizioni</strong></td>
+<td style="text-align:left">La prenotazione singola è aggiunta all'archivio e salvata su file.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Flusso principale</strong></td>
+<td style="text-align:left">1. L'operatore avvia l'inserimento di una prenotazione in modalità <em>Singola</em>.<br>2. L'operatore seleziona <code>aula</code> e <code>docente</code> tra quelli censiti, imposta <code>tipoAttivita</code>, <code>denominazione</code>, <code>data</code>, <code>oraInizio</code> e <code>oraFine</code>.<br>3. L'operatore conferma.<br>4. Il sistema normalizza e valida i dati ed esegue il caso d'uso incluso <code>UC-16</code> (<em>Verifica assenza sovrapposizioni</em>).<br>5. Il sistema registra la prenotazione, salva su file e aggiorna l'elenco prenotazioni.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Flussi alternativi</strong></td>
+<td style="text-align:left"><strong>1a. Archivio privo di aule o docenti</strong>: il comando di inserimento risulta disabilitato oppure il sistema avvisa che occorre registrare prima almeno un'aula e un docente (<code>IU-06</code>).<br><strong>4a. Dati mancanti, data/ora nel passato oppure <code>oraInizio &gt;= oraFine</code></strong>: il sistema blocca l'operazione segnalando la violazione (<code>IU-03</code>).<br><strong>4b. Conflitto rilevato (<code>UC-16</code>)</strong>: il sistema blocca l'inserimento segnalando le prenotazioni esistenti in conflitto (<code>IU-04</code>).</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h4 id="uc-11-inserimento-di-una-prenotazione-ricorrente-settimanale">UC-11: Inserimento di una prenotazione ricorrente settimanale</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Campo</th>
+<th style="text-align:left">Descrizione</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Attore</strong></td>
+<td style="text-align:left">Addetto di segreteria</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Requisiti correlati</strong></td>
+<td style="text-align:left"><code>RF-PRE-03</code>, <code>RD-10</code>, <code>RD-11</code>, <code>RD-12</code>, <code>RD-13</code>, <code>RD-14</code>, <code>RD-15</code>, <code>IU-03</code>, <code>IU-04</code>, <code>IU-06</code>, <code>A04</code>, <code>A05</code>, <code>A07</code>, <code>A08</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Precondizioni</strong></td>
+<td style="text-align:left">L'applicazione è avviata (per completare l'inserimento devono esistere almeno un'aula e almeno un docente in archivio).</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Postcondizioni</strong></td>
+<td style="text-align:left">Tutte le occorrenze settimanali generate sono registrate in archivio con uno stesso identificativo di serie e salvate su file.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Flusso principale</strong></td>
+<td style="text-align:left">1. L'operatore avvia l'inserimento di una prenotazione selezionando la modalità <em>Ricorrente settimanale</em>.<br>2. L'operatore seleziona <code>aula</code> e <code>docente</code> tra quelli registrati, inserisce <code>tipoAttivita</code>, <code>denominazione</code>, <code>data</code> di inizio, <code>dataFineRicorrenza</code>, <code>oraInizio</code> e <code>oraFine</code>.<br>3. Il sistema genera l'elenco delle date a cadenza settimanale da <code>data</code> a <code>dataFineRicorrenza</code> inclusa.<br>4. Il sistema normalizza e valida i dati ed esegue il caso d'uso incluso <code>UC-16</code> (<em>Verifica assenza sovrapposizioni</em>) per <strong>ciascuna</strong> occorrenza generata.<br>5. Se tutte le occorrenze sono valide, il sistema assegna un <code>idSerie</code> univoco, le registra in blocco nell'archivio, salva su file e aggiorna la vista.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Flussi alternativi</strong></td>
+<td style="text-align:left"><strong>1a. Archivio privo di aule o docenti</strong>: il comando di inserimento risulta disabilitato oppure il sistema avvisa che occorre registrare prima almeno un'aula e un docente (<code>IU-06</code>).<br><strong>3a. <code>dataFineRicorrenza &lt; data</code> oppure durata della serie superiore a 1 anno</strong>: il sistema segnala l'errore sull'intervallo (<code>IU-03</code>).<br><strong>4a. Dati mancanti, data/ora nel passato oppure <code>oraInizio &gt;= oraFine</code></strong>: il sistema blocca l'operazione segnalando la violazione (<code>IU-03</code>).<br><strong>4b. Conflitto su una o più occorrenze (<code>UC-16</code>)</strong>: il sistema rifiuta atomicamente l'intera serie e segnala le occorrenze e le prenotazioni esistenti in conflitto (<code>IU-04</code>).</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h4 id="uc-12-visualizzazione-e-filtraggio-prenotazioni">UC-12: Visualizzazione e filtraggio prenotazioni</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Campo</th>
+<th style="text-align:left">Descrizione</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Attore</strong></td>
+<td style="text-align:left">Addetto di segreteria</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Requisiti correlati</strong></td>
+<td style="text-align:left"><code>RF-PRE-07</code>, <code>RF-PRE-08</code>, <code>IU-02</code>, <code>IU-06</code>, <code>A09</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Precondizioni</strong></td>
+<td style="text-align:left">L'applicazione è avviata.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Postcondizioni</strong></td>
+<td style="text-align:left">Le prenotazioni sono mostrate in ordine cronologico, eventualmente filtrate per aula, docente e/o data.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Flusso principale</strong></td>
+<td style="text-align:left">1. L'operatore accede alla sezione <em>Prenotazioni</em>.<br>2. Il sistema visualizza tutte le prenotazioni ordinate per <code>data</code>, <code>oraInizio</code>, <code>oraFine</code> e codice dell'aula.<br>3. L'operatore applica uno o più filtri (aula, docente e/o data).<br>4. Il sistema aggiorna la tabella mostrando le sole prenotazioni che soddisfano tutti i filtri impostati, mantenendo l'ordine cronologico.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Flussi alternativi</strong></td>
+<td style="text-align:left"><strong>3a. Rimozione filtri</strong>: l'operatore azzera i filtri e torna a visualizzare l'intero elenco delle prenotazioni.<br><strong>4a. Nessuna prenotazione corrisponde ai filtri</strong>: il sistema mostra la tabella vuota.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h4 id="uc-13-cancellazione-di-una-prenotazione-singola">UC-13: Cancellazione di una prenotazione singola</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Campo</th>
+<th style="text-align:left">Descrizione</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Attore</strong></td>
+<td style="text-align:left">Addetto di segreteria</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Requisiti correlati</strong></td>
+<td style="text-align:left"><code>RF-PRE-09</code>, <code>IU-05</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Precondizioni</strong></td>
+<td style="text-align:left">Esiste almeno una prenotazione singola (non appartenente a una serie) in archivio e l'operatore l'ha selezionata nella tabella.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Postcondizioni</strong></td>
+<td style="text-align:left">La prenotazione selezionata è rimossa dall'archivio e dal file locale.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Flusso principale</strong></td>
+<td style="text-align:left">1. L'operatore seleziona una prenotazione singola dall'elenco e richiede la cancellazione.<br>2. Il sistema richiede conferma esplicita all'operatore (<code>IU-05</code>).<br>3. L'operatore conferma; il sistema rimuove la prenotazione selezionata, salva su file e aggiorna la tabella.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Flussi alternativi</strong></td>
+<td style="text-align:left"><strong>3a. Annullamento dell'operazione</strong>: il sistema interrompe la cancellazione senza modificare l'archivio.</td>
+</tr>
+</tbody>
+</table>
+<p><em>Nota:</em> se l'operatore seleziona una prenotazione che appartiene a una serie, la cancellazione è gestita da <code>UC-14</code>.</p>
+<hr>
+<h4 id="uc-14-cancellazione-di-occorrenze-di-una-serie-ricorrente">UC-14: Cancellazione di occorrenze di una serie ricorrente</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Campo</th>
+<th style="text-align:left">Descrizione</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Attore</strong></td>
+<td style="text-align:left">Addetto di segreteria</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Requisiti correlati</strong></td>
+<td style="text-align:left"><code>RF-PRE-10</code>, <code>RF-PRE-11</code>, <code>IU-05</code>, <code>A06</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Precondizioni</strong></td>
+<td style="text-align:left">Esiste almeno una prenotazione appartenente a una serie ricorrente in archivio e l'operatore l'ha selezionata nella tabella.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Postcondizioni</strong></td>
+<td style="text-align:left">La sola occorrenza selezionata oppure l'occorrenza selezionata e tutte le successive della stessa serie sono rimosse dall'archivio e dal file locale.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Flusso principale</strong></td>
+<td style="text-align:left">1. L'operatore seleziona un'occorrenza appartenente a una serie ricorrente e richiede la cancellazione.<br>2. Il sistema chiede all'operatore (<code>IU-05</code>) se intende eliminare:<br>   - <em>solo l'occorrenza selezionata</em>; oppure<br>   - <em>l'occorrenza selezionata e tutte le occorrenze successive della serie</em> (selezionando la prima occorrenza si elimina l'intera serie).<br>3. L'operatore effettua la scelta e conferma; il sistema rimuove le occorrenze interessate, salva su file e aggiorna la tabella.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Flussi alternativi</strong></td>
+<td style="text-align:left"><strong>3a. Annullamento dell'operazione</strong>: il sistema interrompe la cancellazione senza eliminare alcuna occorrenza.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h4 id="uc-15-annullamento-dellultima-operazione">UC-15: Annullamento dell'ultima operazione</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Campo</th>
+<th style="text-align:left">Descrizione</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Attore</strong></td>
+<td style="text-align:left">Addetto di segreteria</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Requisiti correlati</strong></td>
+<td style="text-align:left"><code>RF-ARC-01</code>, <code>RF-ARC-02</code>, <code>IU-07</code>, <code>A05</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Precondizioni</strong></td>
+<td style="text-align:left">L'operatore ha effettuato almeno un'operazione di modifica dell'archivio (inserimento singolo o ricorrente, modifica o cancellazione) nella sessione corrente e non l'ha ancora annullata.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Postcondizioni</strong></td>
+<td style="text-align:left">L'archivio in memoria e il file locale sono ripristinati allo stato immediatamente precedente all'ultima operazione eseguita; il comando di annullamento viene disabilitato.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Flusso principale</strong></td>
+<td style="text-align:left">1. L'operatore attiva il comando dedicato all'annullamento dell'ultima operazione.<br>2. Il sistema ripristina lo stato dell'archivio (aule, docenti e prenotazioni) immediatamente precedente all'ultima modifica eseguita, comprese tutte le occorrenze coinvolte se l'operazione riguardava una serie.<br>3. Il sistema aggiorna automaticamente il file di archivio locale, aggiorna la tabella a schermo e disabilita il comando fino alla prossima modifica.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Flussi alternativi</strong></td>
+<td style="text-align:left"><strong>1a. Nessuna operazione annullabile disponibile</strong> (all'avvio o subito dopo aver già eseguito un annullamento): il comando risulta disabilitato e non produce alcun effetto.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h4 id="uc-16-verifica-assenza-sovrapposizioni-caso-duso-incluso">UC-16: Verifica assenza sovrapposizioni <em>(Caso d'uso incluso)</em></h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Campo</th>
+<th style="text-align:left">Descrizione</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Attore</strong></td>
+<td style="text-align:left">— <em>(Caso d'uso incluso da <code>UC-10</code> e <code>UC-11</code>; non attivabile direttamente dall'operatore)</em></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Requisiti correlati</strong></td>
+<td style="text-align:left"><code>RF-PRE-04</code>, <code>RF-PRE-05</code>, <code>RF-PRE-06</code>, <code>IU-04</code>, <code>A03</code>, <code>A05</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Precondizioni</strong></td>
+<td style="text-align:left">È stato definito un insieme di una o più occorrenze candidate con <code>aula</code>, <code>docente</code>, <code>data</code>, <code>oraInizio</code> e <code>oraFine</code> validi.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Postcondizioni</strong></td>
+<td style="text-align:left">Il sistema conferma l'assenza di conflitti oppure restituisce il dettaglio delle prenotazioni sovrapposte.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Flusso principale</strong></td>
+<td style="text-align:left">1. Per ciascuna occorrenza candidata, il sistema confronta l'intervallo [<code>oraInizio</code>, <code>oraFine</code>) nella <code>data</code> indicata con tutte le prenotazioni esistenti in archivio.<br>2. Il sistema verifica che non esistano prenotazioni sovrapposte con la stessa <code>aula</code> oppure con lo stesso <code>docente</code> (<code>RF-PRE-04</code>).<br>3. Se nessuna occorrenza presenta conflitti, la verifica termina con esito positivo.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Flussi alternativi</strong></td>
+<td style="text-align:left"><strong>2a. Rilevata sovrapposizione su aula o docente</strong>: il sistema rifiuta l'inserimento lasciando invariato l'archivio (<code>RF-PRE-05</code>) e restituisce le prenotazioni esistenti in conflitto, con la data dell'occorrenza interessata (<code>RF-PRE-06</code>, <code>IU-04</code>).</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="5-matrice-di-tracciabilità">5. Matrice di tracciabilità</h2>
+<blockquote>
+<p><strong>Nota metodologica:</strong> la tabella collega assunzioni (<code>A*</code>), requisiti (<code>RF-*</code>, <code>RD-*</code>, <code>IU-*</code>, <code>RNF-*</code>), vincoli (<code>VIN-*</code>) e casi d'uso (<code>UC-*</code>) ai componenti software implementati nel package <code>it.unisa.diemslot</code> e ai rispettivi casi di test JUnit. I requisiti di interfaccia (<code>IU-*</code>) sono verificati manualmente secondo il relativo criterio di verifica.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Codice</th>
+<th style="text-align:left">Categoria</th>
+<th style="text-align:center">Priorità</th>
+<th style="text-align:center">Fonte</th>
+<th style="text-align:left">Casi d'Uso Correlati</th>
+<th style="text-align:left">Componenti (Package / Classe / Metodo)</th>
+<th style="text-align:left">Casi di Test JUnit / Verifica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>A01</strong></td>
+<td style="text-align:left">Assunzione (Anagrafiche)</td>
+<td style="text-align:center"><strong>Media</strong></td>
+<td style="text-align:center">Scelta di gruppo</td>
+<td style="text-align:left"><code>UC-02</code>, <code>UC-06</code></td>
+<td style="text-align:left"><code>model.Aula#conDati</code>, <code>model.Docente#conNome</code></td>
+<td style="text-align:left"><code>TestArchivio#modificaAula_codiceInvariato</code>, <code>TestArchivio#modificaDocente_emailInvariata</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>A02</strong></td>
+<td style="text-align:left">Assunzione (Integrità)</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Scelta di gruppo</td>
+<td style="text-align:left"><code>UC-03</code>, <code>UC-07</code></td>
+<td style="text-align:left"><code>service.GestoreArchivio#haPrenotazioniAttiveAula</code>, <code>service.GestoreArchivio#haPrenotazioniAttiveDocente</code></td>
+<td style="text-align:left"><code>TestArchivio#rimuoviAula_conPrenotazioniAttive_rifiutata</code>, <code>TestArchivio#rimuoviAula_soloPrenotazioniPassate_ok</code>, <code>TestArchivio#rimuoviDocente_conPrenotazioniAttive_rifiutata</code>, <code>TestArchivio#rimuoviDocente_soloPrenotazioniPassate_ok</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>A03</strong></td>
+<td style="text-align:left">Assunzione (Temporale)</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Scelta di gruppo</td>
+<td style="text-align:left"><code>UC-09</code>, <code>UC-16</code></td>
+<td style="text-align:left"><code>model.Prenotazione#siSovrappone</code>, <code>model.Prenotazione#siSovrapponeA</code></td>
+<td style="text-align:left"><code>TestPrenotazione#sovrapposizione_casiLimite</code>, <code>TestPrenotazione#adiacenti_nonInConflitto</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>A04</strong></td>
+<td style="text-align:left">Assunzione (Ricorrenza)</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Scelta di gruppo</td>
+<td style="text-align:left"><code>UC-11</code></td>
+<td style="text-align:left"><code>service.GestoreArchivio#inserisciPrenotazioneRicorrente</code></td>
+<td style="text-align:left"><code>TestArchivio#serieSettimanale_generaOccorrenzeAttese</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>A05</strong></td>
+<td style="text-align:left">Assunzione (Integrità Serie)</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Scelta di gruppo</td>
+<td style="text-align:left"><code>UC-11</code>, <code>UC-15</code>, <code>UC-16</code></td>
+<td style="text-align:left"><code>service.GestoreArchivio#inserisciPrenotazioneRicorrente</code>, <code>service.GestoreArchivio#annullaUltimaOperazione</code></td>
+<td style="text-align:left"><code>TestArchivio#serieConConflitto_rifiutataAtomicamente</code>, <code>TestArchivio#undoSerie_ripristinaTutteLeOccorrenze</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>A06</strong></td>
+<td style="text-align:left">Assunzione (Cancellazione Serie)</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Scelta di gruppo</td>
+<td style="text-align:left"><code>UC-14</code></td>
+<td style="text-align:left"><code>service.GestoreArchivio#cancellaSerieDa</code>, <code>model.Prenotazione#appartieneASerie</code></td>
+<td style="text-align:left"><code>TestArchivio#cancellaSerie_daOccorrenzaSelezionata</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>A07</strong></td>
+<td style="text-align:left">Assunzione (Temporale)</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Scelta di gruppo</td>
+<td style="text-align:left"><code>UC-10</code>, <code>UC-11</code></td>
+<td style="text-align:left"><code>service.GestoreArchivio#validaDataOraFutura</code>, <code>persistence.FileArchivioRepository#carica</code></td>
+<td style="text-align:left"><code>TestPrenotazione#inserimentoNelPassato_rifiutato</code>, <code>TestPersistenza#caricaPrenotazioniStoriche_ok</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>A08</strong></td>
+<td style="text-align:left">Assunzione (Dominio)</td>
+<td style="text-align:center"><strong>Media</strong></td>
+<td style="text-align:center">Scelta di gruppo</td>
+<td style="text-align:left"><code>UC-10</code>, <code>UC-11</code></td>
+<td style="text-align:left"><code>model.TipoAttivita</code></td>
+<td style="text-align:left"><code>TestPrenotazione#tipoAttivita_soloValoriAmmessi</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>A09</strong></td>
+<td style="text-align:left">Assunzione (Ricerca e Filtri)</td>
+<td style="text-align:center"><strong>Media</strong></td>
+<td style="text-align:center">Scelta di gruppo</td>
+<td style="text-align:left"><code>UC-12</code></td>
+<td style="text-align:left"><code>service.GestoreArchivio#elencaPrenotazioni</code></td>
+<td style="text-align:left"><code>TestArchivio#filtraPrenotazioni_dataEsatta</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>A10</strong></td>
+<td style="text-align:left">Assunzione (Persistenza)</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Scelta di gruppo</td>
+<td style="text-align:left">— <em>(Trasversale: avvio)</em></td>
+<td style="text-align:left"><code>persistence.FileArchivioRepository#carica</code>, <code>persistence.FileArchivioRepository#rinominaFileCorrotto</code>, <code>service.GestoreArchivio#inizializza</code></td>
+<td style="text-align:left"><code>TestPersistenza#fileCorrotto_nonSovrascritto</code>, <code>TestPersistenza#fileCorrotto_rinominatoConTimestamp</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-AUL-01</strong></td>
+<td style="text-align:left">Gestione Aule</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left"><code>UC-01</code></td>
+<td style="text-align:left"><code>service.GestoreArchivio#inserisciAula</code>, <code>model.Archivio#aggiungiAula</code></td>
+<td style="text-align:left"><code>TestArchivio#inserisciAula_ok</code>, <code>TestArchivio#inserisciAula_codiceDuplicato</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-AUL-02</strong></td>
+<td style="text-align:left">Gestione Aule</td>
+<td style="text-align:center"><strong>Media</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left"><code>UC-02</code></td>
+<td style="text-align:left"><code>service.GestoreArchivio#modificaAula</code>, <code>model.Archivio#sostituisciAula</code></td>
+<td style="text-align:left"><code>TestArchivio#modificaAula_ok</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-AUL-03</strong></td>
+<td style="text-align:left">Gestione Aule</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left"><code>UC-03</code></td>
+<td style="text-align:left"><code>service.GestoreArchivio#rimuoviAula</code>, <code>model.Archivio#rimuoviAula</code></td>
+<td style="text-align:left"><code>TestArchivio#rimuoviAula_ok</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-AUL-04</strong></td>
+<td style="text-align:left">Gestione Aule</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left"><code>UC-04</code></td>
+<td style="text-align:left"><code>model.Archivio#getAule</code>, <code>service.GestoreArchivio#cercaAule</code></td>
+<td style="text-align:left"><code>TestArchivio#elencoAule_completo</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-AUL-05</strong></td>
+<td style="text-align:left">Gestione Aule</td>
+<td style="text-align:center"><strong>Media</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left"><code>UC-04</code></td>
+<td style="text-align:left"><code>service.GestoreArchivio#cercaAule</code></td>
+<td style="text-align:left"><code>TestArchivio#cercaAule_sottostringaCodice</code>, <code>TestArchivio#cercaAule_sottostringaNome_caseInsensitive</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-AUL-06</strong></td>
+<td style="text-align:left">Gestione Aule</td>
+<td style="text-align:center"><strong>Media</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left"><code>UC-04</code></td>
+<td style="text-align:left"><code>service.GestoreArchivio#cercaAule</code></td>
+<td style="text-align:left"><code>TestArchivio#cercaAule_capienzaMinima</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-AUL-07</strong></td>
+<td style="text-align:left">Gestione Aule</td>
+<td style="text-align:center"><strong>Media</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left"><code>UC-04</code></td>
+<td style="text-align:left"><code>service.GestoreArchivio#cercaAule</code></td>
+<td style="text-align:left"><code>TestArchivio#cercaAule_criteriCombinatiAND</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-DOC-01</strong></td>
+<td style="text-align:left">Gestione Docenti</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left"><code>UC-05</code></td>
+<td style="text-align:left"><code>service.GestoreArchivio#inserisciDocente</code>, <code>model.Archivio#aggiungiDocente</code></td>
+<td style="text-align:left"><code>TestArchivio#inserisciDocente_ok</code>, <code>TestArchivio#inserisciDocente_emailDuplicata</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-DOC-02</strong></td>
+<td style="text-align:left">Gestione Docenti</td>
+<td style="text-align:center"><strong>Media</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left"><code>UC-06</code></td>
+<td style="text-align:left"><code>service.GestoreArchivio#modificaDocente</code>, <code>model.Archivio#sostituisciDocente</code></td>
+<td style="text-align:left"><code>TestArchivio#modificaDocente_ok</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-DOC-03</strong></td>
+<td style="text-align:left">Gestione Docenti</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left"><code>UC-07</code></td>
+<td style="text-align:left"><code>service.GestoreArchivio#rimuoviDocente</code>, <code>model.Archivio#rimuoviDocente</code></td>
+<td style="text-align:left"><code>TestArchivio#rimuoviDocente_ok</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-DOC-04</strong></td>
+<td style="text-align:left">Gestione Docenti</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left"><code>UC-08</code></td>
+<td style="text-align:left"><code>model.Archivio#getDocenti</code>, <code>service.GestoreArchivio#cercaDocenti</code></td>
+<td style="text-align:left"><code>TestArchivio#elencoDocenti_completo</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-DOC-05</strong></td>
+<td style="text-align:left">Gestione Docenti</td>
+<td style="text-align:center"><strong>Media</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left"><code>UC-08</code></td>
+<td style="text-align:left"><code>service.GestoreArchivio#cercaDocenti</code></td>
+<td style="text-align:left"><code>TestArchivio#cercaDocenti_perNome</code>, <code>TestArchivio#cercaDocenti_perCognome</code>, <code>TestArchivio#cercaDocenti_perEmail</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-PRE-01</strong></td>
+<td style="text-align:left">Gestione Prenotazioni</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left"><code>UC-09</code></td>
+<td style="text-align:left"><code>service.GestoreArchivio#cercaAuleDisponibili</code></td>
+<td style="text-align:left"><code>TestArchivio#auleLibere_fasciaOraria</code>, <code>TestArchivio#auleLibere_conCapienzaMinima</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-PRE-02</strong></td>
+<td style="text-align:left">Gestione Prenotazioni</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left"><code>UC-10</code></td>
+<td style="text-align:left"><code>service.GestoreArchivio#inserisciPrenotazione</code>, <code>model.Archivio#aggiungiPrenotazioni</code></td>
+<td style="text-align:left"><code>TestArchivio#inserisciPrenotazioneSingola_ok</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-PRE-03</strong></td>
+<td style="text-align:left">Gestione Prenotazioni</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left"><code>UC-11</code></td>
+<td style="text-align:left"><code>service.GestoreArchivio#inserisciPrenotazioneRicorrente</code></td>
+<td style="text-align:left"><code>TestArchivio#inserisciPrenotazioneRicorrente_ok</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-PRE-04</strong></td>
+<td style="text-align:left">Gestione Prenotazioni</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left"><code>UC-16</code></td>
+<td style="text-align:left"><code>service.VerificatoreConflitti#trovaConflitti</code></td>
+<td style="text-align:left"><code>TestArchivio#conflittoAula_rilevato</code>, <code>TestArchivio#conflittoDocente_rilevato</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-PRE-05</strong></td>
+<td style="text-align:left">Gestione Prenotazioni</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left"><code>UC-16</code></td>
+<td style="text-align:left"><code>service.GestoreArchivio#inserisciPrenotazione</code>, <code>service.GestoreArchivio#inserisciPrenotazioneRicorrente</code></td>
+<td style="text-align:left"><code>TestArchivio#conflitto_archivioInvariato</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-PRE-06</strong></td>
+<td style="text-align:left">Gestione Prenotazioni</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Scelta di gruppo</td>
+<td style="text-align:left"><code>UC-16</code></td>
+<td style="text-align:left"><code>exception.ConflittoPrenotazioneException</code>, <code>model.ConflittoPrenotazione</code></td>
+<td style="text-align:left"><code>TestArchivio#conflitto_restituisceTutteLePrenotazioniInConflitto</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-PRE-07</strong></td>
+<td style="text-align:left">Gestione Prenotazioni</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left"><code>UC-12</code></td>
+<td style="text-align:left"><code>model.Prenotazione#compareTo</code>, <code>model.Archivio#getPrenotazioni</code></td>
+<td style="text-align:left"><code>TestArchivio#elencoPrenotazioni_ordineCronologico</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-PRE-08</strong></td>
+<td style="text-align:left">Gestione Prenotazioni</td>
+<td style="text-align:center"><strong>Media</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left"><code>UC-12</code></td>
+<td style="text-align:left"><code>service.GestoreArchivio#elencaPrenotazioni</code></td>
+<td style="text-align:left"><code>TestArchivio#filtraPrenotazioni_perAula</code>, <code>TestArchivio#filtraPrenotazioni_perDocente</code>, <code>TestArchivio#filtraPrenotazioni_perData</code>, <code>TestArchivio#filtraPrenotazioni_filtriCombinatiAND</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-PRE-09</strong></td>
+<td style="text-align:left">Gestione Prenotazioni</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left"><code>UC-13</code></td>
+<td style="text-align:left"><code>service.GestoreArchivio#cancellaPrenotazione</code>, <code>model.Archivio#rimuoviPrenotazioni</code></td>
+<td style="text-align:left"><code>TestArchivio#cancellaPrenotazioneSingola_ok</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-PRE-10</strong></td>
+<td style="text-align:left">Gestione Prenotazioni</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left"><code>UC-14</code></td>
+<td style="text-align:left"><code>service.GestoreArchivio#cancellaPrenotazione</code></td>
+<td style="text-align:left"><code>TestArchivio#cancellaSoloOccorrenza_ok</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-PRE-11</strong></td>
+<td style="text-align:left">Gestione Prenotazioni</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left"><code>UC-14</code></td>
+<td style="text-align:left"><code>service.GestoreArchivio#cancellaSerieDa</code></td>
+<td style="text-align:left"><code>TestArchivio#cancellaOccorrenzaESuccessive_ok</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-PER-01</strong></td>
+<td style="text-align:left">Persistenza</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left">— <em>(Trasversale: avvio)</em></td>
+<td style="text-align:left"><code>persistence.ArchivioRepository#carica</code>, <code>persistence.FileArchivioRepository#carica</code></td>
+<td style="text-align:left"><code>TestPersistenza#caricaArchivio_ok</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-PER-02</strong></td>
+<td style="text-align:left">Persistenza</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left">— <em>(Trasversale: modifiche archivio)</em></td>
+<td style="text-align:left"><code>persistence.ArchivioRepository#salva</code>, <code>persistence.FileArchivioRepository#salva</code></td>
+<td style="text-align:left"><code>TestPersistenza#salvaDopoInserimento</code>, <code>TestPersistenza#salvaDopoModifica</code>, <code>TestPersistenza#salvaDopoCancellazione</code>, <code>TestPersistenza#salvaDopoUndo</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-ARC-01</strong></td>
+<td style="text-align:left">Gestione Archivio</td>
+<td style="text-align:center"><strong>Media</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left"><code>UC-15</code></td>
+<td style="text-align:left"><code>model.Archivio#copia</code>, <code>service.GestoreArchivio#annullaUltimaOperazione</code></td>
+<td style="text-align:left"><code>TestArchivio#undoUltimaOperazione_ok</code>, <code>TestArchivio#undoCancellazioneSerie_ripristinaTutto</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF-ARC-02</strong></td>
+<td style="text-align:left">Gestione Archivio</td>
+<td style="text-align:center"><strong>Media</strong></td>
+<td style="text-align:center">Scelta di gruppo</td>
+<td style="text-align:left"><code>UC-15</code></td>
+<td style="text-align:left"><code>service.GestoreArchivio#annullaUltimaOperazione</code>, <code>service.GestoreArchivio#isUndoDisponibile</code></td>
+<td style="text-align:left"><code>TestArchivio#undoSecondoConsecutivo_nonConsentito</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RD-01</strong></td>
+<td style="text-align:left">Dati (Validazione)</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left"><code>UC-01</code></td>
+<td style="text-align:left"><code>model.Aula#Aula</code></td>
+<td style="text-align:left"><code>TestAula#codice_vuotoRifiutato</code>, <code>TestAula#codice_trimmed</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RD-02</strong></td>
+<td style="text-align:left">Dati (Unicità)</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left"><code>UC-01</code></td>
+<td style="text-align:left"><code>model.Archivio#aggiungiAula</code>, <code>model.Aula#equals</code></td>
+<td style="text-align:left"><code>TestArchivio#codiceAula_unicoCaseInsensitive</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RD-03</strong></td>
+<td style="text-align:left">Dati (Validazione)</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left"><code>UC-01</code>, <code>UC-02</code></td>
+<td style="text-align:left"><code>model.Aula#Aula</code></td>
+<td style="text-align:left"><code>TestAula#nomeEdificio_vuotiRifiutati</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RD-04</strong></td>
+<td style="text-align:left">Dati (Validazione)</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left"><code>UC-01</code>, <code>UC-02</code></td>
+<td style="text-align:left"><code>model.Aula#Aula</code></td>
+<td style="text-align:left"><code>TestAula#capienza_nonPositivaRifiutata</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RD-05</strong></td>
+<td style="text-align:left">Dati (Validazione)</td>
+<td style="text-align:center"><strong>Media</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left"><code>UC-01</code>, <code>UC-02</code></td>
+<td style="text-align:left"><code>model.Aula#Aula</code></td>
+<td style="text-align:left"><code>TestAula#piano_negativoAmmesso</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RD-06</strong></td>
+<td style="text-align:left">Dati (Validazione)</td>
+<td style="text-align:center"><strong>Media</strong></td>
+<td style="text-align:center">Scelta di gruppo</td>
+<td style="text-align:left"><code>UC-04</code>, <code>UC-09</code></td>
+<td style="text-align:left"><code>service.GestoreArchivio#cercaAule</code>, <code>service.GestoreArchivio#cercaAuleDisponibili</code></td>
+<td style="text-align:left"><code>TestArchivio#capienzaMinima_negativaRifiutata</code>, <code>TestArchivio#auleLibere_capienzaNonPositivaRifiutata</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RD-07</strong></td>
+<td style="text-align:left">Dati (Validazione)</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Scelta di gruppo</td>
+<td style="text-align:left"><code>UC-05</code></td>
+<td style="text-align:left"><code>model.Docente#Docente</code></td>
+<td style="text-align:left"><code>TestDocente#email_formatoNonValido</code>, <code>TestDocente#email_parteLocaleVuota_rifiutata</code>, <code>TestDocente#email_dominioNonUnisa_rifiutata</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RD-08</strong></td>
+<td style="text-align:left">Dati (Unicità)</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left"><code>UC-05</code></td>
+<td style="text-align:left"><code>model.Archivio#aggiungiDocente</code>, <code>model.Docente#equals</code></td>
+<td style="text-align:left"><code>TestArchivio#emailDocente_unicaCaseInsensitive</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RD-09</strong></td>
+<td style="text-align:left">Dati (Validazione)</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left"><code>UC-05</code>, <code>UC-06</code></td>
+<td style="text-align:left"><code>model.Docente#Docente</code></td>
+<td style="text-align:left"><code>TestDocente#nomeCognome_vuotiRifiutati</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RD-10</strong></td>
+<td style="text-align:left">Dati (Validazione)</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left"><code>UC-10</code>, <code>UC-11</code></td>
+<td style="text-align:left"><code>model.Prenotazione#Prenotazione</code>, <code>model.TipoAttivita</code></td>
+<td style="text-align:left"><code>TestPrenotazione#tipoAttivita_nonAmmessoRifiutato</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RD-11</strong></td>
+<td style="text-align:left">Dati (Validazione)</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left"><code>UC-10</code>, <code>UC-11</code></td>
+<td style="text-align:left"><code>model.Prenotazione#Prenotazione</code></td>
+<td style="text-align:left"><code>TestPrenotazione#denominazione_vuotaRifiutata</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RD-12</strong></td>
+<td style="text-align:left">Dati (Temporale)</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left"><code>UC-09</code>, <code>UC-10</code>, <code>UC-11</code></td>
+<td style="text-align:left"><code>model.Prenotazione#Prenotazione</code>, <code>service.GestoreArchivio#cercaAuleDisponibili</code></td>
+<td style="text-align:left"><code>TestPrenotazione#oraInizio_nonPrecedenteOraFine_rifiutata</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RD-13</strong></td>
+<td style="text-align:left">Dati (Temporale)</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Scelta di gruppo</td>
+<td style="text-align:left"><code>UC-10</code>, <code>UC-11</code></td>
+<td style="text-align:left"><code>service.GestoreArchivio#validaDataOraFutura</code></td>
+<td style="text-align:left"><code>TestPrenotazione#orarioPassatoOggi_rifiutato</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RD-14</strong></td>
+<td style="text-align:left">Dati (Ricorrenza)</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left"><code>UC-11</code></td>
+<td style="text-align:left"><code>service.GestoreArchivio#inserisciPrenotazioneRicorrente</code></td>
+<td style="text-align:left"><code>TestArchivio#dataFineRicorrenza_precedenteRifiutata</code>, <code>TestArchivio#dataFineRicorrenza_oltreUnAnnoRifiutata</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RD-15</strong></td>
+<td style="text-align:left">Dati (Temporale)</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Scelta di gruppo</td>
+<td style="text-align:left"><code>UC-09</code>, <code>UC-10</code>, <code>UC-11</code></td>
+<td style="text-align:left"><code>model.Prenotazione#Prenotazione</code>, <code>service.GestoreArchivio#cercaAuleDisponibili</code></td>
+<td style="text-align:left"><code>TestPrenotazione#orariEstremiGiornata_ammessi</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>IU-01</strong></td>
+<td style="text-align:left">Interfaccia Utente</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Scelta di gruppo</td>
+<td style="text-align:left">— <em>(Trasversale: navigazione)</em></td>
+<td style="text-align:left">Package <code>ui</code> (viste principali e navigazione)</td>
+<td style="text-align:left">Verifica manuale GUI</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>IU-02</strong></td>
+<td style="text-align:left">Interfaccia Utente</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left"><code>UC-04</code>, <code>UC-08</code>, <code>UC-09</code>, <code>UC-12</code></td>
+<td style="text-align:left">Package <code>ui</code> (tabelle aule, docenti, prenotazioni)</td>
+<td style="text-align:left">Verifica manuale GUI</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>IU-03</strong></td>
+<td style="text-align:left">Interfaccia Utente</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Scelta di gruppo</td>
+<td style="text-align:left">— <em>(Trasversale: flussi di validazione)</em></td>
+<td style="text-align:left">Package <code>ui</code> (gestione <code>DiemSlotException</code> e alert)</td>
+<td style="text-align:left">Verifica manuale GUI</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>IU-04</strong></td>
+<td style="text-align:left">Interfaccia Utente</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Scelta di gruppo</td>
+<td style="text-align:left"><code>UC-10</code>, <code>UC-11</code>, <code>UC-16</code></td>
+<td style="text-align:left"><code>model.ConflittoPrenotazione#toString</code>, <code>exception.ConflittoPrenotazioneException</code>, package <code>ui</code></td>
+<td style="text-align:left">Verifica manuale GUI</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>IU-05</strong></td>
+<td style="text-align:left">Interfaccia Utente</td>
+<td style="text-align:center"><strong>Media</strong></td>
+<td style="text-align:center">Scelta di gruppo</td>
+<td style="text-align:left"><code>UC-03</code>, <code>UC-07</code>, <code>UC-13</code>, <code>UC-14</code></td>
+<td style="text-align:left">Package <code>ui</code> (finestre di conferma cancellazione)</td>
+<td style="text-align:left">Verifica manuale GUI</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>IU-06</strong></td>
+<td style="text-align:left">Interfaccia Utente</td>
+<td style="text-align:center"><strong>Media</strong></td>
+<td style="text-align:center">Scelta di gruppo</td>
+<td style="text-align:left"><code>UC-10</code>, <code>UC-11</code>, <code>UC-12</code></td>
+<td style="text-align:left"><code>service.GestoreArchivio#getAuleFiltro</code>, <code>getAuleFiltroCompleto</code>, <code>getDocentiFiltro</code>, <code>getDocentiFiltroCompleto</code>, package <code>ui</code></td>
+<td style="text-align:left">Verifica manuale GUI</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>IU-07</strong></td>
+<td style="text-align:left">Interfaccia Utente</td>
+<td style="text-align:center"><strong>Media</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left"><code>UC-15</code></td>
+<td style="text-align:left"><code>service.GestoreArchivio#isUndoDisponibile</code>, <code>annullaUltimaOperazione</code>, package <code>ui</code></td>
+<td style="text-align:left">Verifica manuale GUI</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RNF-01</strong></td>
+<td style="text-align:left">Non Funzionale</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left">— <em>(Trasversale: persistenza)</em></td>
+<td style="text-align:left"><code>persistence.FileArchivioRepository#carica</code>, <code>persistence.FileArchivioRepository#salva</code></td>
+<td style="text-align:left"><code>TestPersistenza#fileAssente_archivioVuoto</code>, <code>TestPersistenza#encodingUTF8_caratteriAccentati</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RNF-02</strong></td>
+<td style="text-align:left">Non Funzionale</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Scelta di gruppo</td>
+<td style="text-align:left">— <em>(Trasversale: tolleranza guasti)</em></td>
+<td style="text-align:left"><code>persistence.FileArchivioRepository#rinominaFileCorrotto</code>, <code>exception.PersistenzaException</code></td>
+<td style="text-align:left"><code>TestPersistenza#fileCorrotto_nonAlterato</code>, <code>TestPersistenza#permessiNegati_errore</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RNF-03</strong></td>
+<td style="text-align:left">Non Funzionale</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left">— <em>(Trasversale: architettura)</em></td>
+<td style="text-align:left">Package <code>model</code>, <code>service</code>, <code>persistence</code>, <code>exception</code></td>
+<td style="text-align:left">Ispezione degli <code>import</code> nei package modello/logica/persistenza</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RNF-04</strong></td>
+<td style="text-align:left">Non Funzionale</td>
+<td style="text-align:center"><strong>Alta</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left">— <em>(Trasversale: testabilità)</em></td>
+<td style="text-align:left"><code>service.GestoreArchivio</code>, <code>service.VerificatoreConflitti</code>, <code>persistence.FileArchivioRepository</code></td>
+<td style="text-align:left"><code>mvn test</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RNF-05</strong></td>
+<td style="text-align:left">Non Funzionale</td>
+<td style="text-align:center"><strong>Media</strong></td>
+<td style="text-align:center">Scelta di gruppo</td>
+<td style="text-align:left">— <em>(Trasversale: prestazioni)</em></td>
+<td style="text-align:left"><code>service.GestoreArchivio</code>, <code>service.VerificatoreConflitti</code>, <code>model.Archivio</code></td>
+<td style="text-align:left"><code>TestPrestazioni#auleLibere_20000Prenotazioni</code>, <code>TestPrestazioni#verificaConflitti_20000Prenotazioni</code>, <code>TestPrestazioni#filtraggio_20000Prenotazioni</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RNF-06</strong></td>
+<td style="text-align:left">Non Funzionale</td>
+<td style="text-align:center"><strong>Media</strong></td>
+<td style="text-align:center">Scelta di gruppo</td>
+<td style="text-align:left">— <em>(Trasversale: portabilità)</em></td>
+<td style="text-align:left"><code>pom.xml</code>, package <code>ui</code>, <code>service</code>, <code>persistence</code>, <code>model</code></td>
+<td style="text-align:left">Build, <code>mvn test</code> e avvio GUI su Windows, Linux e macOS</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>VIN-01</strong></td>
+<td style="text-align:left">Vincolo Progetto</td>
+<td style="text-align:center"><strong>Massima</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left">— <em>(Trasversale)</em></td>
+<td style="text-align:left"><code>pom.xml</code> (<code>&lt;release&gt;17&lt;/release&gt;</code>)</td>
+<td style="text-align:left">Verifica <code>pom.xml</code> (Java 17+)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>VIN-02</strong></td>
+<td style="text-align:left">Vincolo Progetto</td>
+<td style="text-align:center"><strong>Massima</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left">— <em>(Trasversale)</em></td>
+<td style="text-align:left"><code>pom.xml</code> (<code>org.openjfx</code>), package <code>ui</code></td>
+<td style="text-align:left">Verifica <code>pom.xml</code> (JavaFX)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>VIN-03</strong></td>
+<td style="text-align:left">Vincolo Progetto</td>
+<td style="text-align:center"><strong>Massima</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left">— <em>(Trasversale)</em></td>
+<td style="text-align:left"><code>pom.xml</code></td>
+<td style="text-align:left"><code>mvn clean compile</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>VIN-04</strong></td>
+<td style="text-align:left">Vincolo Progetto</td>
+<td style="text-align:center"><strong>Massima</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left">— <em>(Trasversale)</em></td>
+<td style="text-align:left"><code>pom.xml</code> (<code>junit-jupiter</code>), <code>src/test/java</code></td>
+<td style="text-align:left"><code>mvn test</code> (report)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>VIN-05</strong></td>
+<td style="text-align:left">Vincolo Progetto</td>
+<td style="text-align:center"><strong>Massima</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left">— <em>(Trasversale)</em></td>
+<td style="text-align:left"><code>persistence.FileArchivioRepository</code></td>
+<td style="text-align:left"><code>TestPersistenza#salvataggioSuFileLocale</code>, verifica assenza dipendenze DBMS</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>VIN-06</strong></td>
+<td style="text-align:left">Vincolo Progetto</td>
+<td style="text-align:center"><strong>Massima</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left">— <em>(Trasversale)</em></td>
+<td style="text-align:left">Tutte le classi e i metodi pubblici in <code>src/main/java</code></td>
+<td style="text-align:left">Generazione Doxygen senza warning</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>VIN-07</strong></td>
+<td style="text-align:left">Vincolo Progetto</td>
+<td style="text-align:center"><strong>Massima</strong></td>
+<td style="text-align:center">Specifica</td>
+<td style="text-align:left">— <em>(Trasversale)</em></td>
+<td style="text-align:left">Repository GitHub del progetto</td>
+<td style="text-align:left">Verifica repository GitHub pubblico, SRS versionato e cronologia commit</td>
+</tr>
+</tbody>
+</table>
+
+</body>
+</html>
