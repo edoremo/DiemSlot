@@ -69,12 +69,7 @@ mvn clean compile
 ```
 
 ### Avvio dell'applicazione
-Per avviare l'interfaccia grafica tramite Maven (se configurato `javafx-maven-plugin`):
-```bash
-mvn javafx:run
-```
-
-In alternativa, per generare il pacchetto eseguibile nella cartella `target/`:
+Per generare il pacchetto eseguibile nella cartella `target/`:
 ```bash
 mvn clean package
 ```
@@ -82,7 +77,7 @@ e avviarlo tramite la classe `Launcher`:
 ```bash
 java -jar target/DIEMSlot-1.0-SNAPSHOT.jar
 ```
-*(Al primo avvio, se non esiste ancora un file di archivio locale, l'applicazione lo inizializza automaticamente).*
+*Puoi fare anche doppio clic sul .jar (Al primo avvio, se non esiste ancora un file di archivio locale, l'applicazione lo inizializza automaticamente).*
 
 ---
 
