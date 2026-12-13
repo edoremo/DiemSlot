@@ -35,6 +35,7 @@ I docenti sono entitá gestite dal sistema (non utenti che vi accedono) e non é
 ## Documentazione del progetto
 - [Specifica dei requisiti](docs/requisiti)
 - [Documento di design](docs/design)
+- [Documentazione Doxygen](docs/doxygen/html/index.html)
 
 
 ## Team di lavoro
