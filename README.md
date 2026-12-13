@@ -35,7 +35,6 @@ I docenti sono entitá gestite dal sistema (non utenti che vi accedono) e non é
 ## Documentazione del progetto
 - [Specifica dei requisiti](docs/requisiti)
 - [Documento di design](docs/design)
-- [Documentazione Doxygen](docs/doxygen/html/index.html)
 
 
 ## Team di lavoro
@@ -47,4 +46,63 @@ I docenti sono entitá gestite dal sistema (non utenti che vi accedono) e non é
 | Giovanni Furno | @giof05 |
 
 
-//da aggiungere info di build, compilazione e doxygen
+## Prerequisiti
+Per compilare, testare ed eseguire il progetto in locale sono necessari:
+- **Java Development Kit (JDK):** versione 17 o superiore
+- **Apache Maven:** versione 3.8 o superiore
+- **Doxygen** *(opzionale)*: necessario solo se si desidera rigenerare la documentazione 
+
+---
+
+## Compilazione ed Esecuzione
+
+Clonare la repo e spostarsi nella directory principale del progetto (dove si trova il file `pom.xml`):
+```bash
+git clone https://github.com/edoremo/DiemSlot/
+cd DIEMSlot
+```
+
+### Compilazione
+Per pulire build precedenti e compilare il codice sorgente:
+```bash
+mvn clean compile
+```
+
+### Avvio dell'applicazione
+Per avviare l'interfaccia grafica tramite Maven (se configurato `javafx-maven-plugin`):
+```bash
+mvn javafx:run
+```
+
+In alternativa, per generare il pacchetto eseguibile nella cartella `target/`:
+```bash
+mvn clean package
+```
+e avviarlo tramite la classe `Launcher`:
+```bash
+java -jar target/DIEMSlot-1.0-SNAPSHOT.jar
+```
+*(Al primo avvio, se non esiste ancora un file di archivio locale, l'applicazione lo inizializza automaticamente).*
+
+---
+
+## Esecuzione dei Test
+
+Per lanciare l'intera suite di test automatizzati JUnit (modello, logica, persistenza e prestazioni):
+```bash
+mvn test
+```
+
+---
+
+## Documentazione (Doxygen)
+
+La documentazione delle classi e delle interfacce pubbliche è già generata ed è consultabile aprendo nel browser il file:
+```text
+docs/doxygen/html/index.html
+```
+
+Per rigenerarla dopo eventuali modifiche ai commenti nel codice sorgente, eseguire dalla cartella principale del progetto:
+```bash
+doxygen Doxyfile
+```
