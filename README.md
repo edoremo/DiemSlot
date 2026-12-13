@@ -17,7 +17,7 @@ I docenti sono entitá gestite dal sistema (non utenti che vi accedono) e non é
 - **Disponibilitá:** ricerca delle aule libere secondo una fascia temporale (oraria, data);
 - **Prenotazioni:** inserimento di prenotazioni singole o ricorrenti (eventuale cadenza settimanale con data di termine o fissa), visualizzazione ordinata per data/ora con filtri per aula o docente, cancellazione di una singola prenotazione di tutte le future correlate alla serie;
 - **Controllo delle sovrapposizioni:** un'aula non puó essere occupata da 2+ docenti allo stesso momento e conseguentemente uno stesso docente non puó trovarsi in 2 aule contemporaneamente;
-- **Persistenza:** l'archivio é salvato su file (!da stabilire come);
+- **Persistenza:** l'archivio é salvato su file .dat
 
 
 ## Tecnologie
