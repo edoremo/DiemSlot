@@ -7,6 +7,10 @@ import it.unisa.diemslot.model.ConflittoPrenotazione;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Eccezione sollevata quando l'inserimento di una prenotazione singola o ricorrente
+ * genera una o più sovrapposizioni temporali su aula o docente.
+ */
 public class ConflittoPrenotazioneException extends DiemSlotException {
 
     private final List<ConflittoPrenotazione> conflitti;

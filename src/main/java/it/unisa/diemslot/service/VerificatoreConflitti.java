@@ -7,6 +7,10 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+/**
+ * Servizio responsabile della verifica delle sovrapposizioni temporali
+ * sulle prenotazioni in archivio per aula e per docente.
+ */
 public class VerificatoreConflitti {
     
     /**

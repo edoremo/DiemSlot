@@ -1,5 +1,8 @@
 package it.unisa.diemslot;
 
+/**
+ * Classe di avvio per l'esecuzione dell'applicazione JavaFX {@link App}.
+ */
 public class Launcher {
     /**
  * Punto di ingresso dell'applicazione.

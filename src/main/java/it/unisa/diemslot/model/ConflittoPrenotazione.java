@@ -13,6 +13,10 @@ package it.unisa.diemslot.model;
 import it.unisa.diemslot.exception.DiemSlotException;
 import java.time.LocalDate;
 
+/**
+ * Rappresenta il dettaglio di una sovrapposizione rilevata tra una
+ * prenotazione candidata e una prenotazione già presente in archivio.
+ */
 public final class ConflittoPrenotazione {
     private final LocalDate dataOccorrenza;
     private final Prenotazione prenotazioneEsistente;

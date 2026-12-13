@@ -3,7 +3,7 @@ var indexSectionsWithContent =
   0: "acdefghilmoprstv",
   1: "acdfglmpstv",
   2: "acdefghimprst",
-  3: "aop"
+  3: "aelops"
 };
 
 var indexSectionNames =

@@ -4,9 +4,9 @@ var annotated_dup =
       [ "unisa", null, [
         [ "diemslot", null, [
           [ "exception", null, [
-            [ "ConflittoPrenotazioneException", "classit_1_1unisa_1_1diemslot_1_1exception_1_1_conflitto_prenotazione_exception.html", null ],
-            [ "DiemSlotException", "classit_1_1unisa_1_1diemslot_1_1exception_1_1_diem_slot_exception.html", null ],
-            [ "PersistenzaException", "classit_1_1unisa_1_1diemslot_1_1exception_1_1_persistenza_exception.html", null ]
+            [ "ConflittoPrenotazioneException", "classit_1_1unisa_1_1diemslot_1_1exception_1_1_conflitto_prenotazione_exception.html", "classit_1_1unisa_1_1diemslot_1_1exception_1_1_conflitto_prenotazione_exception" ],
+            [ "DiemSlotException", "classit_1_1unisa_1_1diemslot_1_1exception_1_1_diem_slot_exception.html", "classit_1_1unisa_1_1diemslot_1_1exception_1_1_diem_slot_exception" ],
+            [ "PersistenzaException", "classit_1_1unisa_1_1diemslot_1_1exception_1_1_persistenza_exception.html", "classit_1_1unisa_1_1diemslot_1_1exception_1_1_persistenza_exception" ]
           ] ],
           [ "model", null, [
             [ "Archivio", "classit_1_1unisa_1_1diemslot_1_1model_1_1_archivio.html", "classit_1_1unisa_1_1diemslot_1_1model_1_1_archivio" ],

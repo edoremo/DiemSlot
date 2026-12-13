@@ -10,6 +10,8 @@ var searchData=
   ['compareto_7',['compareTo',['../classit_1_1unisa_1_1diemslot_1_1model_1_1_prenotazione.html#a70dee1d950a3f24b797facf203f0c907',1,'it::unisa::diemslot::model::Prenotazione']]],
   ['condati_8',['conDati',['../classit_1_1unisa_1_1diemslot_1_1model_1_1_aula.html#a7d884e874107014369e70c1a2d9a4bfc',1,'it::unisa::diemslot::model::Aula']]],
   ['conferma_9',['conferma',['../classit_1_1unisa_1_1diemslot_1_1ui_1_1_dialog_helper.html#abe4687085a59fcb1748a3081444748d4',1,'it::unisa::diemslot::ui::DialogHelper']]],
-  ['connome_10',['conNome',['../classit_1_1unisa_1_1diemslot_1_1model_1_1_docente.html#ab6a9d3213afaca70f33f585018dd36bc',1,'it::unisa::diemslot::model::Docente']]],
-  ['copia_11',['copia',['../classit_1_1unisa_1_1diemslot_1_1model_1_1_archivio.html#af5aa394f014f73b04eb4dc620249224b',1,'it::unisa::diemslot::model::Archivio']]]
+  ['conflittoprenotazione_10',['ConflittoPrenotazione',['../classit_1_1unisa_1_1diemslot_1_1model_1_1_conflitto_prenotazione.html#a98846bbe5e94dc65b6ee6d8ebf7fe1f8',1,'it::unisa::diemslot::model::ConflittoPrenotazione']]],
+  ['conflittoprenotazioneexception_11',['ConflittoPrenotazioneException',['../classit_1_1unisa_1_1diemslot_1_1exception_1_1_conflitto_prenotazione_exception.html#a380ce2df502408e587471d8099a8dc62',1,'it::unisa::diemslot::exception::ConflittoPrenotazioneException']]],
+  ['connome_12',['conNome',['../classit_1_1unisa_1_1diemslot_1_1model_1_1_docente.html#ab6a9d3213afaca70f33f585018dd36bc',1,'it::unisa::diemslot::model::Docente']]],
+  ['copia_13',['copia',['../classit_1_1unisa_1_1diemslot_1_1model_1_1_archivio.html#af5aa394f014f73b04eb4dc620249224b',1,'it::unisa::diemslot::model::Archivio']]]
 ];
