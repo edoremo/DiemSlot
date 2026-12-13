@@ -111,13 +111,18 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classit_1_1uni
   <div class="headertitle"><div class="title">it.unisa.diemslot.service.VerificatoreConflitti Class Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>Servizio responsabile della verifica delle sovrapposizioni temporali sulle prenotazioni in archivio per aula e per docente.  
+ <a href="#details">More...</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a1caa4a5e7d50b809b61c1fe64f6f133e" id="r_a1caa4a5e7d50b809b61c1fe64f6f133e"><td class="memItemLeft">List&lt; <a class="el" href="classit_1_1unisa_1_1diemslot_1_1model_1_1_conflitto_prenotazione.html">ConflittoPrenotazione</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a1caa4a5e7d50b809b61c1fe64f6f133e">trovaConflitti</a> (Collection&lt; <a class="el" href="classit_1_1unisa_1_1diemslot_1_1model_1_1_prenotazione.html">Prenotazione</a> &gt; esistenti, Collection&lt; <a class="el" href="classit_1_1unisa_1_1diemslot_1_1model_1_1_prenotazione.html">Prenotazione</a> &gt; candidate)</td></tr>
 <tr class="memdesc:a1caa4a5e7d50b809b61c1fe64f6f133e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Verifica la presenza di conflitti tra prenotazioni candidate ed esistenti.  <br /></td></tr>
 </table>
-<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Servizio responsabile della verifica delle sovrapposizioni temporali sulle prenotazioni in archivio per aula e per docente. </p>
+</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="a1caa4a5e7d50b809b61c1fe64f6f133e" name="a1caa4a5e7d50b809b61c1fe64f6f133e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1caa4a5e7d50b809b61c1fe64f6f133e">&#9670;&#160;</a></span>trovaConflitti()</h2>
 
@@ -139,7 +144,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Verifica la presenza di conflitti tra prenotazioni candidate ed esistenti. </p>
 <dl class="section author"><dt>Author</dt><dd>karoldemaio </dd></dl>
-<p>Per ogni prenotazione candidata controlla tutte le prenotazioni già salvate: se due prenotazioni si sovrappongono temporalmente e condividono la stessa aula (confronto case-insensitive sul codice) oppure lo stesso docente (confronto case-insensitive sull'indirizzo e-mail), viene generato e raccolto un oggetto <a class="el" href="classit_1_1unisa_1_1diemslot_1_1model_1_1_conflitto_prenotazione.html">ConflittoPrenotazione</a>.</p>
+<p>Per ogni prenotazione candidata controlla tutte le prenotazioni già salvate: se due prenotazioni si sovrappongono temporalmente e condividono la stessa aula (confronto case-insensitive sul codice) oppure lo stesso docente (confronto case-insensitive sull'indirizzo e-mail), viene generato e raccolto un oggetto <a class="el" href="classit_1_1unisa_1_1diemslot_1_1model_1_1_conflitto_prenotazione.html" title="Rappresenta il dettaglio di una sovrapposizione rilevata tra una prenotazione candidata e una prenota...">ConflittoPrenotazione</a>.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">esistenti</td><td>Collezione delle prenotazioni già presenti in archivio. </td></tr>
