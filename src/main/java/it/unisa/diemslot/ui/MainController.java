@@ -36,21 +36,21 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * Controller principale di DIEMSlot ({@code MainView.fxml}).
- * <p>
- * Gestisce la navigazione tra le viste (Oggi, Prenotazioni attive, Storico, Docenti e Aule),
- * la configurazione delle tabelle e dei filtri, l'inserimento/modifica/eliminazione delle entità
- * e le chiamate delle operazioni sul {@link GestoreArchivio}.
- * </p>
+- Controller principale di DIEMSlot ({@code MainView.fxml}).
+- <p>
+- Gestisce la navigazione tra le viste (Oggi, Prenotazioni attive, Storico, Docenti e Aule),
+- la configurazione delle tabelle e dei filtri, l'inserimento/modifica/eliminazione delle entità
+- e le chiamate delle operazioni sul {@link GestoreArchivio}.
+- </p>
  *
- * @author antoferre917, karoldemaio, edoremo, giof05
+- @author antoferre917, karoldemaio, edoremo, giof05
  */
 public class MainController{
 
     /**
-     * ******************************************************************
-     * @author edoremo (setup controller, tabelle, listener e aggiornamento dati)
-     * ******************************************************************
+- ******************************************************************
+- @author edoremo (setup controller, tabelle, listener e aggiornamento dati)
+- ******************************************************************
      */
 
     /** Modalità di visualizzazione attive per la vista delle prenotazioni. enum interna */
@@ -64,9 +64,9 @@ public class MainController{
     }
 
     /**
-     * Voce tipizzata per i {@link ComboBox} di filtro e selezione:
-     * conserva la chiave reale separata dall'etichetta mostrata a video,
-     * evitando errori su codici contenenti {@code " - "}.
+- Voce tipizzata per i {@link ComboBox} di filtro e selezione:
+- conserva la chiave reale separata dall'etichetta mostrata a video,
+- evitando errori su codici contenenti {@code " - "}.
      */
     private static final class VoceFiltro{
         private final String chiave;
@@ -186,7 +186,7 @@ public class MainController{
     @FXML private TextField txtAulaCapienza;
 
     /**
-     * Metodo di inizializzazione invocato automaticamente da JavaFX al caricamento dell'FXML.
+- Metodo di inizializzazione invocato automaticamente da JavaFX al caricamento dell'FXML.
      */
     @FXML
     public void initialize(){
@@ -198,10 +198,10 @@ public class MainController{
     }
 
     /**
-     * Associa il {@link GestoreArchivio} al controller, popola i componenti grafici
-     * e imposta la vista iniziale su "Oggi".
+- Associa il {@link GestoreArchivio} al controller, popola i componenti grafici
+- e imposta la vista iniziale su "Oggi".
      *
-     * @param gestore istanza del gestore dell'archivio
+- @param gestore istanza del gestore dell'archivio
      */
     public void setGestore(GestoreArchivio gestore) {
         this.gestore = gestore;
@@ -210,7 +210,7 @@ public class MainController{
     }
 
     /**
-     * Configura le cellValueFactory per le colonne delle tabelle Prenotazioni, Docenti e Aule.
+- Configura le cellValueFactory per le colonne delle tabelle Prenotazioni, Docenti e Aule.
      */
     private void configuraTabelle(){
         // Tabella Prenotazioni
@@ -236,7 +236,7 @@ public class MainController{
     }
 
     /**
-     * Applica il cambio di colore al passaggio del mouse sui pulsanti icona di aggiunta e rimozione.
+- Applica il cambio di colore al passaggio del mouse sui pulsanti icona di aggiunta e rimozione.
      */
     private void configuraEffettiHover(){
         applicaHoverIcona(btnAggiungiPren, "#008000"); // +  verde
@@ -246,10 +246,10 @@ public class MainController{
     }
 
     /**
-     * Associa i listener {@code onMouseEntered} e {@code onMouseExited} a un pulsante icona.
+- Associa i listener {@code onMouseEntered} e {@code onMouseExited} a un pulsante icona.
      *
-     * @param btn         pulsante da configurare
-     * @param coloreHover codice colore esadecimale da applicare al passaggio del mouse
+- @param btn         pulsante da configurare
+- @param coloreHover codice colore esadecimale da applicare al passaggio del mouse
      */
     private void applicaHoverIcona(Button btn, String coloreHover){
         if (btn == null) return;
@@ -259,8 +259,8 @@ public class MainController{
     }
 
     /**
-     * Collega la selezione delle righe nelle tabelle Docenti e Aule ai rispettivi moduli di modifica,
-     * bloccando la modifica dei campi chiave (e-mail e codice aula).
+- Collega la selezione delle righe nelle tabelle Docenti e Aule ai rispettivi moduli di modifica,
+- bloccando la modifica dei campi chiave (e-mail e codice aula).
      */
     private void configuraSelezioneTabelle() {
         tblDocenti.getSelectionModel().selectedItemProperty().addListener((obs, oldV, sel) -> {
@@ -285,8 +285,8 @@ public class MainController{
     }
 
     /**
-     * Sincronizza lo stato dell'interfaccia grafica con lo stato corrente dell'archivio
-     * (pulsante Undo, menu a tendina e tabelle).
+- Sincronizza lo stato dell'interfaccia grafica con lo stato corrente dell'archivio
+- (pulsante Undo, menu a tendina e tabelle).
      */
     private void aggiornaTutto(){
         if (gestore == null) return;
@@ -299,8 +299,8 @@ public class MainController{
     }
 
     /**
-     * Aggiorna gli elenchi selezionabili nei {@link ComboBox} di filtro e inserimento per aule e docenti,
-     * preservando le eventuali selezioni già impostate dall'utente.
+- Aggiorna gli elenchi selezionabili nei {@link ComboBox} di filtro e inserimento per aule e docenti,
+- preservando le eventuali selezioni già impostate dall'utente.
      */
     private void aggiornaTendineAuleEDocenti(){
         VoceFiltro selFiltroAula = cmbFiltroAula.getValue();
@@ -334,10 +334,10 @@ public class MainController{
     }
 
     /**
-     * Converte una mappa chiave-descrizione in una lista di {@link VoceFiltro}.
+- Converte una mappa chiave-descrizione in una lista di {@link VoceFiltro}.
      *
-     * @param mappa mappa ordinata chiave -> descrizione
-     * @return lista di voci tipizzate per i {@link ComboBox}
+- @param mappa mappa ordinata chiave -> descrizione
+- @return lista di voci tipizzate per i {@link ComboBox}
      */
     private List<VoceFiltro> toVociFiltro(Map<String, String> mappa){
         return mappa.entrySet().stream()
@@ -346,16 +346,16 @@ public class MainController{
     }
 
     /**
-     * **********************
-     * @author giof05 (visualizzazione, filtri, inserimento ed eliminazione prenotazioni)
-     * **********************
+- **********************
+- @author giof05 (visualizzazione, filtri, inserimento ed eliminazione prenotazioni)
+- **********************
      */
 
     // ***** GESTIONE PRENOTAZIONI 
 
     /**
-     * Ricarica la tabella delle prenotazioni in base alla modalità corrente
-     * ({@code OGGI}, {@code ATTIVE} o {@code STORICO}) e ai filtri impostati.
+- Ricarica la tabella delle prenotazioni in base alla modalità corrente
+- ({@code OGGI}, {@code ATTIVE} o {@code STORICO}) e ai filtri impostati.
      */
     private void ricaricaTabellaPrenotazioni() {
         if(gestore == null) return;
@@ -384,7 +384,7 @@ public class MainController{
     }
 
     /**
-     * Applica i filtri selezionati (aula, docente, data) alla tabella delle prenotazioni.
+- Applica i filtri selezionati (aula, docente, data) alla tabella delle prenotazioni.
      */
     @FXML
     private void onApplicaFiltriPrenotazioni(){
@@ -392,7 +392,7 @@ public class MainController{
     }
 
     /**
-     * Azzera tutti i filtri delle prenotazioni e ricarica l'elenco completo della vista.
+- Azzera tutti i filtri delle prenotazioni e ricarica l'elenco completo della vista.
      */
     @FXML
     private void onResetFiltriPrenotazioni(){
@@ -404,8 +404,8 @@ public class MainController{
     }
 
     /**
-     * Apre il pannello laterale per l'inserimento di una nuova prenotazione,
-     * preapplicando la data attuale se ci si trova nella vista "Oggi".
+- Apre il pannello laterale per l'inserimento di una nuova prenotazione,
+- preapplicando la data attuale se ci si trova nella vista "Oggi".
      */
     @FXML
     private void onApriFormPrenotazione(){
@@ -417,7 +417,7 @@ public class MainController{
     }
 
     /**
-     * Chiude il pannello laterale di inserimento prenotazione.
+- Chiude il pannello laterale di inserimento prenotazione.
      */
     @FXML
     private void onChiudiFormPrenotazione(){
@@ -426,8 +426,8 @@ public class MainController{
     }
 
     /**
-     * Abilita o disabilita il selettore della data di fine serie in base allo stato
-     * della casella di ricorrenza settimanale.
+- Abilita o disabilita il selettore della data di fine serie in base allo stato
+- della casella di ricorrenza settimanale.
      */
     @FXML
     private void onToggleRicorrente(){
@@ -435,8 +435,8 @@ public class MainController{
     }
 
     /**
-     * Legge i dati inseriti nel modulo, valida gli orari e registra una prenotazione singola
-     * o una serie ricorrente, gestendo eventuali conflitti o errori di validazione.
+- Legge i dati inseriti nel modulo, valida gli orari e registra una prenotazione singola
+- o una serie ricorrente, gestendo eventuali conflitti o errori di validazione.
      */
     @FXML
     private void onSalvaPrenotazione(){
@@ -475,8 +475,8 @@ public class MainController{
     }
 
     /**
-     * Elimina la prenotazione selezionata in tabella, chiedendo conferma o la modalità
-     * di cancellazione (singola occorrenza o da occorrenza in poi) in caso di serie ricorrente.
+- Elimina la prenotazione selezionata in tabella, chiedendo conferma o la modalità
+- di cancellazione (singola occorrenza o da occorrenza in poi) in caso di serie ricorrente.
      */
     @FXML
     private void onRimuoviPrenotazione() {
@@ -514,17 +514,17 @@ public class MainController{
         }
     }
     /**
-     * **********************
-     * @author karoldemaio (navigazione sidebar, transizioni e Undo/uscita)
-     * **********************
+- **********************
+- @author karoldemaio (navigazione sidebar, transizioni e Undo/uscita)
+- **********************
      */
 
     // ==================== NAVIGAZIONE SIDEBAR & ANIMAZIONE  ====================
 
     /**
-     * Evidenzia il pulsante attivo nella barra di navigazione laterale (colore sfumato).
+- Evidenzia il pulsante attivo nella barra di navigazione laterale (colore sfumato).
      *
-     * @param attivo pulsante della sezione corrente
+- @param attivo pulsante della sezione corrente
      */
     private void attivaVoceMenu(Button attivo){
         String stileInattivo = "-fx-background-color: transparent; -fx-background-radius: 0; -fx-text-fill: #E2D9F3; -fx-font-family: 'Segoe UI'; -fx-font-size: 15px; -fx-cursor: hand;";
@@ -536,10 +536,10 @@ public class MainController{
     }
 
     /**
-     * Rende visibile il pannello selezionato nascondendo gli altri e applica
-     * una transizione animata.
+- Rende visibile il pannello selezionato nascondendo gli altri e applica
+- una transizione animata.
      *
-     * @param target nodo da visualizzare nell'area centrale
+- @param target nodo da visualizzare nell'area centrale
      */
     private void mostraPannello(Node target){
         for(Node n : List.of(panePrenotazioni, paneDocenti, paneAule)){
@@ -563,7 +563,7 @@ public class MainController{
     }
 
     /**
-     * Attiva la vista delle prenotazioni odierne nascondendo la barra dei filtri avanzati.
+- Attiva la vista delle prenotazioni odierne nascondendo la barra dei filtri avanzati.
      */
     @FXML
     private void onMostraOggi(){
@@ -578,7 +578,7 @@ public class MainController{
     }
 
     /**
-     * Attiva la vista delle prenotazioni attive (in corso o future) abilitando i filtri.
+- Attiva la vista delle prenotazioni attive (in corso o future) abilitando i filtri.
      */
     @FXML
     private void onMostraAttive(){
@@ -593,7 +593,7 @@ public class MainController{
     }
 
     /**
-     * Attiva la vista dello storico completo delle prenotazioni abilitando i filtri.
+- Attiva la vista dello storico completo delle prenotazioni abilitando i filtri.
      */
     @FXML
     private void onMostraStorico(){
@@ -608,7 +608,7 @@ public class MainController{
     }
 
     /**
-     * Passa alla sezione di gestione dei docenti e aggiorna la tabella.
+- Passa alla sezione di gestione dei docenti e aggiorna la tabella.
      */
     @FXML
     private void onMostraDocenti(){
@@ -618,7 +618,7 @@ public class MainController{
     }
 
     /**
-     * Passa alla sezione di gestione e verifica disponibilità delle aule.
+- Passa alla sezione di gestione e verifica disponibilità delle aule.
      */
     @FXML
     private void onMostraAule(){
@@ -628,8 +628,8 @@ public class MainController{
     }
 
     /**
-     * Annulla l'ultima operazione di modifica effettuata sull'archivio (Undo)
-     * e aggiorna tutte le viste.
+- Annulla l'ultima operazione di modifica effettuata sull'archivio (Undo)
+- e aggiorna tutte le viste.
      */
     @FXML
     private void onAnnullaModifica(){
@@ -644,7 +644,7 @@ public class MainController{
     }
 
     /**
-     * Termina l'app.
+- Termina l'app.
      */
     @FXML
     private void onEsci(){
@@ -655,8 +655,8 @@ public class MainController{
     @FXML private Label lblDataSistema;
     
     /**
-     * Sincronizza le etichette di ora e data nella sidebar con l'orologio di sistema,
-     * aggiornandole automaticamente ogni secondo.
+- Sincronizza le etichette di ora e data nella sidebar con l'orologio di sistema,
+- aggiornandole automaticamente ogni secondo.
      */
     private void avviaOrologio() {
         if (lblOrologio == null || lblDataSistema == null) return;
@@ -675,25 +675,26 @@ public class MainController{
     }
 
     /**
-     * ****************************************************************************
-     * @author antoferre917: gestione docenti, aule, disponibilità e parsing orari
-     * ****************************************************************************
+- ****************************************************************************
+- @author antoferre917: gestione docenti, aule, disponibilità e parsing orari
+- ****************************************************************************
      */
 
     // GESTIONE DOCENTI
 
     /**
-     * Filtra la tabella dei docenti in base alla chiave digitata.
+- Filtra la tabella dei docenti in base alla chiave digitata.
      */
     @FXML
     private void onCercaDocenti(){
         if (gestore == null) return;
 
         tblDocenti.setItems(FXCollections.observableArrayList(gestore.cercaDocenti(txtCercaDocente.getText())));
+        tblDocenti.refresh();
     }
 
     /**
-     * Inserisce un nuovo docente in archivio utilizzando i dati inseriti nella scheda.
+- Inserisce un nuovo docente in archivio utilizzando i dati inseriti nella scheda.
      */
     @FXML
     private void onInserisciDocente(){
@@ -709,7 +710,7 @@ public class MainController{
     }
 
     /**
-     * Aggiorna nome e cognome del docente selezionato nella scheda.
+- Aggiorna nome e cognome del docente selezionato nella scheda.
      */
     @FXML
     private void onModificaDocente(){
@@ -724,7 +725,7 @@ public class MainController{
     }
 
     /**
-     * Rimuove il docente selezionato dalla tabella previa conferma dell'utente.
+- Rimuove il docente selezionato dalla tabella previa conferma dell'utente.
      */
     @FXML
     private void onEliminaDocente(){
@@ -746,7 +747,7 @@ public class MainController{
     }
 
     /**
-     * Azzera la selezione della tabella docenti e ripulisce i campi del modulo.
+- Azzera la selezione della tabella docenti e ripulisce i campi del modulo.
      */
     @FXML
     private void onPulisciFormDocente(){
@@ -760,7 +761,7 @@ public class MainController{
     // ==================== GESTIONE AULE ====================
 
     /**
-     * Filtra dinamicamente la tabella delle aule per codice, nome e capienza minima.
+- Filtra dinamicamente la tabella delle aule per codice, nome e capienza minima.
      */
     @FXML
     private void onCercaAule(){
@@ -774,6 +775,7 @@ public class MainController{
             
             tblAule.setItems(FXCollections.observableArrayList(
                     gestore.cercaAule(txtCercaAulaCodice.getText(), txtCercaAulaNome.getText(), capMin)));
+            tblAule.refresh();
         } catch (NumberFormatException e){
             DialogHelper.mostraErrore("Capienza non valida", "Inserisci un numero intero per la capienza minima.");
         } catch (DiemSlotException e){
@@ -782,8 +784,8 @@ public class MainController{
     }
 
     /**
-     * Mostra nella tabella delle aule solo quelle libere nella data,
-     * fascia oraria e capienza minima inserite.
+- Mostra nella tabella delle aule solo quelle libere nella data,
+- fascia oraria e capienza minima inserite.
      */
     @FXML
     private void onCercaAuleDisponibili(){
@@ -800,6 +802,7 @@ public class MainController{
 
             List<Aula> libere = gestore.cercaAuleDisponibili(data, inizio, fine, capMin);
             tblAule.setItems(FXCollections.observableArrayList(libere));
+            tblAule.refresh();
 
         }catch (NumberFormatException ex) {
             DialogHelper.mostraErrore("Capienza non valida", "Inserisci un numero intero per la capienza minima.");
@@ -810,7 +813,7 @@ public class MainController{
     }
 
     /**
-     * Inserisce una nuova aula in archivio validando i valori di piano e capienza.
+- Inserisce una nuova aula in archivio validando i valori di piano e capienza.
      */
     @FXML
     private void onInserisciAula(){
@@ -829,7 +832,7 @@ public class MainController{
     }
 
     /**
-     * Aggiorna i dati dell'aula selezionata validando i valori numerici di piano e capienza.
+- Aggiorna i dati dell'aula selezionata validando i valori numerici di piano e capienza.
      */
     @FXML
     private void onModificaAula(){
@@ -848,7 +851,7 @@ public class MainController{
     }
 
     /**
-     * Rimuove l'aula selezionata dalla tabella previa conferma dell'utente.
+- Rimuove l'aula selezionata dalla tabella previa conferma dell'utente.
      */
     @FXML
     private void onEliminaAula(){
@@ -871,7 +874,7 @@ public class MainController{
     }
 
     /**
-     * Azzera la selezione della tabella aule e ripulisce tutti i campi della scheda riabilitando il codice.
+- Azzera la selezione della tabella aule e ripulisce tutti i campi della scheda riabilitando il codice.
      */
     @FXML
     private void onPulisciFormAula(){
@@ -885,13 +888,13 @@ public class MainController{
     }
 
     /**
-     * Converte una stringa in formato {@code H:mm} o {@code HH:mm} in un oggetto {@link LocalTime}
-     * con controllo rigoroso ({@link ResolverStyle#STRICT}), rifiutando valori fuori intervallo come {@code 24:00}.
+- Converte una stringa in formato {@code H:mm} o {@code HH:mm} in un oggetto {@link LocalTime}
+- con controllo rigoroso ({@link ResolverStyle#STRICT}), rifiutando valori fuori intervallo come {@code 24:00}.
      *
-     * @param testo     stringa inserita dall'utente
-     * @param etichetta descrizione del campo ("inizio" o "fine") usata nei messaggi d'errore
-     * @return oggetto {@link LocalTime} corrispondente
-     * @throws DiemSlotException se la stringa è vuota, malformata o fuori dall'intervallo {@code 00:00 - 23:59}
+- @param testo     stringa inserita dall'utente
+- @param etichetta descrizione del campo ("inizio" o "fine") usata nei messaggi d'errore
+- @return oggetto {@link LocalTime} corrispondente
+- @throws DiemSlotException se la stringa è vuota, malformata o fuori dall'intervallo {@code 00:00 - 23:59}
      */
     private LocalTime parseOra(String testo, String etichetta){
         if(testo == null || testo.trim().isEmpty()) {
