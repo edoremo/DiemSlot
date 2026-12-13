@@ -1,0 +1,27 @@
+var classit_1_1unisa_1_1diemslot_1_1service_1_1_gestore_archivio =
+[
+    [ "GestoreArchivio", "classit_1_1unisa_1_1diemslot_1_1service_1_1_gestore_archivio.html#af8a38725f6e3cf1c222edc9040ca2a32", null ],
+    [ "annullaUltimaOperazione", "classit_1_1unisa_1_1diemslot_1_1service_1_1_gestore_archivio.html#a7543d3f8dc0625421ddc9fc369954ef0", null ],
+    [ "cancellaPrenotazione", "classit_1_1unisa_1_1diemslot_1_1service_1_1_gestore_archivio.html#a9014582b43ab30c17d1525bd4a48bc1e", null ],
+    [ "cancellaSerieDa", "classit_1_1unisa_1_1diemslot_1_1service_1_1_gestore_archivio.html#acf09dfebdbb6a489246061cd6f0d36be", null ],
+    [ "cercaAule", "classit_1_1unisa_1_1diemslot_1_1service_1_1_gestore_archivio.html#a0eefef2c9302afd5c018e2a615570611", null ],
+    [ "cercaAuleDisponibili", "classit_1_1unisa_1_1diemslot_1_1service_1_1_gestore_archivio.html#adc3a6196a3638b4816040438c276f90d", null ],
+    [ "cercaDocenti", "classit_1_1unisa_1_1diemslot_1_1service_1_1_gestore_archivio.html#aea81abcde923228ecf3103c5e93a6248", null ],
+    [ "elencaPrenotazioni", "classit_1_1unisa_1_1diemslot_1_1service_1_1_gestore_archivio.html#a67ee61c1f8d92c4378e7ca557d3ac030", null ],
+    [ "getAuleFiltro", "classit_1_1unisa_1_1diemslot_1_1service_1_1_gestore_archivio.html#aef881d0b9c97878b291ca190a0955d21", null ],
+    [ "getAuleFiltroCompleto", "classit_1_1unisa_1_1diemslot_1_1service_1_1_gestore_archivio.html#a3ef8e8e45d6355a92d5f53ec4d49d9ee", null ],
+    [ "getDocentiFiltro", "classit_1_1unisa_1_1diemslot_1_1service_1_1_gestore_archivio.html#abb5abe8c452b8a3915d6e99961d058f5", null ],
+    [ "getDocentiFiltroCompleto", "classit_1_1unisa_1_1diemslot_1_1service_1_1_gestore_archivio.html#af4ec2e07f25d4341d3b7bcdbd4d4574b", null ],
+    [ "haPrenotazioniAttiveAula", "classit_1_1unisa_1_1diemslot_1_1service_1_1_gestore_archivio.html#a8af1c2f2cb64dfd0e3debd6311851c58", null ],
+    [ "haPrenotazioniAttiveDocente", "classit_1_1unisa_1_1diemslot_1_1service_1_1_gestore_archivio.html#a15582750f8f45f1a48cfc060941f0230", null ],
+    [ "inizializza", "classit_1_1unisa_1_1diemslot_1_1service_1_1_gestore_archivio.html#ad824ceba32b946796b4ebb35b07da139", null ],
+    [ "inserisciAula", "classit_1_1unisa_1_1diemslot_1_1service_1_1_gestore_archivio.html#acfa7bf0a2de443994df28a227737fa58", null ],
+    [ "inserisciDocente", "classit_1_1unisa_1_1diemslot_1_1service_1_1_gestore_archivio.html#aa0cf58a29af71f8cf7d3490b6f3e60ad", null ],
+    [ "inserisciPrenotazione", "classit_1_1unisa_1_1diemslot_1_1service_1_1_gestore_archivio.html#ac46553ddcb1fe6bb7b72357c58dd30e4", null ],
+    [ "inserisciPrenotazioneRicorrente", "classit_1_1unisa_1_1diemslot_1_1service_1_1_gestore_archivio.html#ac6be85c732658cf0a88cbea8e7df49d2", null ],
+    [ "isUndoDisponibile", "classit_1_1unisa_1_1diemslot_1_1service_1_1_gestore_archivio.html#aae27688ba82b4e78eb4b142060e5fa14", null ],
+    [ "modificaAula", "classit_1_1unisa_1_1diemslot_1_1service_1_1_gestore_archivio.html#a479b30cf1b9f6d26f43920dcbbabf2b0", null ],
+    [ "modificaDocente", "classit_1_1unisa_1_1diemslot_1_1service_1_1_gestore_archivio.html#ac9319dbe488261d2b96245ba5867ee95", null ],
+    [ "rimuoviAula", "classit_1_1unisa_1_1diemslot_1_1service_1_1_gestore_archivio.html#a099e76cd54ddf0f8b2e82ae027b03f17", null ],
+    [ "rimuoviDocente", "classit_1_1unisa_1_1diemslot_1_1service_1_1_gestore_archivio.html#a024f32feab046fafdac9cb703f95edb5", null ]
+];

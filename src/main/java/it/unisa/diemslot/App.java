@@ -27,7 +27,7 @@ import java.time.Clock;
 public class App extends Application{
 
     /**
-     * Inizializza i servizi applicativi e configura lo {@link Stage} di JavaFX.
+     * Inizializza i servizi applicativi e configura lo {@code Stage} di JavaFX.
      *
      * @param stage finestra primaria JavaFX
      * @throws Exception se si verifica un errore durante il caricamento della vista FXML o l'avvio dell'interfaccia

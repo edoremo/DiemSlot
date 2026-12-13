@@ -19,6 +19,14 @@ public final class ConflittoPrenotazione {
     private final boolean conflittoAula;
     private final boolean conflittoDocente;
 
+    /**
+    * Costruisce un oggetto che descrive una sovrapposizione rilevata.
+    *
+    * @param dataOccorrenza        data dell'occorrenza candidata in conflitto
+    * @param prenotazioneEsistente prenotazione già registrata che genera il conflitto
+    * @param conflittoAula         {@code true} se il conflitto riguarda la stessa aula
+    * @param conflittoDocente      {@code true} se il conflitto riguarda lo stesso docente
+    */
     public ConflittoPrenotazione(LocalDate dataOccorrenza, Prenotazione prenotazioneEsistente,boolean conflittoAula, boolean conflittoDocente){
         if(dataOccorrenza == null){
             throw new DiemSlotException("La data dell'occorrenza non può essere nulla.");
@@ -35,6 +43,11 @@ public final class ConflittoPrenotazione {
         this.conflittoDocente = conflittoDocente;
     }
 
+    /**
+ * Restituisce la data dell'occorrenza candidata su cui si è verificato il conflitto.
+ *
+ * @return data dell'occorrenza in conflitto
+ */
     public LocalDate getDataOccorrenza(){
         return dataOccorrenza;
     }
@@ -60,6 +73,11 @@ public final class ConflittoPrenotazione {
         return conflittoDocente;
     }
     
+    /**
+    * Restituisce una descrizione testuale leggibile del conflitto rilevato.
+    *
+    * @return stringa formattata con i dettagli del conflitto
+    */
     @Override
     public String toString(){
         String motivo;

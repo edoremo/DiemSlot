@@ -272,7 +272,7 @@ public class Archivio implements Serializable{
      *
      * @param nuove la collezione di {@link Prenotazione} da aggiungere
      * @throws DiemSlotException se {@code nuove} è {@code null}, contiene elementi {@code null}
-     *                           oppure contiene un {@link UUID} già presente in archivio o duplicato nella collezione
+     *                           oppure contiene un {@code UUID} già presente in archivio o duplicato nella collezione
      */
     public void aggiungiPrenotazioni(Collection<Prenotazione> nuove){
         if (nuove == null) 
@@ -297,7 +297,7 @@ public class Archivio implements Serializable{
      * Rimuove dall'archivio tutte le prenotazioni il cui id è contenuto
      * nella collezione fornita.
      *
-     * @param ids la collezione di {@link UUID} delle prenotazioni da eliminare
+     * @param ids la collezione di {@code UUID} delle prenotazioni da eliminare
      * @throws DiemSlotException se {@code ids} è {@code null}
      */
     public void rimuoviPrenotazioni(Collection<UUID> ids){

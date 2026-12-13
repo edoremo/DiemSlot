@@ -55,7 +55,12 @@ public class MainController{
 
     /** Modalità di visualizzazione attive per la vista delle prenotazioni. enum interna */
     private enum ModalitaPrenotazioni{
-        OGGI, ATTIVE, STORICO
+        /** Mostra le sole prenotazioni della data odierna. */
+        OGGI,
+        /** Mostra tutte le prenotazioni attive (non ancora concluse). */
+        ATTIVE,
+        /** Mostra l'intero archivio storico delle prenotazioni. */
+        STORICO
     }
 
     /**

@@ -7,9 +7,12 @@ package it.unisa.diemslot.ui;
  * @author edo
  */
 public enum SceltaCancellazioneSerie{
-    SOLO_OCCORRENZA, /** singola occorrenza selezionata. */
-    OCCORRENZA_e_SUCCESSIVE, /** occorrenza selezionata e tutte quelle successive della stessa serie. */
-    ANNULLA;  /** Annulla l'operazione di cancellazione lasciando invariata la serie. */
+     /** singola occorrenza selezionata. */
+    SOLO_OCCORRENZA,
+    /** occorrenza selezionata e tutte quelle successive della stessa serie. */
+    OCCORRENZA_e_SUCCESSIVE, 
+    /** Annulla l'operazione di cancellazione lasciando invariata la serie. */
+    ANNULLA;  
     
     /**
      * Restituisce il riferimento alla scelta corrente di eliminazione.

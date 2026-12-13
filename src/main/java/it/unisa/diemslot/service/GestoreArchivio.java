@@ -241,7 +241,7 @@ public class GestoreArchivio{
 - @param codice         sottostringa del codice aula (ignorata se {@code null} o vuota)
 - @param nome           sottostringa del nome aula (ignorata se {@code null} o vuota)
 - @param capienzaMinima capienza minima richiesta (ignorata se {@code null})
-- @return lista delle {@link Aula} che soddisfano tutti i criteri impostati
+- @return lista delle {@code Aula} che soddisfano tutti i criteri impostati
 - @throws DiemSlotException se {@code capienzaMinima} è negativa
      */
     public List<Aula> cercaAule(String codice, String nome, Integer capienzaMinima){ //integer per gestire null
@@ -303,7 +303,7 @@ public class GestoreArchivio{
 - @param oraInizio orario di inizio dell'intervallo (non nullo e precedente a {@code oraFine})
 - @param oraFine   orario di fine dell'intervallo (non nullo)
 - @param capMinima capienza minima richiesta, oppure {@code null} se non vincolante
-- @return lista delle {@link Aula} disponibili nell'intervallo richiesto
+- @return lista delle {@code Aula} disponibili nell'intervallo richiesto
 - @throws DiemSlotException se data/orari sono nulli, se {@code oraInizio} non precede {@code oraFine},
 -                           o se {@code capMinima} è minore o uguale a zero
      */
@@ -422,7 +422,7 @@ public class GestoreArchivio{
 - confrontata con e-mail, nome e cognome.
      *
 - @param key testo da cercare (se {@code null} o vuoto restituisce tutti i docenti)
-- @return lista dei {@link Docente} corrispondenti al criterio di ricerca
+- @return lista dei {@code Docente} corrispondenti al criterio di ricerca
      */
     public List<Docente> cercaDocenti(String key){
         String filtro=(key == null) ? "" : key.trim().toLowerCase();

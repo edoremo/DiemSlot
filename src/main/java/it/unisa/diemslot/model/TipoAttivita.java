@@ -6,7 +6,14 @@ package it.unisa.diemslot.model;
  * @author karoldemaio
  */
 public enum TipoAttivita { 
-    LEZIONE, ESAME, SEMINARIO, ALTRO;
+    /** lezione ordinaria. */
+    LEZIONE,
+    /** Prova d'esame o appello. */
+    ESAME,
+    /** Evento di seminario, conferenza o incontro. */
+    SEMINARIO,
+    /** Altra tipologia. */
+    ALTRO;
 
     /**
      * Restituisce il riferimento al tipo di attività corrente.
