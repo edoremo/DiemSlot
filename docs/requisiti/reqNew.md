@@ -225,52 +225,58 @@ In questa sezione sono elencati i requisiti funzionali del sistema, suddivisi pe
 ### 4.1 Diagramma dei Casi d'Uso
 
 ```mermaid
-%%{init: {'theme': 'default', 'flowchart': {'curve': 'basis'}}}%%
-flowchart TD
+flowchart LR
     Attore(["Addetto di segreteria"])
 
-    subgraph Sistema ["Sistema DIEMSlot"]
-        direction LR
+    subgraph DIEMSlot ["Sistema DIEMSlot"]
+        direction TB
+        subgraph AreaArchivio ["Gestione Archivio"]
+            UC15(["UC-15: Annullamento ultima operazione"])
+        end
 
-        subgraph Aule ["Gestione Aule"]
-            direction TB
-            UC01(["UC-01: Inserimento aula"])
-            UC02(["UC-02: Modifica aula"])
+        subgraph AreaAule ["Gestione Aule"]
+            UC01(["UC-01: Inserimento nuova aula"])
+            UC02(["UC-02: Modifica dati aula"])
             UC03(["UC-03: Cancellazione aula"])
-            UC04(["UC-04: Ricerca/lista aule"])
+            UC04(["UC-04: Visualizzazione e ricerca aule"])
         end
 
-        subgraph Docenti ["Gestione Docenti"]
-            direction TB
-            UC05(["UC-05: Inserimento docente"])
-            UC06(["UC-06: Modifica docente"])
+        subgraph AreaDocenti ["Gestione Docenti"]
+            UC05(["UC-05: Inserimento nuovo docente"])
+            UC06(["UC-06: Modifica dati docente"])
             UC07(["UC-07: Cancellazione docente"])
-            UC08(["UC-08: Ricerca/lista docenti"])
+            UC08(["UC-08: Visualizzazione e ricerca docenti"])
         end
 
-        subgraph Prenotazioni ["Prenotazioni e Disponibilità"]
-            direction TB
-            UC09(["UC-09: Ricerca aule libere"])
-            UC10(["UC-10: Prenotazione singola"])
-            UC11(["UC-11: Prenotazione ricorrente"])
-            UC12(["UC-12: Visualizza/filtra"])
-            UC13(["UC-13: Cancella singola"])
-            UC14(["UC-14: Cancella serie"])
-            UC16(["UC-16: Verifica sovrapposizioni"])
-            UC10 -.->|include| UC16
-            UC11 -.->|include| UC16
-        end
-
-        subgraph Archivio ["Archivio"]
-            direction TB
-            UC15(["UC-15: Annulla ultima op."])
+        subgraph AreaPrenotazioni ["Gestione Prenotazioni e Disponibilità"]
+            UC09(["UC-09: Ricerca aule disponibili"])
+            UC10(["UC-10: Inserimento prenotazione singola"])
+            UC11(["UC-11: Inserimento prenotazione ricorrente"])
+            UC12(["UC-12: Visualizzazione e filtraggio prenotazioni"])
+            UC13(["UC-13: Cancellazione prenotazione singola"])
+            UC14(["UC-14: Cancellazione occorrenze serie ricorrente"])
+            UC16(["UC-16: Verifica assenza sovrapposizioni"])
         end
     end
 
-    Attore --> Aule
-    Attore --> Docenti
-    Attore --> Prenotazioni
-    Attore --> Archivio
+    Attore --> UC15
+    Attore --> UC01
+    Attore --> UC02
+    Attore --> UC03
+    Attore --> UC04
+    Attore --> UC05
+    Attore --> UC06
+    Attore --> UC07
+    Attore --> UC08
+    Attore --> UC09
+    Attore --> UC10
+    Attore --> UC11
+    Attore --> UC12
+    Attore --> UC13
+    Attore --> UC14
+
+    UC10 -.->|"include"| UC16
+    UC11 -.->|"include"| UC16
 ```
 
 ---
