@@ -28,45 +28,6 @@
             <scope>test</scope>
         </dependency>
     </dependencies>
-    <profiles>
-        <!-- Profilo attivo di default: genera il JAR universale per Windows, Linux e macOS -->
-        <profile>
-            <id>universal</id>
-            <activation>
-                <activeByDefault>true</activeByDefault>
-            </activation>
-            <dependencies>
-                <dependency>
-                    <groupId>org.openjfx</groupId>
-                    <artifactId>javafx-graphics</artifactId>
-                    <version>${javafx.version}</version>
-                    <classifier>win</classifier>
-                </dependency>
-                <dependency>
-                    <groupId>org.openjfx</groupId>
-                    <artifactId>javafx-graphics</artifactId>
-                    <version>${javafx.version}</version>
-                    <classifier>mac</classifier>
-                </dependency>
-                <dependency>
-                    <groupId>org.openjfx</groupId>
-                    <artifactId>javafx-graphics</artifactId>
-                    <version>${javafx.version}</version>
-                    <classifier>mac-aarch64</classifier>
-                </dependency>
-                <dependency>
-                    <groupId>org.openjfx</groupId>
-                    <artifactId>javafx-graphics</artifactId>
-                    <version>${javafx.version}</version>
-                    <classifier>linux</classifier>
-                </dependency>
-            </dependencies>
-        </profile>
-        <!-- Profilo per avvio locale su Mac con mvn javafx:run (usa solo la libreria nativa del tuo OS) -->
-        <profile>
-            <id>local</id>
-        </profile>
-    </profiles>
     <build>
         <plugins>
             <plugin>
@@ -127,12 +88,12 @@
                 <executions>
                     <execution>
                         <!-- Default configuration for running -->
-                        <!-- Usage: mvn clean javafx:run -Plocal -->
+                        <!-- Usage: mvn clean javafx:run -->
                         <id>default-cli</id>
                     </execution>
                     <execution>
                         <!-- Configuration for manual attach debugging -->
-                        <!-- Usage: mvn clean javafx:run@debug -Plocal -->
+                        <!-- Usage: mvn clean javafx:run@debug -->
                         <id>debug</id>
                         <configuration>
                             <options>
