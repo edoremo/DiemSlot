@@ -48,7 +48,7 @@ I docenti sono entitá gestite dal sistema (non utenti che vi accedono) e non é
 
 ## Prerequisiti
 Per compilare, testare ed eseguire il progetto in locale sono necessari:
-- **Java Development Kit (JDK):** versione 17 o superiore
+- **Java Development Kit (JDK):** versione 17 o superiore (scarica qui -> https://www.oracle.com/java/technologies/javase/jdk17-archive-downloads.html )
 - **Apache Maven:** versione 3.8 o superiore
 - **Doxygen** *(opzionale)*: necessario solo se si desidera rigenerare la documentazione 
 
