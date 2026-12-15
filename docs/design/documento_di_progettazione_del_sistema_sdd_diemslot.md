@@ -5,9 +5,9 @@
 | **Progetto** | DIEMSlot — Sistema di Gestione e Prenotazione di Aule Universitarie |
 | **Corso** | Ingegneria del Software — DIEM, Università degli Studi di Salerno |
 | **Versione** | 2.5 (Versione finale) |
-| **Riferimento** | Documento di Specifica dei Requisiti (SRS) v1.4 |
+| **Riferimento** | Documento di Specifica dei Requisiti |
 
-Il presente documento descrive la progettazione dell'architettura, dei dati, del comportamento e dell'interfaccia utente di **DIEMSlot**, sulla base dei requisiti definiti nell'SRS v1.4. La soluzione è pensata per un'applicazione desktop monoutente e privilegia una struttura chiara e semplice da realizzare. L'Appendice A collega i requisiti alle classi implementate e ai relativi test.
+Il presente documento descrive la progettazione dell'architettura, dei dati, del comportamento e dell'interfaccia utente di **DIEMSlot**, sulla base dei requisiti definiti nell'SRS. La soluzione è pensata per un'applicazione desktop e privilegia una struttura chiara e semplice da realizzare. L'Appendice A collega i requisiti alle classi implementate e ai relativi test.
 
 ---
 
